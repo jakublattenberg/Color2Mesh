@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1 · Public version 1
+
+- Detects dominant near-flat colours by pixel frequency and Lab distance, preserving the seven distinct shades in the JPEG example.
+
 ## 1.12.0 · Public version 1
 
 - Unified colour reduction and filament matching under one colour count and one action.

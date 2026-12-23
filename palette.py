@@ -6,6 +6,7 @@ import numpy as np
 from messages import UserError
 from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 from geometry import BEVEL_GRID_SCALE, bad_corners, bevel_corners, resolve_corners
 from color_distance import ciede2000
 
@@ -39,12 +40,52 @@ def png_bytes(image):
 def original_preview(im):
     x=im.copy();x.thumbnail((900,900),Image.Resampling.LANCZOS);return png_bytes(x)
 
+def flat_palette(sample):
+    """Find dominant groups of nearly flat colours, including in compressed artwork."""
+    pixels = np.asarray(sample, dtype=np.uint32).reshape(-1, 3)
+    packed = (pixels[:, 0] << 16) | (pixels[:, 1] << 8) | pixels[:, 2]
+    values, frequency = np.unique(packed, return_counts=True)
+    rgb = np.column_stack((values >> 16, (values >> 8) & 255, values & 255))
+    perceptual = lab(rgb)
+    # Bin in Lab to compare lightness and chromatic differences with the same metric
+    # used by the preview. Each bin's centre is weighted by its visible pixel count.
+    cells = np.rint(perceptual / 6).astype(np.int32)
+    cells -= cells.min(axis=0)
+    cell_ids = np.ravel_multi_index(cells.T, tuple(cells.max(axis=0) + 1))
+    _, bins = np.unique(cell_ids, return_inverse=True)
+    weights = np.bincount(bins, weights=frequency)
+    centres = np.column_stack([
+        np.bincount(bins, weights=channel * frequency) / weights for channel in perceptual.T
+    ])
+    neighbours = cKDTree(centres).query_ball_point(centres, r=10)
+    palette = []
+    claimed = np.zeros(len(weights), dtype=bool)
+    for _ in range(9):
+        support = np.array([weights[group].sum() if weight else 0
+                            for group, weight in zip(neighbours, weights)])
+        peak = int(support.argmax())
+        if support[peak] < max(1, len(pixels) * .0025):
+            break
+        group = np.asarray(neighbours[peak])
+        group = group[~claimed[group]]
+        candidates = np.flatnonzero(np.isin(bins, group))
+        palette.append(hex_color(rgb[candidates[frequency[candidates].argmax()]]))
+        weights[group] = 0
+        claimed[group] = True
+    # Use the general quantizer for photos and other images without a compact palette.
+    if weights.sum() <= len(pixels) * .02:
+        return palette
+    return []
+
 def detect(im,n=None):
     # Read exact flat colours first; only use adaptive palette when genuinely needed.
     sample=im.copy();sample.thumbnail((640,640),Image.Resampling.NEAREST)
     exact=sample.getcolors(10)
     if exact is not None and 1<=len(exact)<=9 and (n is None or n>=len(exact)):
         return [hex_color(c) for _,c in sorted(exact,reverse=True)]
+    flat = flat_palette(sample)
+    if flat and (n is None or n >= len(flat)):
+        return flat
     count=n or 9
     q=sample.quantize(colors=count,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
     pal=q.getpalette()

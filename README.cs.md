@@ -6,6 +6,8 @@
 
 Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FDM tisk.
 
+U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
+
 ## Spuštění v prohlížeči
 
 GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. První převod spusťte online, aby si prohlížeč pro další práci bez internetu uložil aplikaci, Pyodide a potřebné knihovny. Mezipaměť i knihovna filamentů patří k profilu prohlížeče a použité adrese. Obrázky i modely se zpracovávají ve vašem zařízení. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages a Printables](PUBLISHING.md).

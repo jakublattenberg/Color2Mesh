@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 ## What it does
 
-- Opens PNG, JPEG, WebP, BMP and TIFF files. It detects a palette automatically or reduces the image to a selected target of 2–9 colours.
+- Opens PNG, JPEG, WebP, BMP and TIFF files. It detects a palette automatically or reduces the image to a selected target of 2–9 colours. For illustrations with nearly flat areas, it groups similar pixels in Lab and keeps a shade from the original image for each dominant group that fits the palette.
 - Separates source colours, which classify pixels, from filament colours, which appear in the model. You can name filaments and save reusable palettes in your browser.
 - Recolours one connected region or every region of the same colour by clicking the processed preview. Undo a single edit or reset all manual edits.
 - Highlights multiple selected regions and assigns them one filament in a single undoable edit.

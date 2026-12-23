@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 from geometry import resolve_corners,bad_corners,build_meshes,export_3mf
 from palette import RegionSelection,process,detect,load_image,settings_checked,png_bytes
+from conversion import SAMPLE_IMAGE
 
 PALETTE=['#FFFFFF','#000000','#880203','#FABB8B','#888686','#3478C0','#EBAA22','#20743E','#9D4F8B']
 class Color2MeshTests(unittest.TestCase):
@@ -92,6 +93,26 @@ class Color2MeshTests(unittest.TestCase):
         labels,colors,s,png,stats=result
         self.assertEqual(len(colors),2);self.assertEqual(labels.tolist(),[[0,0],[1,1]])
         self.assertEqual(len(detect(im)),4)
+    def test_jpeg_example_retains_seven_distinct_regions(self):
+        image = load_image(SAMPLE_IMAGE.read_bytes())
+        colors = detect(image)
+        self.assertEqual(len(colors), 7)
+        self.assertEqual(detect(image, 7), colors)
+        self.assertEqual(detect(image, 9), colors)
+        self.assertLessEqual(len(detect(image, 4)), 4)
+        options = dict(width=128, height=128, pitch=1, minArea=0)
+        _, _, _, png, _ = process(image, colors, colors, options)
+        preview = Image.open(io.BytesIO(png))
+        regions = set()
+        for x, y in [(350, 50), (550, 200), (220, 445), (112, 470),
+                     (620, 815), (405, 671), (780, 556)]:
+            original = image.getpixel((x, y))
+            detected = preview.getpixel((x * preview.width // image.width,
+                                         y * preview.height // image.height))
+            regions.add(detected)
+            self.assertLessEqual(max(abs(a - b) for a, b in zip(original, detected)), 8)
+        self.assertEqual(len(regions), 7)
+
     def test_transparency(self):
         im=Image.new("RGBA",(1,1),(255,0,0,0))
         self.assertEqual(load_image(png_bytes(im)).getpixel((0,0)),(255,255,255))
