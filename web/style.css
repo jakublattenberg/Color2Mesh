@@ -9,6 +9,7 @@
 .pixel-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,#ffffff95 1px,#0007 1px,#0007 2px,transparent 2px),linear-gradient(to bottom,#ffffff95 1px,#0007 1px,#0007 2px,transparent 2px);background-size:var(--pixel-width) var(--pixel-height)}
 .project-actions{flex-wrap:wrap}
 .frame-fields select{display:block;width:100%;margin-top:5px;height:35px}
+#detectionHelp{margin-top:7px}
 #filamentBudget{margin-top:8px;font-variant-numeric:tabular-nums}
 .toast{pointer-events:none}
 .filament-panel,.filament-panel details{border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0}

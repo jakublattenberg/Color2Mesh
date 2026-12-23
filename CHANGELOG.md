@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.2 · Public version 1
+
+- Added spacing between the colour detection selector and its help text.
+
 ## 1.13.1 · Public version 1
 
 - Fixed a false nozzle-resolution warning caused by rounding the automatic pixel grid to whole cells.
