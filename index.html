@@ -8,12 +8,17 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.4.0</span></div>
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.5.0</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
   <section class="canvas-column">
     <div class="section-top"><div><h1 data-i18n="workspace">Pracovní plocha</h1><p id="fileMeta" data-i18n="loadHint">Načtěte obrázek, který chcete tisknout.</p></div><div class="inline-actions"><button class="small-btn" id="sample" data-i18n="sample">Ukázkový obrázek</button><button class="primary" id="upload" data-i18n="open">＋ Otevřít obrázek</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden></div></div>
+    <div class="inline-actions project-actions">
+      <button class="small-btn" id="openProject" data-i18n="openProject">Otevřít projekt</button>
+      <button class="small-btn" id="saveProject" data-i18n="saveProject" disabled>Uložit projekt</button>
+      <input id="projectInput" type="file" accept=".c2m" hidden>
+    </div>
     <div class="canvas-card">
       <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Náhled" data-i18n-aria-label="preview"><button id="processedTab" class="selected" data-i18n="processed">Výsledek</button><button id="originalTab" data-i18n="original">Originál</button></div><div class="zoom"><button id="zoomOut" aria-label="Zmenšit náhled" data-i18n-aria-label="zoomOut">−</button><button id="zoomFit" title="Přizpůsobit" data-i18n="fit" data-i18n-title="fit">Přizpůsobit</button><button id="zoomIn" aria-label="Zvětšit náhled" data-i18n-aria-label="zoomIn">＋</button></div></div>
       <div class="canvas-area" id="dropArea">

@@ -151,6 +151,11 @@ def edit_mode(selection):
         raise UserError("editMode")
     return mode
 
+def checked_region_edit(edit):
+    x, y = edit_position(edit)
+    return {"x": x, "y": y, "from": valid_color(edit["from"]),
+            "to": valid_color(edit["to"]), "mode": edit_mode(edit)}
+
 def recolor_cells(labels, row, col, target, mode):
     source = labels[row, col]
     if source == target:
@@ -188,16 +193,16 @@ def apply_region_edits(labels, colors, edits, paint, smooth):
     h, w = labels.shape
     history = []
     skipped = 0
-    for edit in edits:
-        x, y = edit_position(edit)
+    for original in edits:
+        edit = checked_region_edit(original)
+        x, y = edit["x"], edit["y"]
         row, col = min(h-1, int(y*h)), min(w-1, int(x*w))
-        before, target = valid_color(edit["from"]), valid_color(edit["to"])
-        mode = edit_mode(edit)
-        history.append({"x": x, "y": y, "from": before, "to": target, "mode": mode})
-        if colors[labels[row, col]] != before or target not in colors:
+        target = edit["to"]
+        history.append(edit)
+        if colors[labels[row, col]] != edit["from"] or target not in colors:
             skipped += 1
             continue
-        recolor_cells(labels, row, col, colors.index(target), mode)
+        recolor_cells(labels, row, col, colors.index(target), edit["mode"])
     changed = False
     if paint is not None:
         x, y = edit_position(paint)

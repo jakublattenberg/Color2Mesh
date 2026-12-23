@@ -91,13 +91,14 @@ function busy(flag,msg='working'){if(state.closing)return;$('busyOverlay').hidde
 function cs(v){return String(v).toUpperCase()}
 function num(v){return numberFormat.format(v)}
 function sizeText(s){return [s.width,s.height,s.thickness].map(num).join(' × ')+' mm'}
+const numericSettings=['width','height','thickness','depth','pitch','minArea','nozzle'];
 function currentSettings(){
  const s={};
- for(const k of ['width','height','thickness','depth','pitch','minArea','nozzle'])s[k]=Number($(k).value);
+ for(const k of numericSettings)s[k]=Number($(k).value);
  s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;s.smooth=$('smooth').checked;return s;
 }
 function validateSettings(s){
- for(const k of ['width','height','thickness','depth','pitch','minArea','nozzle'])if(!Number.isFinite(s[k])||s[k]<0)throw uiError('invalidNumbers');
+ for(const k of numericSettings)if(!Number.isFinite(s[k])||s[k]<0)throw uiError('invalidNumbers');
  if(s.width<1||s.height<1||s.thickness<.05||s.depth<.05)throw uiError('positiveDimensions');
  if(s.depth>s.thickness)throw uiError('depthTooLarge');
 }
@@ -239,6 +240,7 @@ function syncControls(){
  const available=!!state.source, busyWithEdit=state.exporting||state.painting;
  const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading;
  $('export').disabled=!ready;$('downloadPng').disabled=!ready;$('refresh').disabled=!available||busyWithEdit;
+ $('saveProject').disabled=!ready;$('openProject').disabled=busyWithEdit||state.loading;
  $('count').disabled=!available||busyWithEdit;$('preset').disabled=!available||busyWithEdit;
  $('sample').disabled=busyWithEdit||state.loading;$('upload').disabled=busyWithEdit||state.loading;
  $('validity').textContent=t(ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
@@ -301,12 +303,39 @@ function renderFileMeta(){
  $('fileMeta').textContent=sourceName()+' · '+num(state.source.width)+' × '+num(state.source.height)+' px';
  $('fileMeta').title=sourceName();
 }
-async function loadSource(request,demo=false){
+function restoreProject({source,project,preview}){
+ const {settings,palette,view,edits}=project;
+ clearTimeout(state.timer);state.rev++;
+ state.source={...source,demo:view.demo};state.rows=palette;state.edits=edits;
+ state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
+ for(const key of numericSettings){
+  const field=$(key);
+  if(field instanceof HTMLSelectElement){
+   for(const option of field.querySelectorAll('[data-project-option]'))option.remove();
+   if(![...field.options].some(option=>Number(option.value)===settings[key])){
+    const option=new Option(num(settings[key]),settings[key]);
+    option.dataset.projectOption='';
+    field.add(option);
+   }
+  }
+  field.value=settings[key];
+ }
+ $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
+ $('backColor').value=settings.backColor.toLowerCase();$('orientation').value=settings.orientation;
+ for(const key of ['count','preset','detailPreset','paintMode'])$(key).value=view[key];
+ $('paintControls').hidden=!view.paintOpen;$('paintToggle').setAttribute('aria-expanded',String(view.paintOpen));
+ renderFileMeta();paletteRows();showImage();renderStats(preview);
+ if([...$('paintTarget').options].some(option=>option.value===view.paintTarget))$('paintTarget').value=view.paintTarget;
+ showMessage('exportStatus','previewValidated');toast('projectOpened');
+}
+async function loadSource(request,demo=false,project=false){
  if(state.closing||state.loading||state.exporting||state.painting)return;state.loading=true;state.rev++;clearTimeout(state.timer);
- busy(true,!token&&!browserWorker?'browserStarting':'loadingImage');syncControls();
+ busy(true,!token&&!browserWorker?'browserStarting':project?'openingProject':'loadingImage');syncControls();
+ let failed=false;
  try{
   const result=await request();
   if(state.closing)return;
+  if(project){restoreProject(result);return}
   state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
@@ -314,17 +343,26 @@ async function loadSource(request,demo=false){
   if($('lockAspect').checked){let w=Number($('width').value)||300;let h=w*result.height/result.width;if(h>2000){h=2000;w=h*result.width/result.height}$('width').value=Math.max(1,w).toFixed(2);$('height').value=Math.max(1,h).toFixed(2)}
   rowsFromPalette(result.palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
   state.loading=false;markDirty();return;
- }catch(e){toast(e)}
- finally{state.loading=false;busy(false);syncControls()}
+ }catch(e){failed=true;toast(e)}
+ finally{
+  state.loading=false;busy(false);syncControls();
+  if(failed&&state.dirty&&state.source)markDirty();
+ }
 }
 function uploadFile(file){if(!file)return;loadSource(()=>api('upload',file,false,{'X-Filename':encodeURIComponent(file.name)}))}
+function openProjectFile(file){if(file)loadSource(()=>api('open-project',file),false,true)}
 $('upload').onclick=$('emptyUpload').onclick=()=>$('fileInput').click();
 $('fileInput').onchange=()=>{uploadFile($('fileInput').files[0]);$('fileInput').value=''};
+$('openProject').onclick=()=>$('projectInput').click();
+$('projectInput').onchange=()=>{openProjectFile($('projectInput').files[0]);$('projectInput').value=''};
 $('sample').onclick=()=>loadSource(()=>api('demo',{}),true);
 const drop=$('dropArea');
 for(const e of ['dragenter','dragover'])drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('drag')});
 for(const e of ['dragleave','drop'])drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('drag')});
-drop.addEventListener('drop',ev=>uploadFile(ev.dataTransfer.files[0]));
+drop.addEventListener('drop',ev=>{
+ const file=ev.dataTransfer.files[0];
+ if(file?.name.toLowerCase().endsWith('.c2m'))openProjectFile(file);else uploadFile(file);
+});
 function dimensionsChanged(id){
  if($('lockAspect').checked&&state.source){
   let x=Number($(id).value);if(x>0){
@@ -354,16 +392,21 @@ $('backColor').onchange=()=>{refreshBackChoices();markDirty()};
 $('backChoice').onchange=()=>{if($('backChoice').value!=='custom')$('backColor').value=$('backChoice').value.toLowerCase();markDirty()};
 $('refresh').onclick=()=>{state.rev++;state.dirty=true;syncControls();updatePreview()};
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-function exportName(ext,settings){let s=sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_');return s+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
+function sourceStem(){return sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_')||'Color2Mesh'}
+function exportName(ext,settings){return sourceStem()+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
 async function save(format){
  if(state.closing||!state.preview||state.dirty||state.exporting||state.painting)return;
- const filename=exportName(format,state.preview.settings);state.exporting=true;syncControls();busy(true,format==='3mf'?'buildingMesh':'savingPreview');
+ const project=format==='c2m';
+ const filename=project?sourceStem()+'.c2m':exportName(format,state.preview.settings);
+ state.exporting=true;syncControls();busy(true,project?'savingProject':format==='3mf'?'buildingMesh':'savingPreview');
  try{
-  const result=await api('export',{previewId:state.preview.id,format,names:filamentNames()},true);
+  const result=project
+   ? await api('save-project',{sourceId:state.source.id,project:projectState()},true)
+   : await api('export',{previewId:state.preview.id,format,names:filamentNames()},true);
   if(state.closing)return;
   downloadBlob(result.blob,filename);
   if(format==='3mf'){state.verified=true;showMessage('exportStatus','exportDone',Number(result.materials),Number(result.triangles))}
-  toast(format==='3mf'?'exportDownloaded':'pngDownloaded');
+  toast(project?'projectSaved':format==='3mf'?'exportDownloaded':'pngDownloaded');
  }catch(e){if(!state.closing){toast(e);showMessage('exportStatus',e)}}
  finally{
   state.exporting=false;
@@ -373,7 +416,17 @@ async function save(format){
   }
  }
 }
+function projectState(){
+ const preset=$('preset').value;
+ return {settings:state.preview.settings,palette:state.rows,edits:state.edits,view:{
+  demo:state.source.demo,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
+  autoIsland:$('autoIsland').checked,count:$('count').value,preset:preset.startsWith('custom:')?'':preset,
+  detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,
+  paintMode:$('paintMode').value,paintTarget:$('paintTarget').value
+ }};
+}
 $('export').onclick=()=>save('3mf');$('downloadPng').onclick=()=>save('png');
+$('saveProject').onclick=()=>save('c2m');
 $('quit').onclick=async()=>{
  if(state.closing||!confirm(t('confirmQuit')))return;
  state.closing=true;

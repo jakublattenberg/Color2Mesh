@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+
+- Added self-contained `.c2m` projects with the original image, palette, settings and manual recolouring history.
+
 ## 1.4.0
 
 - Added Czech and English interface languages, including preview and export statuses and validation messages. Switching languages preserves the current work.

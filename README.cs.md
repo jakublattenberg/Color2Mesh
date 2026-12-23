@@ -28,7 +28,8 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Zvolte automatické rozpoznání nebo cílový počet 2–9 barev. Přesná malá paleta se zachová; fotografie se redukují bez ditheringu.
 - **Zdrojová barva** řídí rozdělení pixelů. **Filament** řídí výslednou barvu ve 3MF. Změnou filamentu můžete přebarvit oblast bez změny rozdělení. Stejné cílové barvy se sloučí do jednoho materiálu.
 - Pro úpravu kliknutím otevřete **Paleta barev → Ruční přebarvení**, zvolte cílový filament a klikněte do záložky **Výsledek**. Režim **Souvislá oblast** vybírá pixely spojené hranou. **Všechny oblasti barvy** přebarví také oddělené části se stejným filamentem. Tlačítko **Zpět** vrátí poslední zásah a **Zrušit úpravy** obnoví automatické rozdělení.
-- Ruční zásahy zůstávají v otevřené relaci pro aktuální obrázek. Po změně rozlišení, čištění nebo palety se znovu použijí na uloženém místě, pokud tam stále odpovídá původní filament daného zásahu. Přeskočené zásahy aplikace označí ve výsledku. Načtení jiného obrázku zahájí nové úpravy.
+- Po změně rozlišení, čištění nebo palety se ruční zásahy znovu použijí na uloženém místě, pokud tam stále odpovídá původní filament daného zásahu. Přeskočené zásahy aplikace označí ve výsledku. Načtení jiného obrázku zahájí nové úpravy.
+- **Uložit projekt** vytvoří soubor `.c2m` se zdrojovým obrázkem, paletou, rozměry, nastavením náhledu a historií přebarvení. Tlačítko **Otevřít projekt** obnoví vše pro další úpravy. Soubor obsahuje samotný obrázek, což je dobré zohlednit při sdílení.
 - Vlastní palety lze uložit do prohlížeče. Výchozí profil Portrét – 5 barev obsahuje White, Black, Blood Red, Skin a Grey.
 - Zadejte šířku, výšku, celkovou tloušťku a hloubku probarvení. Volba zachování poměru stran vychází z rozměrů originálu.
 - Podklad lze zvolit ze stávajících barev nebo vlastní. Pokud je stejný jako některý filament, vytvoří se společná uzavřená geometrie. Pokud je nový, přidá se samostatný materiál (až 10 dílů celkem). Hloubka rovná tloušťce znamená žádný podklad.
@@ -55,6 +56,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - `app.py` – lokální HTTP rozhraní
 - `conversion.py` – společné převodní operace obou režimů
 - `palette.py` – detekce palety, přiřazení, čištění a ruční přebarvování ploch
+- `project.py` – formát a ověření souborů projektů
 - `geometry.py` – obrysy, triangulace, validace a export 3MF
 - `web/` – GUI (HTML, CSS, JavaScript)
 - `tests/test_core.py` – automatické testy převodu, spustit `.venv\Scripts\python.exe tests\test_core.py`

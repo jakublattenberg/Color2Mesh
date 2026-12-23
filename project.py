@@ -1,0 +1,128 @@
+"""Versioned, self-contained Color2Mesh project files."""
+import io
+import json
+import zipfile
+import zlib
+
+from messages import UserError
+from palette import checked_region_edit, settings_checked, valid_color
+
+MAX_UPLOAD = 35 * 1024 * 1024
+MAX_MANIFEST = 1024 * 1024
+MAX_PROJECT_UPLOAD = MAX_UPLOAD + MAX_MANIFEST + 4096
+FORMAT = "Color2Mesh"
+VERSION = 1
+MANIFEST = "project.json"
+IMAGE = "source-image"
+PALETTE_LABELS = {"white", "black", "bloodRed", "skin", "grey", "colorName"}
+VIEW_DEFAULTS = {
+    "demo": False, "lockAspect": True, "autoIsland": True, "paintOpen": False,
+    "mode": "processed", "paintMode": "region", "paintTarget": "",
+    "count": "auto", "preset": "", "detailPreset": "", "zoom": 1,
+}
+VIEW_CHOICES = {
+    "mode": ("processed", "original"),
+    "paintMode": ("region", "color"),
+    "count": ("auto", *(str(n) for n in range(2, 10))),
+    "preset": ("", "portrait", "mono"),
+    "detailPreset": ("", "fine", "balanced", "simple"),
+}
+
+
+def checked_palette(rows):
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 9:
+        raise UserError("paletteRange")
+    result = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise UserError("invalidProject")
+        entry = {"source": valid_color(row["source"]), "target": valid_color(row["target"])}
+        if "name" in row:
+            if not isinstance(row["name"], str):
+                raise UserError("invalidProject")
+            entry["name"] = row["name"][:70]
+        if "label" in row:
+            if row["label"] not in PALETTE_LABELS:
+                raise UserError("invalidProject")
+            entry["label"] = row["label"]
+        if "number" in row or entry.get("label") == "colorName":
+            number = row.get("number")
+            if type(number) is not int or not 1 <= number <= 9:
+                raise UserError("invalidProject")
+            entry["number"] = number
+        result.append(entry)
+    return result
+
+
+def checked_view(view):
+    if not isinstance(view, dict):
+        raise UserError("invalidProject")
+    result = {key: view.get(key, default) for key, default in VIEW_DEFAULTS.items()}
+    for key in ("demo", "lockAspect", "autoIsland", "paintOpen"):
+        if not isinstance(result[key], bool):
+            raise UserError("invalidProject")
+    for key, choices in VIEW_CHOICES.items():
+        if result[key] not in choices:
+            raise UserError("invalidProject")
+    if type(result["zoom"]) not in (int, float) or not .5 <= result["zoom"] <= 6:
+        raise UserError("invalidProject")
+    if result["paintTarget"] != "":
+        result["paintTarget"] = valid_color(result["paintTarget"])
+    return result
+
+
+def checked_project(project):
+    try:
+        if not isinstance(project, dict) or not isinstance(project["settings"], dict):
+            raise UserError("invalidProject")
+        raw_edits = project["edits"]
+        if not isinstance(raw_edits, list):
+            raise UserError("editList")
+        return {
+            "settings": settings_checked(project["settings"]),
+            "palette": checked_palette(project["palette"]),
+            "edits": [checked_region_edit(edit) for edit in raw_edits],
+            "view": checked_view(project["view"]),
+        }
+    except (KeyError, TypeError, OverflowError) as exc:
+        raise UserError("invalidProject") from exc
+
+
+def save_project(project, image, name):
+    state = checked_project(project)
+    manifest = json.dumps(
+        {"format": FORMAT, "version": VERSION, "imageName": name, **state},
+        ensure_ascii=False, allow_nan=False, separators=(",", ":"),
+    ).encode("utf-8")
+    if len(manifest) > MAX_MANIFEST or len(image) > MAX_UPLOAD:
+        raise UserError("projectTooLarge")
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.writestr(MANIFEST, manifest, compress_type=zipfile.ZIP_DEFLATED)
+        archive.writestr(IMAGE, image)
+    return output.getvalue()
+
+
+def open_project(raw):
+    if len(raw) > MAX_PROJECT_UPLOAD:
+        raise UserError("projectTooLarge")
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            if sorted(archive.namelist()) != sorted((MANIFEST, IMAGE)):
+                raise UserError("invalidProject")
+            for name, limit in ((MANIFEST, MAX_MANIFEST), (IMAGE, MAX_UPLOAD)):
+                if archive.getinfo(name).file_size > limit:
+                    raise UserError("projectTooLarge")
+            manifest = json.loads(archive.read(MANIFEST).decode("utf-8"))
+            if not isinstance(manifest, dict) or manifest.get("format") != FORMAT:
+                raise UserError("invalidProject")
+            if type(manifest.get("version")) is not int or manifest["version"] != VERSION:
+                raise UserError("projectVersion")
+            name = manifest["imageName"]
+            if not isinstance(name, str) or not name.strip():
+                raise UserError("invalidProject")
+            return checked_project(manifest), archive.read(IMAGE), name
+    except UserError:
+        raise
+    except (zipfile.BadZipFile, KeyError, ValueError, RuntimeError, EOFError, zlib.error) as exc:
+        raise UserError("invalidProject") from exc

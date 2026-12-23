@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from conversion import ConversionSession, Download, MAX_UPLOAD
+from conversion import ConversionSession, Download, MAX_PROJECT_UPLOAD, MAX_UPLOAD
 from messages import UserError, error_payload
 
 session = ConversionSession()
@@ -14,6 +14,8 @@ def handle_request(operation, payload, filename):
     try:
         if operation == "upload":
             result = session.upload(upload_file.read_bytes(), filename)
+        elif operation == "open-project":
+            result = session.open_project(upload_file.read_bytes())
         else:
             result = session.request(operation, json.loads(payload))
         if isinstance(result, Download):

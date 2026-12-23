@@ -9,6 +9,7 @@ Color2Mesh převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro 
 | `app.py` | Lokální HTTP server na `127.0.0.1`, statické soubory a JSON/binární API. Ověřuje hlavičku Host a u požadavků POST token vložený do HTML. Přístup k API je uvnitř společného zámku. |
 | `conversion.py` | Společné převodní operace serveru a webového workeru. Zdrojové obrázky a výsledky náhledu drží v oddělených paměťových úložištích, každé má kapacitu tří položek. |
 | `palette.py` | Načítá obrázky přes Pillow, aplikuje orientaci EXIF a skládá průhlednost na bílou. Rozpoznává paletu, přiřazuje pixely podle vzdálenosti v prostoru Lab, aplikuje cílové barvy, čistí malé čtyřsouvislé oblasti, aplikuje ruční přebarvení a opravuje diagonální dotyky voláním `geometry.resolve_corners`. Vrací rastr indexů materiálů, barvy, ověřená nastavení, PNG a statistiky. |
+| `project.py` | Verzovaný formát `.c2m` a validace souborů projektu. Archiv obsahuje `project.json` a původní data obrázku v `source-image`. |
 | `geometry.py` | Z materiálového rastru sestaví obrysy s otvory, trianguluje je pomocí Shapely 2.1+ a GEOS, vytvoří uzavřenou síť každého materiálu a zapíše 3MF Core. Obsahuje i náhradní triangulaci přes GEOS C API pro Linux. |
 | `index.html`, `web/style.css`, `web/client.js`, `web/i18n.js` | České a anglické rozhraní sdílené webovou a lokální verzí. Klient spravuje vstup, paletu, rozměry, náhled a stahování. Jazyk, motiv a vlastní palety ukládá do `localStorage` pro danou adresu a port. |
 | `messages.py` | Stabilní kódy chyb pro oba režimy. API dál poskytuje textovou chybu a uživatelské rozhraní podle kódu použije překlad z `web/i18n.js`. |
@@ -19,6 +20,8 @@ Color2Mesh převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro 
 `/api/upload` nebo `/api/demo` vytvoří zdroj a vrátí jeho ID. `/api/palette` znovu detekuje paletu pro dané ID zdroje. `/api/preview` přijme ID zdroje, dvojici palet a nastavení. Uloží zpracovaný rastr a vrátí ID náhledu. `/api/export` z tohoto náhledu vrací PNG nebo vytvoří 3MF. Klient po změně vstupů čeká na aktuální náhled a pomocí revize ignoruje zastaralé odpovědi.
 
 Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `paint`. Server převede kliknutí z normalizovaných souřadnic výsledného náhledu do rastru před opravou rohů. Klient drží v relaci pořadí zásahů s normalizovaným bodem, očekávaným a cílovým filamentem a režimem. Při přepočtu server přeskočí zásahy, jejichž očekávaný nebo cílový filament už neodpovídá.
+
+`/api/save-project` ukládá zdrojový obrázek a nastavení projektu do jednoho souboru. `/api/open-project` ověří soubor, znovu vytvoří náhled ze zdroje a přidělí nové identifikátory. Jazyk a motiv patří k místnímu nastavení aplikace.
 
 ## Co zachovat
 
@@ -34,7 +37,7 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 1. **Vyhlazování obrysů (od 1.1).** Volitelně nahrazuje pravoúhlé spoje dvou barev diagonálami mezi středy hran. Náhled a statistiky vycházejí ze stejných rohových úprav jako geometrie. Ověřujte, že nevznikají mezery nebo překryvy a že zůstávají zachované otvory a tenké prvky.
 2. **Ruční přebarvování oblastí (od 1.2).** Přebarvení jedné čtyřsouvislé oblasti nebo všech oblastí stejného filamentu upravuje rastr po čištění ostrůvků. Stejná úprava se promítá do náhledu, statistik a exportu. Při změnách ověřujte výběr se zoomem, při vyhlazování a po změně rozlišení.
 3. **Slučování barevných oblastí.** Rozlišujte ruční sloučení vybraných oblastí, současné sjednocení shodných barev filamentu a automatické čištění ostrůvků. Výsledek přepočítejte ve společném toku náhledu a exportu.
-4. **Ukládání a načítání projektů.** Navrhněte verzovaný formát s podklady potřebnými pro obnovu obrázku, nastavení, palet a ručních úprav. ID ze serverové paměti mají platnost pouze v relaci.
+4. **Ukládání a načítání projektů (od 1.5).** Verzovaný formát `.c2m` obnovuje obrázek, nastavení, paletu i ruční úpravy v nové relaci. Při rozšiřování formátu ověřujte otevření starších projektů a shodu obnoveného náhledu a exportu.
 5. **Optimalizace geometrie pro 3D tisk.** Porovnávejte na stejných vstupech čas, paměť, počet trojúhelníků a velikost 3MF. Změny ověřte stávajícími kontrolami sítě a při úpravě exportu také importem v cílovém sliceru.
 
 ## Ověření na Windows

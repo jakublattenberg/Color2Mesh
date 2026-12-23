@@ -9,6 +9,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 - Opens PNG, JPEG, WebP, BMP and TIFF files. It detects a palette automatically or reduces the image to a selected target of 2–9 colours.
 - Separates source colours, which classify pixels, from filament colours, which appear in the model. You can name filaments and save reusable palettes in your browser.
 - Recolours one connected region or every region of the same colour by clicking the processed preview. Undo a single edit or reset all manual edits.
+- Saves and opens a self-contained `.c2m` project with the original image, palette, model settings and manual recolouring.
 - Offers detail presets, small-island cleanup and optional contour smoothing. You can set the final dimensions, thickness, colour depth, backing and print orientation.
 - Exports a PNG preview and a 3MF assembly with named material parts. The exporter checks meshes for closure, consistent orientation, degenerate triangles and volume.
 
@@ -44,7 +45,9 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 3. Set the physical dimensions and colour depth. A depth equal to the full thickness produces a model without a backing layer. Choose **Detail level** to adjust the raster resolution and small-island threshold together.
 4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
 
-The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
+Use **Save project** to keep working on the model later. **Open project** restores the original image, palette, settings, preview view and recolouring history so you can continue editing. The project file contains the source image itself. Treat it like the image when sharing.
+
+The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Unsaved source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
 
 ## Development and testing
 
@@ -53,6 +56,7 @@ The Windows server listens only on `127.0.0.1`. The website uses a worker on the
 | `app.py` | Local HTTP server and API |
 | `conversion.py` | Shared conversion session for Windows and the browser |
 | `palette.py` | Image loading, colour classification and region edits |
+| `project.py` | Versioned project file format and validation |
 | `geometry.py` | Contours, mesh validation and 3MF packaging |
 | `index.html`, `web/` | Shared browser interface and browser worker |
 | `tests/` | Unit tests and an end-to-end HTTP smoke test |

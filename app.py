@@ -4,7 +4,7 @@ import argparse, json, secrets, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote,urlparse
-from conversion import ConversionSession, Download, MAX_UPLOAD, VERSION
+from conversion import ConversionSession, Download, MAX_PROJECT_UPLOAD, MAX_UPLOAD, VERSION
 from messages import UserError, error_payload
 
 ROOT=Path(getattr(sys,"_MEIPASS",Path(__file__).parent))
@@ -45,12 +45,17 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path=urlparse(self.path).path
             n=int(self.headers.get("Content-Length","0"))
-            if n<0 or n>MAX_UPLOAD:raise UserError("uploadTooLarge")
+            if path=="/api/open-project":
+                if n<0 or n>MAX_PROJECT_UPLOAD:raise UserError("projectTooLarge")
+            elif n<0 or n>MAX_UPLOAD:
+                raise UserError("uploadTooLarge")
             raw=self.rfile.read(n)
             with LOCK:
                 if path=="/api/upload":
                     name=unquote(self.headers.get("X-Filename","obrazek"))
                     self.js(SESSION.upload(raw,name));return
+                if path=="/api/open-project":
+                    self.js(SESSION.open_project(raw));return
                 obj=json.loads(raw or b"{}")
                 if path=="/api/shutdown":
                     self.js({"ok":True})

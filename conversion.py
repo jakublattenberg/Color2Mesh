@@ -11,10 +11,10 @@ from PIL import Image, ImageDraw
 
 from geometry import export_3mf
 from messages import UserError
-from palette import detect, load_image, original_preview, process
+from palette import detect, load_image, original_preview, png_bytes, process
+from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.4.0"
-MAX_UPLOAD = 35 * 1024 * 1024
+VERSION = "1.5.0"
 
 
 @dataclass(frozen=True)
@@ -22,6 +22,13 @@ class Download:
     data: bytes
     content_type: str
     headers: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Source:
+    image: Image.Image
+    name: str
+    original: bytes | None = None
 
 
 def demo():
@@ -57,6 +64,17 @@ def cached(cache, key):
     return cache[key]
 
 
+def source_from_bytes(raw, filename):
+    name = PurePosixPath(filename.replace("\\", "/")).name[:180] or "obrazek"
+    try:
+        image = load_image(raw)
+    except Image.DecompressionBombError as exc:
+        raise UserError("imageTooLarge") from exc
+    except OSError as exc:
+        raise UserError("unreadableImage") from exc
+    return Source(image, name, raw)
+
+
 class ConversionSession:
     """Keep transient sources and previews together for one application session."""
 
@@ -64,44 +82,58 @@ class ConversionSession:
         self.sources = OrderedDict()
         self.previews = OrderedDict()
 
-    def register(self, im, name):
-        key = cache_entry(self.sources, (im, name))
-        return {
-            "id": key, "name": name, "width": im.width, "height": im.height,
+    def register(self, source):
+        im = source.image
+        response = {
+            "name": source.name, "width": im.width, "height": im.height,
             "original": encode_png(original_preview(im)),
             "palette": detect(im), "version": VERSION,
         }
+        response["id"] = cache_entry(self.sources, source)
+        return response
 
     def upload(self, raw, filename):
         if len(raw) > MAX_UPLOAD:
             raise UserError("uploadTooLarge")
-        name = PurePosixPath(filename.replace("\\", "/")).name[:180]
-        try:
-            image = load_image(raw)
-        except Image.DecompressionBombError as exc:
-            raise UserError("imageTooLarge") from exc
-        except OSError as exc:
-            raise UserError("unreadableImage") from exc
-        return self.register(image, name)
+        return self.register(source_from_bytes(raw, filename))
+
+    def open_project(self, raw):
+        project, original, name = open_project(raw)
+        source = source_from_bytes(original, name)
+        preview = self.preview(source, {
+            "sourcePalette": [row["source"] for row in project["palette"]],
+            "targetPalette": [row["target"] for row in project["palette"]],
+            "names": {row["target"]: row["name"] for row in project["palette"] if row.get("name")},
+            "settings": project["settings"],
+            "regionEdits": project["edits"],
+        })
+        return {"source": self.register(source), "project": project, "preview": preview}
+
+    def preview(self, source, obj):
+        labels, colors, settings, png, stats = process(
+            source.image, obj["sourcePalette"], obj["targetPalette"], obj["settings"],
+            region_edits=obj.get("regionEdits"), paint=obj.get("paint"),
+        )
+        names = material_names(obj.get("names", {}))
+        title = PurePosixPath(source.name).stem
+        key = cache_entry(self.previews, (labels, colors, settings, png, names, title))
+        return {"id": key, "image": encode_png(png), "stats": stats, "settings": settings}
 
     def request(self, operation, obj):
         if operation == "demo":
-            return self.register(demo(), "Ukazka_Color2Mesh.png")
+            return self.register(Source(demo(), "Ukazka_Color2Mesh.png"))
         if operation == "palette":
-            im, _ = cached(self.sources, obj.get("sourceId"))
+            source = cached(self.sources, obj.get("sourceId"))
             count = obj.get("count")
             if count is not None and (not isinstance(count, int) or not 2 <= count <= 9):
                 raise UserError("detectRange")
-            return {"palette": detect(im, count)}
+            return {"palette": detect(source.image, count)}
         if operation == "preview":
-            im, name = cached(self.sources, obj.get("sourceId"))
-            labels, colors, settings, png, stats = process(
-                im, obj["sourcePalette"], obj["targetPalette"], obj["settings"],
-                region_edits=obj.get("regionEdits"), paint=obj.get("paint"),
-            )
-            names = material_names(obj.get("names", {}))
-            key = cache_entry(self.previews, (labels, colors, settings, png, names, PurePosixPath(name).stem))
-            return {"id": key, "image": encode_png(png), "stats": stats, "settings": settings}
+            return self.preview(cached(self.sources, obj.get("sourceId")), obj)
+        if operation == "save-project":
+            source = cached(self.sources, obj.get("sourceId"))
+            original = source.original if source.original is not None else png_bytes(source.image)
+            return Download(save_project(obj["project"], original, source.name), "application/zip")
         if operation == "export":
             labels, colors, settings, png, names, title = cached(self.previews, obj.get("previewId"))
             if obj.get("format") == "png":

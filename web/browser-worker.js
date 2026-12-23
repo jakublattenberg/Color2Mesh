@@ -8,7 +8,7 @@ async function initialize() {
  const {loadPyodide} = await import(runtimeUrl);
  const pyodide = await loadPyodide();
  await pyodide.loadPackage(['numpy', 'scipy', 'pillow', 'shapely']);
- const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', 'browser-api.py'];
+ const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', '../project.py', 'browser-api.py'];
  pyodide.FS.mkdir('/color2mesh');
  await Promise.all(modules.map(async path => {
   const name = path.split('/').pop();
@@ -26,7 +26,8 @@ exec(Path("/color2mesh/browser-api.py").read_text(encoding="utf-8"))
  return {
   fs: pyodide.FS,
   convert: pyodide.globals.get('handle_request'),
-  maxUpload: pyodide.globals.get('MAX_UPLOAD')
+  maxUpload: pyodide.globals.get('MAX_UPLOAD'),
+  maxProjectUpload: pyodide.globals.get('MAX_PROJECT_UPLOAD')
  };
 }
 
@@ -36,17 +37,19 @@ async function handle({id, operation, body, filename}) {
    runtime = null;
    throw Object.assign(error, {messageKey:'browserStartError'});
   });
-  const {fs, convert, maxUpload} = await runtime;
+  const {fs, convert, maxUpload, maxProjectUpload} = await runtime;
+  const project = operation === 'open-project';
+  const binaryInput = operation === 'upload' || project;
   try {
-   if (operation === 'upload') {
-    if ((body instanceof Blob ? body.size : body.byteLength) > maxUpload) {
-     self.postMessage({id, error:'Upload too large', messageKey:'uploadTooLarge'});
+   if (binaryInput) {
+    if ((body instanceof Blob ? body.size : body.byteLength) > (project ? maxProjectUpload : maxUpload)) {
+     self.postMessage({id, error:'Upload too large', messageKey:project?'projectTooLarge':'uploadTooLarge'});
      return;
     }
     const bytes = body instanceof Blob ? await body.arrayBuffer() : body;
     fs.writeFile(uploadPath, new Uint8Array(bytes));
    }
-   const payload = operation === 'upload' ? '{}' : JSON.stringify(body);
+   const payload = binaryInput ? '{}' : JSON.stringify(body);
    const response = JSON.parse(convert(operation, payload, filename));
    if (response.contentType) {
     const bytes = fs.readFile(downloadPath);
