@@ -11,11 +11,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from geometry import export_3mf
+from filaments import filament_operation
 from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.7.1"
+VERSION = "1.8.0"
 
 
 @dataclass(frozen=True)
@@ -143,6 +144,9 @@ class ConversionSession:
             return {"palette": detect(source.image, count)}
         if operation == "preview":
             return self.preview(cached(self.sources, obj.get("sourceId")), obj)
+        if operation == "filaments":
+            image = cached(self.sources, obj.get("sourceId")).image if obj["action"] == "adapt" else None
+            return filament_operation(image, obj)
         if operation == "save-project":
             source = cached(self.sources, obj.get("sourceId"))
             original = source.original if source.original is not None else png_bytes(source.image)

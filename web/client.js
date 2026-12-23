@@ -45,6 +45,17 @@ $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?
 function toast(message){if(state.closing)return;showMessage('toast',message);$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
 let browserWorker, nextRequest=0;
 const pendingRequests=new Map();
+const offlineReady = !token && navigator.serviceWorker ? setupOffline() : null;
+async function setupOffline(){
+ try{
+  await navigator.serviceWorker.register('offline.js');
+  if(navigator.serviceWorker.controller)return;
+  await Promise.race([
+   new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})),
+   new Promise(resolve=>setTimeout(resolve,4000))
+  ]);
+ }catch{}
+}
 function stopBrowserWorker(key){
  browserWorker?.terminate();
  browserWorker=null;
@@ -56,6 +67,8 @@ async function browserApi(operation,body,extra){
   stopBrowserWorker('closed');
   return {ok:true};
  }
+ if(!browserWorker)await offlineReady;
+ if(state.closing)throw uiError('closed');
  if(!browserWorker){
   browserWorker=new Worker(new URL('web/browser-worker.js',document.baseURI),{type:'module'});
   browserWorker.onmessage=({data})=>{
@@ -99,7 +112,9 @@ function currentSettings(){
  const s={};
  for(const k of numericSettings)s[k]=Number($(k).value);
  s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
- s.autoPitch=$('autoPitch').checked;s.style=$('style').value;return s;
+ s.autoPitch=$('autoPitch').checked;s.style=$('style').value;
+ if(state.paletteDistance)s.paletteDistance=state.paletteDistance;
+ return s;
 }
 function validateSettings(s){
  for(const k of numericSettings)if(!Number.isFinite(s[k])||s[k]<0)throw uiError('invalidNumbers');
@@ -136,9 +151,9 @@ function paletteRows(){
  state.rows.forEach((row,i)=>{
   const div=document.createElement('div');div.className='palette-row';
   const src=document.createElement('input');src.type='color';src.value=row.source.toLowerCase();src.title=t('sourceColor',row.source);src.setAttribute('aria-label',t('sourceColor',i+1));
-  src.addEventListener('change',()=>{row.source=cs(src.value);markDirty()});
+  src.addEventListener('change',()=>{row.source=cs(src.value);filamentUI.renderMatches();markDirty()});
   const target=document.createElement('input');target.type='color';target.value=row.target.toLowerCase();target.title=t('filamentColor',row.target);target.setAttribute('aria-label',t('filamentColor',i+1));
-  target.addEventListener('change',()=>{row.target=cs(target.value);$('paletteCount').textContent=plural('colors',uniqueTargets().length);refreshBackChoices();refreshPaintTargets();markDirty()});
+  target.addEventListener('change',()=>{row.target=cs(target.value);delete row.filament;$('paletteCount').textContent=plural('colors',uniqueTargets().length);refreshBackChoices();refreshPaintTargets();filamentUI.renderMatches();markDirty()});
   const name=document.createElement('input');name.type='text';name.value=rowName(row);name.maxLength=70;name.placeholder=t('name');name.setAttribute('aria-label',t('filamentName',i+1));
   name.addEventListener('input',()=>{row.name=name.value;refreshPaintTargets();markDirty()});
   const del=document.createElement('button');del.className='remove';del.textContent='×';del.title=t('remove');del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length<=2;
@@ -147,9 +162,10 @@ function paletteRows(){
  });
  if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent=t('paletteEmpty');root.append(p)}
  $('paletteCount').textContent=plural('colors',uniqueTargets().length);$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
- refreshBackChoices();refreshPaintTargets();renderDiagram();
+ refreshBackChoices();refreshPaintTargets();renderDiagram();filamentUI.renderMatches();
 }
-function rowsFromPalette(colors){state.rows=colors.map((c,i)=>({source:cs(c),target:cs(c),label:labelByColor[cs(c)]||'colorName',number:i+1}));paletteRows()}
+function resetFilamentPalette(){state.paletteDistance=null;state.filamentBaseline=null}
+function rowsFromPalette(colors){resetFilamentPalette();state.rows=colors.map((c,i)=>({source:cs(c),target:cs(c),label:labelByColor[cs(c)]||'colorName',number:i+1}));paletteRows()}
 function loadPresets(){
  state.custom=storeGet('c2m-palettes',[]).filter(p=>p&&typeof p.name==='string'&&Array.isArray(p.colors)&&p.colors.length>=2&&p.colors.length<=9&&p.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c.color)));
  for(const p of [...$('preset').options])if(p.value.startsWith('custom:'))p.remove();
@@ -166,6 +182,7 @@ $('savePalette').onclick=()=>{
 $('preset').onchange=()=>{
  const p=$('preset').value;let cols=builtin[p];if(p.startsWith('custom:'))cols=state.custom[Number(p.split(':')[1])]?.colors;
  if(!cols)return;
+ resetFilamentPalette();
  state.rows=cols.map(c=>({source:cs(c.color),target:cs(c.color),label:c.label,name:c.label?undefined:c.name||c.color}));
  $('count').value=String(cols.length);paletteRows();markDirty();
 };
@@ -363,6 +380,7 @@ function syncControls(){
  $('sample').disabled=busyWithEdit||state.loading;$('upload').disabled=busyWithEdit||state.loading;
  $('validity').textContent=t(pending?'pixelRefresh':ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
  syncPaintControls();
+ filamentUI.sync();
 }
 function markDirty(){
  if(state.closing)return;
@@ -415,7 +433,10 @@ function renderStats(p){
  }
  const warns=[];
  if(stats.recolor?.skipped)warns.push(t('skippedEdits',stats.recolor.skipped));
- if(stats.materials.length>9)warns.push(t('tenthMaterial'));
+ const limit=Number($('maxFilaments').value)||9;
+ if(stats.materials.length>limit&&stats.materials.some(material=>material.backingOnly)){
+  warns.push(t('filamentBackingLimit',stats.materials.length,limit));
+ }else if(stats.materials.length>9)warns.push(t('tenthMaterial'));
  if(Math.min(...stats.pitch)<s.nozzle)warns.push(t('fineLines'));
  if(s.width>=300||s.height>=300)warns.push(t('purgeTower'));
  $('warning').textContent=warns.join(' ');$('warning').hidden=!warns.length;
@@ -431,6 +452,12 @@ function restoreProject({source,project,preview}){
  clearTimeout(state.timer);state.rev++;
  resetSelection();clearPixelDraft();
  state.source={...source,demo:view.demo};state.rows=palette;state.edits=edits;
+ state.paletteDistance=settings.paletteDistance;state.filamentBaseline=project.filamentBaseline||null;
+ const filamentView=project.filamentView;
+ $('filamentMode').value=filamentView?.mode||'auto';
+ $('filamentImageCount').value=String(filamentView?.count||5);
+ $('maxFilaments').value=String(filamentView?.limit||9);
+ if (filamentView?.mode!=='auto' && filamentView) $('filamentPanel').open=true;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]);
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
@@ -439,6 +466,7 @@ function restoreProject({source,project,preview}){
  for(const key of ['count','preset','detailPreset','paintMode'])$(key).value=view[key];
  $('paintControls').hidden=!view.paintOpen;$('paintToggle').setAttribute('aria-expanded',String(view.paintOpen));
  renderFileMeta();paletteRows();showImage();renderStats(preview);
+ filamentUI.refreshLanguage();
  if([...$('paintTarget').options].some(option=>option.value===view.paintTarget))$('paintTarget').value=view.paintTarget;
  showMessage('exportStatus','previewValidated');toast('projectOpened');
 }
@@ -552,7 +580,10 @@ async function save(format){
 }
 function projectState(){
  const preset=$('preset').value;
- return {settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),view:{
+ return {settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),
+ filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,
+  count:Number($('filamentImageCount').value),limit:$('maxFilaments').checkValidity()&&$('maxFilaments').value ?
+   Number($('maxFilaments').value) : 9},view:{
   demo:state.source.demo,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
   autoIsland:$('autoIsland').checked,count:$('count').value,preset:preset.startsWith('custom:')?'':preset,
   detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,
@@ -598,6 +629,8 @@ function setLanguage(value){
  syncControls();
  fitImage();
  for(const [id,[key,args]] of liveMessages)renderMessage(id,key,args);
+ filamentUI.refreshLanguage();
 }
 $('language').onchange=event=>setLanguage(event.target.value);
 setLanguage(storeGet('c2m-language','cs'));
+filamentUI.start();

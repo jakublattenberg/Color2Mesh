@@ -43,6 +43,7 @@ exports/
 *.private.*
 *.local
 *.local.*
+Color2Mesh-filaments*.json
 *.png
 *.jpg
 *.jpeg

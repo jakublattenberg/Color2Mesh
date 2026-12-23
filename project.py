@@ -11,7 +11,7 @@ MAX_UPLOAD = 35 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
 MAX_PROJECT_UPLOAD = MAX_UPLOAD + MAX_MANIFEST + 4096
 FORMAT = "Color2Mesh"
-VERSION = 3
+VERSION = 4
 MANIFEST = "project.json"
 IMAGE = "source-image"
 PALETTE_LABELS = {"white", "black", "bloodRed", "skin", "grey", "colorName"}
@@ -50,6 +50,21 @@ def checked_palette(rows):
             if type(number) is not int or not 1 <= number <= 9:
                 raise UserError("invalidProject")
             entry["number"] = number
+        if "locked" in row:
+            if type(row["locked"]) is not bool:
+                raise UserError("invalidProject")
+            entry["locked"] = row["locked"]
+        if "filament" in row:
+            filament = row["filament"]
+            if not isinstance(filament, dict) or valid_color(filament["hex"]) != entry["target"]:
+                raise UserError("invalidProject")
+            fields = ("id", "brand", "name", "material", "line", "finish", "source")
+            if any(not isinstance(filament.get(key), str) for key in fields) or not all(
+                filament[key].strip() for key in ("id", "name")
+            ):
+                raise UserError("invalidProject")
+            entry["filament"] = {key: filament[key][:350 if key == "source" else 150] for key in fields}
+            entry["filament"]["hex"] = entry["target"]
         result.append(entry)
     return result
 
@@ -78,12 +93,35 @@ def checked_project(project):
         raw_edits = project["edits"]
         if not isinstance(raw_edits, list):
             raise UserError("editList")
-        return {
+        result = {
             "settings": settings_checked(project["settings"]),
             "palette": checked_palette(project["palette"]),
             "edits": [checked_region_edit(edit) for edit in raw_edits],
             "view": checked_view(project["view"]),
         }
+        filament_view = project.get("filamentView")
+        if filament_view is not None:
+            mode, count, limit = (filament_view[key] for key in ("mode", "count", "limit"))
+            if mode not in ("auto", "catalog", "library") or type(count) is not int or not 2 <= count <= 9 or (
+                type(limit) is not int or not 2 <= limit <= 10
+            ):
+                raise UserError("invalidProject")
+            result["filamentView"] = {"mode": mode, "count": count, "limit": limit}
+        baseline = project.get("filamentBaseline")
+        if baseline is not None:
+            if not isinstance(baseline, dict):
+                raise UserError("invalidProject")
+            distance = baseline.get("distance")
+            adapted = baseline["adapted"]
+            if (distance not in (None, "ciede2000") or type(adapted) is not bool or
+                not isinstance(baseline["edits"], list)):
+                raise UserError("invalidProject")
+            result["filamentBaseline"] = {
+                "palette": checked_palette(baseline["palette"]),
+                "edits": [checked_region_edit(edit) for edit in baseline["edits"]],
+                "distance": distance, "adapted": adapted,
+            }
+        return result
     except (KeyError, TypeError, OverflowError) as exc:
         raise UserError("invalidProject") from exc
 

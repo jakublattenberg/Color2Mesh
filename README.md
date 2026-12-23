@@ -17,7 +17,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 ## Run from a website
 
-GitHub Pages serves the static app directly from the root of `main`. The app runs the Python conversion engine in a browser worker and needs an internet connection to load Pyodide and its numerical and imaging packages. Images and models are processed on your device. See the [publishing guide](PUBLISHING.md) to preview the site locally or deploy it when you are ready.
+GitHub Pages serves the static app directly from the root of `main`. Run a first conversion online so the browser can cache Pyodide, its dependencies and the app for offline use. The cache and filament library belong to the browser profile and site address. Images and models are processed on your device. See the [publishing guide](PUBLISHING.md) to preview or deploy the site.
 
 ## Run on Windows
 
@@ -53,6 +53,18 @@ The default requested pixel size matches the nozzle diameter. For example, a 0.3
 
 The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Unsaved source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
 
+## Work with real filaments
+
+1. In **Colour palette**, open **Filament catalog and matching**. Choose **Automatic palette** for the usual workflow, **Manufacturer filaments** for the catalog or **My filaments** for your library or a named set. You can combine manufacturer, material and product-line filters. An empty filter includes all values.
+2. Select **Match to filaments** to change the current target colors while preserving the region layout and previous recoloring. The assignment minimizes total CIEDE2000 difference and reserves distinct HEX colors for distinct material groups. Expand a row to compare both swatches, check ΔE₀₀ and choose from the five nearest alternatives or search the whole catalog and library. Lock any row you want to keep across recalculations.
+3. Use **Adapt image to filaments** to make a new 2–9-color reduction from the original image, with no dithering. Selection uses a greedy search and a refinement pass on a sample of the image, giving more weight to local contrast. Compare **Original** and **Result** in the preview. The previous manual edits return with **Restore original palette**, since a new reduction changes the regions those edits referred to.
+4. In **My filaments**, add catalog products or enter custom names and HEX values. Use the same panel to edit, delete, search or build named sets. The library remains in this browser. Export a JSON backup to transfer it to another browser or computer. Import merges items and sets by ID. A project stores its assigned filaments and locks, while the library and named sets travel in the separate JSON file.
+5. Set **Maximum filament count** for your printer. Color2Mesh warns if a separate backing causes the exported model to exceed that limit. The export uses the actual preview colors.
+
+The bundled catalog contains active PLA variants from Prusament, Bambu Lab and Aurapol with a single reference HEX. Physical print colors can differ from the catalog swatches. **Update catalog** downloads fresh public data when online. An unsuccessful update leaves your current catalog available. The catalog and library also work with the Windows edition offline once it is installed.
+
+Maintainers can regenerate the bundled snapshot with `node tools/import-filaments.cjs`. Pass extra Open Filament Database brand slugs as arguments to include their eligible PLA variants. The snapshot records the upstream version and data source. Finish labels come from catalog traits and descriptive product names, with an empty finish where unavailable. [Open Filament Database API](https://openfilamentdatabase.org/docs) · [CIEDE2000 reference](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/)
+
 ## Development and testing
 
 | Path | Purpose |
@@ -60,6 +72,8 @@ The Windows server listens only on `127.0.0.1`. The website uses a worker on the
 | `app.py` | Local HTTP server and API |
 | `conversion.py` | Shared conversion session for Windows and the browser |
 | `palette.py` | Image loading, colour classification and region edits |
+| `filaments.py`, `color_distance.py` | Filament assignment, CIEDE2000 and constrained image reduction |
+| `web/data/filaments.json` | Bundled Open Filament Database subset |
 | `project.py` | Versioned project file format and validation |
 | `geometry.py` | Contours, mesh validation and 3MF packaging |
 | `index.html`, `web/` | Shared browser interface and browser worker |
@@ -72,6 +86,9 @@ Run the unit tests from the project directory. The JavaScript syntax check uses 
 node --check web\client.js
 node --check web\i18n.js
 node --check web\browser-worker.js
+node --check web\filament-ui.js
+node --check web\filament-catalog.js
+node --check offline.js
 ```
 
 For an end-to-end test, start the server in one terminal.
@@ -91,3 +108,5 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 ## License status
 
 The project is being prepared for public release. The license decision is pending.
+
+The bundled Open Filament Database data is copyright © 2025 SimplyPrint ApS and the Open Filament Database contributors and is distributed under its MIT license. [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) · [Original MIT notice](web/data/OFDB-LICENSE.txt)

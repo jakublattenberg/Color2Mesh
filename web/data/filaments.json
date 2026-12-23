@@ -1,0 +1,2683 @@
+{
+  "version": "2026.12.22",
+  "generatedAt": "2026-12-22T22:16:37Z",
+  "source": "https://github.com/SimplyPrint/open-filament-database",
+  "license": "MIT",
+  "brands": [
+    "prusament",
+    "bambu_lab",
+    "aurapol"
+  ],
+  "records": [
+    {
+      "id": "ofd:6a57d25f-7c4c-4d5e-bb8b-f2f8256f7c1c",
+      "brand": "Prusament",
+      "name": "Lime Green",
+      "material": "PLA",
+      "line": "Blend Silk PLA",
+      "hex": "#A7B853",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:c85396b2-46c8-4c26-9595-6e28a15098ca",
+      "brand": "Prusament",
+      "name": "Ms. Pink",
+      "material": "PLA",
+      "line": "Blend Silk PLA",
+      "hex": "#E34A94",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:823b5661-97bd-427f-89be-0581608606fc",
+      "brand": "Prusament",
+      "name": "My Silverness",
+      "material": "PLA",
+      "line": "Blend Silk PLA",
+      "hex": "#AEB8C1",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:701fda16-d85b-4239-917f-3eb70dd99212",
+      "brand": "Prusament",
+      "name": "Oh My Gold",
+      "material": "PLA",
+      "line": "Blend Silk PLA",
+      "hex": "#CE9F2E",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:56490561-acf2-42a4-aff1-e66e8e9d0f08",
+      "brand": "Prusament",
+      "name": "Pearl White",
+      "material": "PLA",
+      "line": "Blend Silk PLA",
+      "hex": "#D0D7D8",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:9b486f90-3794-4481-bb6e-b49e4d2b060d",
+      "brand": "Prusament",
+      "name": "Royal Blue",
+      "material": "PLA",
+      "line": "Blend Silk PLA",
+      "hex": "#00518F",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:e74cea36-4d2d-4662-82d3-2f712823d4aa",
+      "brand": "Prusament",
+      "name": "Viva La Bronze",
+      "material": "PLA",
+      "line": "Blend Silk PLA",
+      "hex": "#B38E3F",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:e78fc84c-1f5d-404b-b8fb-96b659de5f6b",
+      "brand": "Prusament",
+      "name": "Brown",
+      "material": "PLA",
+      "line": "Mystic Premium PLA",
+      "hex": "#482E31",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:8db4cd4d-6603-43e2-81dc-c9475353a629",
+      "brand": "Prusament",
+      "name": "Green",
+      "material": "PLA",
+      "line": "Mystic Premium PLA",
+      "hex": "#555846",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:141eb6dc-91a9-406c-ac9d-3caa4797620f",
+      "brand": "Prusament",
+      "name": "Anthracite Grey",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#3F4647",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:f6c90b9f-0a00-41b1-b9fb-b2503320af8e",
+      "brand": "Prusament",
+      "name": "Army Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#5E6345",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:a9b7cfad-6d6e-4921-bce8-08ab03ab6831",
+      "brand": "Prusament",
+      "name": "Azure Blue",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#0082AD",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:27d79021-1039-4108-aceb-8a65c78a2750",
+      "brand": "Prusament",
+      "name": "Blood Red",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#990303",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:e42ac896-a58d-4b77-a7dc-aea1ea9ce32e",
+      "brand": "Prusament",
+      "name": "Chalky Blue",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#6F9AAA",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:bae0ad05-b570-422c-82d0-72d6a35e09e5",
+      "brand": "Prusament",
+      "name": "Galaxy Black",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#3D3E3D",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:32df1bfd-59e2-4ba1-a2a7-357d679e9eb6",
+      "brand": "Prusament",
+      "name": "Galaxy Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#42663A",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:0b34a1b8-ae79-4b64-a1be-7f611a7c2f6c",
+      "brand": "Prusament",
+      "name": "Galaxy Grey",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B5B6B8",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:02e8825c-3f6f-4c87-a3fa-f9dc1c769f30",
+      "brand": "Prusament",
+      "name": "Galaxy Purple",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#453A72",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:6a9bc934-837e-48d2-a0df-604ce3bc59ed",
+      "brand": "Prusament",
+      "name": "Galaxy Red",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B13941",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:a68ba861-aacc-4da2-a02f-987edbb60809",
+      "brand": "Prusament",
+      "name": "Galaxy Silver",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#999AA0",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:a3eb91f7-75bb-42df-814f-7f444f1aa8e7",
+      "brand": "Prusament",
+      "name": "Gentleman's Grey",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#354047",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:e081978e-3854-4010-9310-e434be00a34f",
+      "brand": "Prusament",
+      "name": "Gravity Grey",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#9FA4A8",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:f681e0b3-1d83-446b-bf77-dd49ed1e0e25",
+      "brand": "Prusament",
+      "name": "Jet Black",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#393C3C",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:79a526f2-ad36-4913-8675-bf4de58b8491",
+      "brand": "Prusament",
+      "name": "Lime Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#A7B853",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:8b8ffea6-2f6d-40a7-b035-60f48ac5e1f0",
+      "brand": "Prusament",
+      "name": "Lipstick Red",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#BF2B2B",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:ea30b811-d238-4621-b1e4-b8aa270453e1",
+      "brand": "Prusament",
+      "name": "Marble Grey",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B0B4B5",
+      "finish": "marble",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:c0f16157-5aeb-438e-b791-6d2308c49859",
+      "brand": "Prusament",
+      "name": "Ms. Pink",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#E34A94",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:404af889-729c-4f31-97d8-b6947817d12a",
+      "brand": "Prusament",
+      "name": "My Silverness",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#AEB8C1",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:857ff4c5-ff11-4c91-b87f-35fbe79ca4cc",
+      "brand": "Prusament",
+      "name": "Mystic Brown",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#482E31",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:f35c3dd6-5da1-403e-846b-278154cb0303",
+      "brand": "Prusament",
+      "name": "Mystic Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#555846",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:f0acf343-3497-417a-ab9f-719c98b28380",
+      "brand": "Prusament",
+      "name": "Natural",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#DEE2DA",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:a6032439-3bac-4dd2-ae13-1fcbab6ac2ba",
+      "brand": "Prusament",
+      "name": "Noctua Beige",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#E7CEB4",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:e287982f-3b3a-4452-b88c-34e4e54cfe91",
+      "brand": "Prusament",
+      "name": "Noctua Brown",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#653525",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:e2c64141-8292-4791-a988-288f3a3403a2",
+      "brand": "Prusament",
+      "name": "Oh My Gold",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#CE9F2E",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:c2fc76f7-b15a-4611-8c4e-ce9bb69a5495",
+      "brand": "Prusament",
+      "name": "Opal Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#065B4A",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:a5b10dcf-4a4d-4201-a60c-0014e2ed24fe",
+      "brand": "Prusament",
+      "name": "Pearl Mouse",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#A49D8E",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:cd8df811-2f00-4ebc-aed5-8e1a0d434b3c",
+      "brand": "Prusament",
+      "name": "Pearl White",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#D0D7D8",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:d66a9301-15a7-4092-bf5d-b0845148c167",
+      "brand": "Prusament",
+      "name": "Pineapple Yellow",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#EFD00B",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:5eff0b3a-17c8-4fe8-b8d2-19c2442e0ab2",
+      "brand": "Prusament",
+      "name": "Pistachio Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#93A683",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:154a438e-dff1-418d-858f-5f2bfcc02318",
+      "brand": "Prusament",
+      "name": "Pristine White",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#E6EAEF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:f78fe0bd-fa3b-4bc4-b1d6-63efaad96b12",
+      "brand": "Prusament",
+      "name": "Prusa Galaxy Black",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#3D3E3D",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:fedc5e9e-5626-440f-a852-c1c316f33e43",
+      "brand": "Prusament",
+      "name": "Prusa Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#00C389",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:a9472dfd-5182-4bca-a43d-682387ddb3d8",
+      "brand": "Prusament",
+      "name": "Prusa Orange",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#FE6E32",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:2ada9a2b-85d8-476a-92df-3a2c16204ffc",
+      "brand": "Prusament",
+      "name": "Prusa Pro Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#85E2C3",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:ca1116e0-2034-4442-91bb-dff530e2efe5",
+      "brand": "Prusament",
+      "name": "r Algae Pigment",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#674B42",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:8d859fef-651d-44fe-be60-9cf4c1c50110",
+      "brand": "Prusament",
+      "name": "r Corn Pigment",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B37B47",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:17c9ee92-a265-4be5-82fa-58421b6d762d",
+      "brand": "Prusament",
+      "name": "r Risotto Pigment",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#CCC9C0",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:2e252917-b3a1-48d6-bfac-d31dccb35cdf",
+      "brand": "Prusament",
+      "name": "r Wine Pigment",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#5E4940",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:4a996b21-aa54-4bca-b76f-71d4ff655f80",
+      "brand": "Prusament",
+      "name": "Recycled",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#000000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:8c34b513-ab21-4c59-b4d7-b53ba9324b74",
+      "brand": "Prusament",
+      "name": "Royal Blue",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#00518F",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:9e57ff1a-464e-4713-a01c-3affae7d3b35",
+      "brand": "Prusament",
+      "name": "Simply Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#70A641",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:7f857c89-1d56-4e8d-b475-5f5734798a4d",
+      "brand": "Prusament",
+      "name": "Vanilla White",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#D9D4C6",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:dd2501cc-e7c0-4cc3-a96f-d25b8f302490",
+      "brand": "Prusament",
+      "name": "Viva La Bronze",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B38E3F",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:b26346ab-4ae8-4f25-8a9c-8f27e59c4c68",
+      "brand": "Prusament",
+      "name": "PLA Recycled",
+      "material": "PLA",
+      "line": "PLA Recycled",
+      "hex": "#808577",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:ae9b377b-6926-4825-96a3-bd246a891342",
+      "brand": "Prusament",
+      "name": "Algae",
+      "material": "PLA",
+      "line": "rPLA",
+      "hex": "#674B42",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:375a18c2-a80e-4aac-904c-89b88a24dfa2",
+      "brand": "Prusament",
+      "name": "Corn",
+      "material": "PLA",
+      "line": "rPLA",
+      "hex": "#CCC9C0",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:6a515b65-63be-40b3-84ce-27756c96f169",
+      "brand": "Prusament",
+      "name": "Wine",
+      "material": "PLA",
+      "line": "rPLA",
+      "hex": "#5E4940",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:6ac631e5-72a8-483d-8754-06ad9fb26ea5",
+      "brand": "Prusament",
+      "name": "Chocolate Brown",
+      "material": "PLA",
+      "line": "PLA Woodfill",
+      "hex": "#866C56",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:dd029d31-dc0f-4d9c-bf78-8c7130be14e6",
+      "brand": "Prusament",
+      "name": "Linden Light",
+      "material": "PLA",
+      "line": "PLA Woodfill",
+      "hex": "#F4D3AE",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:0ca7ad4a-b71c-43ca-a07c-219318749a9a",
+      "brand": "Prusament",
+      "name": "Pastel Brown",
+      "material": "PLA",
+      "line": "PLA Woodfill",
+      "hex": "#826857",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/prusament.json"
+    },
+    {
+      "id": "ofd:dc4d9b4f-99aa-44a3-af21-07fdfd41cf27",
+      "brand": "Bambu Lab",
+      "name": "Gray",
+      "material": "PLA",
+      "line": "PLA Aero",
+      "hex": "#CDCDCB",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:233f9cf0-12c1-4747-9c72-dc80843c264f",
+      "brand": "Bambu Lab",
+      "name": "White",
+      "material": "PLA",
+      "line": "PLA Aero",
+      "hex": "#FFFFFF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:23903c7e-5930-4389-a56f-2b6a1d33afc7",
+      "brand": "Bambu Lab",
+      "name": "Bambu Green",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#00AE42",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:5961de29-cce4-45a9-9a95-6213d1cf27ed",
+      "brand": "Bambu Lab",
+      "name": "Beige",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#F7E6DE",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:cca3550f-7ce2-479c-8872-591b240e8026",
+      "brand": "Bambu Lab",
+      "name": "Black",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#000000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:63523d9c-97b4-42c4-a914-87db19d5b9e7",
+      "brand": "Bambu Lab",
+      "name": "Blue",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#0A2989",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:dc1daf2a-c61e-4286-a704-58361e1d183d",
+      "brand": "Bambu Lab",
+      "name": "Blue Gray",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#5B6579",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:06c567e2-bbbb-4e04-8536-7bb7edcbc027",
+      "brand": "Bambu Lab",
+      "name": "Bright Green",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#BECF00",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:8c302522-1775-44bb-abc4-d449a925338b",
+      "brand": "Bambu Lab",
+      "name": "Bronze",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#847D48",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:2c014d5f-0225-4703-bb8a-8eed2b5b3b58",
+      "brand": "Bambu Lab",
+      "name": "Brown",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#9D432C",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:3331d9b6-c1b0-4287-8e73-07dc330a67dd",
+      "brand": "Bambu Lab",
+      "name": "Cobalt Blue",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#0056B8",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:c32e6677-0c80-490f-b851-ae26d52343b7",
+      "brand": "Bambu Lab",
+      "name": "Cocoa Brown",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#6F5034",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:012444d6-cf4a-4d7f-84de-35cbc3182874",
+      "brand": "Bambu Lab",
+      "name": "Cyan",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#0086D6",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:e4c15d0e-c06f-46bc-a06e-ccc3953d6e5a",
+      "brand": "Bambu Lab",
+      "name": "Dark Gray",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#545454",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:9d89d262-5ffe-4d62-bfc8-b4fcb983cb9d",
+      "brand": "Bambu Lab",
+      "name": "Gold",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#E4BD68",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:73af3bca-75e4-432b-9d75-5049a5a09b2d",
+      "brand": "Bambu Lab",
+      "name": "Gray",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#8E9089",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:2f4864c9-f635-469c-b905-65fe62a015af",
+      "brand": "Bambu Lab",
+      "name": "Green",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#003B44",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:71af3d61-e669-479f-976c-e326f3b48afd",
+      "brand": "Bambu Lab",
+      "name": "Hot Pink",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#F5547C",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:23bee28e-fc0e-4882-9933-d6902e8a3554",
+      "brand": "Bambu Lab",
+      "name": "Indigo Purple",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#482960",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:f8a4db8c-1541-49ae-a3e3-b7ca44f94f3e",
+      "brand": "Bambu Lab",
+      "name": "Jade White",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#FFFFFF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:0a6e9d12-557d-43b6-a6e5-f2356646cca6",
+      "brand": "Bambu Lab",
+      "name": "Light Gray",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#D1D3D5",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:7da7cd2a-547e-403e-a1f5-39aeb45395d4",
+      "brand": "Bambu Lab",
+      "name": "Magenta",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#EC008C",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:75d7c028-efa2-47e3-bf0b-e51440df821c",
+      "brand": "Bambu Lab",
+      "name": "Maroon Red",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#9D2235",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:8921b71a-e7cc-4f17-a642-734419958141",
+      "brand": "Bambu Lab",
+      "name": "Mistletoe Green",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#3F8E43",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:a05e24d2-40f2-4b9b-85e6-bf3dcc12ab36",
+      "brand": "Bambu Lab",
+      "name": "Orange",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#FF6A13",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:e0819d75-bc88-4732-a635-7a05a7407453",
+      "brand": "Bambu Lab",
+      "name": "Pink",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#F55A74",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:d04a166b-7865-4d41-8320-8cdb6e619243",
+      "brand": "Bambu Lab",
+      "name": "Pumpkin Orange",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#FF9016",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ee5f7efe-74b8-4bf0-b11a-4427ea88f224",
+      "brand": "Bambu Lab",
+      "name": "Purple",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#5E43B7",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:a03d579e-0af2-44e7-9350-933e7ed78f3b",
+      "brand": "Bambu Lab",
+      "name": "Red",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#C12E1F",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:56dab6b9-2aea-440b-b9a0-ce9febc20f24",
+      "brand": "Bambu Lab",
+      "name": "Silver",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#A6A9AA",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:9e73372f-a2a2-44c2-8be3-74a0e8c524bd",
+      "brand": "Bambu Lab",
+      "name": "Sunflower Yellow",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#FEC600",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:a0d648df-4f0e-4523-8761-4da86c606de0",
+      "brand": "Bambu Lab",
+      "name": "Turquoise",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#00B1B7",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:7f642076-0df9-4c5c-abe7-da80b839c5bb",
+      "brand": "Bambu Lab",
+      "name": "Yellow",
+      "material": "PLA",
+      "line": "PLA Basic",
+      "hex": "#F4EE2A",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:fe076133-2e35-43b2-8418-629b28176e39",
+      "brand": "Bambu Lab",
+      "name": "Brown",
+      "material": "PLA",
+      "line": "PLA Galaxy",
+      "hex": "#684A43",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:e36c3129-a0fb-48f6-8eae-0df7b77e752c",
+      "brand": "Bambu Lab",
+      "name": "Green",
+      "material": "PLA",
+      "line": "PLA Galaxy",
+      "hex": "#3B665E",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:cc971435-c7bb-47ab-ada4-59b0c9830349",
+      "brand": "Bambu Lab",
+      "name": "Nebulae",
+      "material": "PLA",
+      "line": "PLA Galaxy",
+      "hex": "#424379",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:fdd63180-6341-49d2-b745-824eab8bcd36",
+      "brand": "Bambu Lab",
+      "name": "Purple",
+      "material": "PLA",
+      "line": "PLA Galaxy",
+      "hex": "#594177",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:f4a2fa36-7482-4a93-b413-cb397db39e4c",
+      "brand": "Bambu Lab",
+      "name": "Blue",
+      "material": "PLA",
+      "line": "PLA Glow",
+      "hex": "#7AC0E9",
+      "finish": "glow",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:afea8d60-64c0-459e-a7f5-6f3fd602eb79",
+      "brand": "Bambu Lab",
+      "name": "Green",
+      "material": "PLA",
+      "line": "PLA Glow",
+      "hex": "#A1FFAC",
+      "finish": "glow",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ef5337b4-2e15-494b-bf61-57e45463508b",
+      "brand": "Bambu Lab",
+      "name": "Orange",
+      "material": "PLA",
+      "line": "PLA Glow",
+      "hex": "#FF9D5B",
+      "finish": "glow",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:58930cfe-67b4-4e26-8222-93f43b6ecc5c",
+      "brand": "Bambu Lab",
+      "name": "Pink",
+      "material": "PLA",
+      "line": "PLA Glow",
+      "hex": "#F17B8F",
+      "finish": "glow",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:5f491740-752a-4977-9786-a0db7660d754",
+      "brand": "Bambu Lab",
+      "name": "Yellow",
+      "material": "PLA",
+      "line": "PLA Glow",
+      "hex": "#F8FF80",
+      "finish": "glow",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:a5043bc4-2beb-49e3-a597-1d4ffb5e6bfc",
+      "brand": "Bambu Lab",
+      "name": "Red Granite",
+      "material": "PLA",
+      "line": "PLA Marble",
+      "hex": "#AD4E38",
+      "finish": "marble",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:5893b3d2-1b61-4f95-8549-06b11136a0d4",
+      "brand": "Bambu Lab",
+      "name": "White Marble",
+      "material": "PLA",
+      "line": "PLA Marble",
+      "hex": "#F7F3F0",
+      "finish": "marble",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ee2fb56f-9c60-407c-834c-2fbf2f54948f",
+      "brand": "Bambu Lab",
+      "name": "Apple Green",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#C2E189",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:0024c41b-3280-487c-a176-1360d66a1809",
+      "brand": "Bambu Lab",
+      "name": "Ash Gray",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#9B9EA0",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:74c596b6-cc30-4e59-877b-223cc248bdd1",
+      "brand": "Bambu Lab",
+      "name": "Bone White",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#CBC6B8",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:d039d0c5-e6eb-4077-b970-a65d70442e66",
+      "brand": "Bambu Lab",
+      "name": "Caramel",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#AE835B",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:52e29c5b-5a75-4a06-9ffc-6dae4712a73a",
+      "brand": "Bambu Lab",
+      "name": "Charcoal",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#000000",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:8e760faa-4a2f-469a-b88e-6bfa1c7ecf64",
+      "brand": "Bambu Lab",
+      "name": "Dark Blue",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#042F56",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:564cec35-35c5-4d66-84b7-23a81675ad4b",
+      "brand": "Bambu Lab",
+      "name": "Dark Brown",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#7D6556",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:cff73944-ade3-499d-ab85-10e200f7870e",
+      "brand": "Bambu Lab",
+      "name": "Dark Chocolate",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#4D3324",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ea94d4c0-7d02-48e9-a893-92c6cffc76e3",
+      "brand": "Bambu Lab",
+      "name": "Dark Green",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#68724D",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ea316bc8-ad39-418b-b2a9-900bca10053a",
+      "brand": "Bambu Lab",
+      "name": "Dark Red",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#BB3D43",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:2f13ff26-89bb-4fae-97a0-e210bf3aa215",
+      "brand": "Bambu Lab",
+      "name": "Desert Tan",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#E8DBB7",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:4f19569e-e9ba-4c1f-a22a-e601114df7f2",
+      "brand": "Bambu Lab",
+      "name": "Grass Green",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#61C680",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:4d176bef-9591-441f-b744-bca9601b63c5",
+      "brand": "Bambu Lab",
+      "name": "Ice Blue",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#A3D8E1",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:456e1e8e-a355-4122-8489-0dd869543acf",
+      "brand": "Bambu Lab",
+      "name": "Ivory White",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#FFFFFF",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:b4a4ab99-e73c-4762-aa08-5a75750f30ee",
+      "brand": "Bambu Lab",
+      "name": "Latte Brown",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#D3B7A7",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:95fdb9a2-bc8d-4653-8379-1751086d8abe",
+      "brand": "Bambu Lab",
+      "name": "Lemon Yellow",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#F7D959",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:badeb8d5-2a31-475c-b9d1-3383d97a7419",
+      "brand": "Bambu Lab",
+      "name": "Lilac purple",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#AE96D4",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:aee2b644-6b14-4666-90bd-1dff007b85fe",
+      "brand": "Bambu Lab",
+      "name": "Mandarin Orange",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#F99963",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:71813e4e-a61c-4b61-8e69-c05f290c91ed",
+      "brand": "Bambu Lab",
+      "name": "Marine Blue",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#0078BF",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:90765063-c0d1-4b70-9c38-efee83bcd699",
+      "brand": "Bambu Lab",
+      "name": "Nardo Grey",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#737375",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:34604987-63a7-4f56-95ba-8f98a0ed6396",
+      "brand": "Bambu Lab",
+      "name": "Plum",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#950051",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:0568a3c2-1f38-4b1f-8abd-8180d1cc4dca",
+      "brand": "Bambu Lab",
+      "name": "Sakura Pink",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#E8AFCF",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ad24646d-f8c1-4e62-8702-a76ee33f57fe",
+      "brand": "Bambu Lab",
+      "name": "Scarlet Red",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#DE4343",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:51c99321-89d1-4709-a6e8-32685ca78e64",
+      "brand": "Bambu Lab",
+      "name": "Sky Blue",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#56B7E6",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:5c1e1e1b-acd0-4fa9-b009-8a24733c57d2",
+      "brand": "Bambu Lab",
+      "name": "Terracotta",
+      "material": "PLA",
+      "line": "PLA Matte",
+      "hex": "#B15533",
+      "finish": "matte",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:36ca9a43-e491-464c-bb71-cb09594d0d0d",
+      "brand": "Bambu Lab",
+      "name": "Cobalt Blue",
+      "material": "PLA",
+      "line": "PLA Metal",
+      "hex": "#39699E",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:4cb8ae2e-ae66-4ec6-b8a6-e6bde5180590",
+      "brand": "Bambu Lab",
+      "name": "Copper Brown",
+      "material": "PLA",
+      "line": "PLA Metal",
+      "hex": "#AA6443",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:d1eb15ad-484d-400c-aaaf-d9d4f7e5e802",
+      "brand": "Bambu Lab",
+      "name": "Iridium Gold",
+      "material": "PLA",
+      "line": "PLA Metal",
+      "hex": "#B39B84",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:73a5370f-7e63-45f9-a5a3-3fdced778d4e",
+      "brand": "Bambu Lab",
+      "name": "Iron Gray",
+      "material": "PLA",
+      "line": "PLA Metal",
+      "hex": "#43403D",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:591b4e87-d906-4914-8470-7de6b3510cf9",
+      "brand": "Bambu Lab",
+      "name": "Oxide Green",
+      "material": "PLA",
+      "line": "PLA Metal",
+      "hex": "#1D7C6A",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:4c3eedc6-5c1e-4023-adfc-c2108bead313",
+      "brand": "Bambu Lab",
+      "name": "Black",
+      "material": "PLA",
+      "line": "PLA-CF",
+      "hex": "#000000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ae2f5919-df52-4eb7-a24c-672854444f1c",
+      "brand": "Bambu Lab",
+      "name": "Burgundy Red",
+      "material": "PLA",
+      "line": "PLA-CF",
+      "hex": "#951E23",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:02252b53-5d85-4bc3-a93f-fd5d1c0433c5",
+      "brand": "Bambu Lab",
+      "name": "Iris Purple",
+      "material": "PLA",
+      "line": "PLA-CF",
+      "hex": "#69398E",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:1a8057a8-dee4-4be3-a5a9-75b2b53f43ce",
+      "brand": "Bambu Lab",
+      "name": "Jeans Blue",
+      "material": "PLA",
+      "line": "PLA-CF",
+      "hex": "#6E88BC",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:20c95ade-3617-4d37-9e45-123186edc232",
+      "brand": "Bambu Lab",
+      "name": "Lava Gray",
+      "material": "PLA",
+      "line": "PLA-CF",
+      "hex": "#4D5054",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:c17cd3a6-d1e7-4d09-afba-02cd47d03b9b",
+      "brand": "Bambu Lab",
+      "name": "Matcha Green",
+      "material": "PLA",
+      "line": "PLA-CF",
+      "hex": "#5C9748",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:1131215e-ff61-4ece-bec6-211a2dd0dae6",
+      "brand": "Bambu Lab",
+      "name": "Royal Blue",
+      "material": "PLA",
+      "line": "PLA-CF",
+      "hex": "#2842AD",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:bad1cddd-5f2d-476c-9919-fa6a7f86a16c",
+      "brand": "Bambu Lab",
+      "name": "Red",
+      "material": "PLA",
+      "line": "PLA Lite",
+      "hex": "#C6001A",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ec8b3964-747c-4acf-9058-528d26d78a30",
+      "brand": "Bambu Lab",
+      "name": "Absolute Black",
+      "material": "PLA",
+      "line": "PLA Pure",
+      "hex": "#000000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:c8273ee3-9c4a-4102-829a-59e6db7101f9",
+      "brand": "Bambu Lab",
+      "name": "Apricot",
+      "material": "PLA",
+      "line": "PLA Pure",
+      "hex": "#FFB673",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:5b67be3e-96f2-4e4a-bbd3-8e8543d194fc",
+      "brand": "Bambu Lab",
+      "name": "Baby Blue",
+      "material": "PLA",
+      "line": "PLA Pure",
+      "hex": "#A4DBE8",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:2da80445-858a-41dd-b08f-6c7381aa8ae0",
+      "brand": "Bambu Lab",
+      "name": "Milky Pink",
+      "material": "PLA",
+      "line": "PLA Pure",
+      "hex": "#F7CED7",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:1d1f07ea-e177-4739-9066-c3659fc29a77",
+      "brand": "Bambu Lab",
+      "name": "Pure White",
+      "material": "PLA",
+      "line": "PLA Pure",
+      "hex": "#FFFFFF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:34ecd468-ba56-487f-be9f-06bd3786627c",
+      "brand": "Bambu Lab",
+      "name": "Baby Blue",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#A8C6EE",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:fa8e6247-4fe9-45bc-859c-3bacfa74994b",
+      "brand": "Bambu Lab",
+      "name": "Blue",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#008BDA",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:debac220-f97b-4bbe-910b-1de81fc3e523",
+      "brand": "Bambu Lab",
+      "name": "Candy Green",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#018814",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ff58a343-8cd7-4e7a-9403-437b49a9a7e3",
+      "brand": "Bambu Lab",
+      "name": "Candy Red",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#D02727",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:0ec023cb-0407-463c-bdeb-15dc964b1e81",
+      "brand": "Bambu Lab",
+      "name": "Champagne",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#F3CFB2",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:6847cc00-28b4-4cab-90e5-766b25a2d4e8",
+      "brand": "Bambu Lab",
+      "name": "Gold",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#F4A925",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:a374daf3-0b9b-4349-a266-0ab9f91ac104",
+      "brand": "Bambu Lab",
+      "name": "Mint",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#96DCB9",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:88c9e670-9f14-4388-b75c-91833276e392",
+      "brand": "Bambu Lab",
+      "name": "Pink",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#F7ADA6",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:1ad492f5-8a5a-4b54-b8bf-9f2ba95152e3",
+      "brand": "Bambu Lab",
+      "name": "Purple",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#8671CB",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:a0d25e44-0ddf-486b-9230-c9a0e9ef82b4",
+      "brand": "Bambu Lab",
+      "name": "Rose Gold",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#BA9594",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:afcded4b-8b94-471c-991c-9099a4170f5b",
+      "brand": "Bambu Lab",
+      "name": "Silver",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#C8C8C8",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:0ff58ce9-a319-478a-95fb-48f3ac9f2110",
+      "brand": "Bambu Lab",
+      "name": "Titan Gray",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#5F6367",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ca679b5e-c1d8-49fe-b2ae-e59b7dd906bc",
+      "brand": "Bambu Lab",
+      "name": "White",
+      "material": "PLA",
+      "line": "PLA Silk+",
+      "hex": "#FFFFFF",
+      "finish": "silk",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:38113921-abe4-4a2b-8544-b834b061a36e",
+      "brand": "Bambu Lab",
+      "name": "Alpine Green Sparkle",
+      "material": "PLA",
+      "line": "PLA Sparkle",
+      "hex": "#3F5443",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:45364f0d-5dc0-474a-94bd-0d53d7389bca",
+      "brand": "Bambu Lab",
+      "name": "Classic Gold Sparkle",
+      "material": "PLA",
+      "line": "PLA Sparkle",
+      "hex": "#CEA629",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:4b383d1e-3c6c-4215-8666-a6a2612a03d1",
+      "brand": "Bambu Lab",
+      "name": "Crimson Red Sparkle",
+      "material": "PLA",
+      "line": "PLA Sparkle",
+      "hex": "#792B36",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:c02043c1-6761-48cf-87e4-810191879979",
+      "brand": "Bambu Lab",
+      "name": "Onyx Black Sparkle",
+      "material": "PLA",
+      "line": "PLA Sparkle",
+      "hex": "#2D2B28",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:468f71ca-d44e-4353-adcc-5acc2806b868",
+      "brand": "Bambu Lab",
+      "name": "Royal Purple Sparkle",
+      "material": "PLA",
+      "line": "PLA Sparkle",
+      "hex": "#483D8B",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:2ec7088d-4ce5-4cb5-88e0-79ad495b26c3",
+      "brand": "Bambu Lab",
+      "name": "Slate Gray Sparkle",
+      "material": "PLA",
+      "line": "PLA Sparkle",
+      "hex": "#8E9089",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:cac85c56-4684-444a-8916-1f147ccc4492",
+      "brand": "Bambu Lab",
+      "name": "Black",
+      "material": "PLA",
+      "line": "PLA Tough+",
+      "hex": "#000000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:de10f8c8-df0a-4f80-b2dc-b77a98a0548a",
+      "brand": "Bambu Lab",
+      "name": "Cyan",
+      "material": "PLA",
+      "line": "PLA Tough+",
+      "hex": "#009BD8",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:473ab975-bf4f-40f9-b7f1-0ef859d7cf31",
+      "brand": "Bambu Lab",
+      "name": "Gray",
+      "material": "PLA",
+      "line": "PLA Tough+",
+      "hex": "#AFB1AE",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:cb277b85-5721-4c86-a366-47c70cb3bf65",
+      "brand": "Bambu Lab",
+      "name": "Orange",
+      "material": "PLA",
+      "line": "PLA Tough+",
+      "hex": "#DC3A27",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:ddd64dad-7dff-42b3-8c93-ab45ee273017",
+      "brand": "Bambu Lab",
+      "name": "Silver",
+      "material": "PLA",
+      "line": "PLA Tough+",
+      "hex": "#959698",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:491beba6-fd3a-411f-8301-065f27b28a4c",
+      "brand": "Bambu Lab",
+      "name": "White",
+      "material": "PLA",
+      "line": "PLA Tough+",
+      "hex": "#FFFFFF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:6ce3a6b2-fe81-4bcb-87e1-b6f78d4d3ae6",
+      "brand": "Bambu Lab",
+      "name": "Yellow",
+      "material": "PLA",
+      "line": "PLA Tough+",
+      "hex": "#F4D53F",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:caa3d2e5-0cd9-43dd-ace2-ac4de72c8776",
+      "brand": "Bambu Lab",
+      "name": "Blue",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#0047BB",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:c5c36869-475d-4458-a31f-9d0f092c9b2d",
+      "brand": "Bambu Lab",
+      "name": "Cherry Pink",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#F5B6CD",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:17226a1e-2b58-43e3-8a42-c42bae270ff4",
+      "brand": "Bambu Lab",
+      "name": "Ice Blue",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#B8CDE9",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:6d32be87-655d-43eb-97b7-222584b37339",
+      "brand": "Bambu Lab",
+      "name": "Lavender",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#B8ACD6",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:5b415aa4-0f43-4733-90ad-55bb7189b351",
+      "brand": "Bambu Lab",
+      "name": "Light Jade",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#96D8AF",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:6160ad10-d1c0-4cca-ba0d-e2f198b8bfbe",
+      "brand": "Bambu Lab",
+      "name": "Mellow Yellow",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#F5DBAB",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:8e5be93c-8013-47bd-827d-f4e0112e9c12",
+      "brand": "Bambu Lab",
+      "name": "Orange",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#F74E02",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:c719c6e6-6bef-4a7c-8663-2d5c0b8983f2",
+      "brand": "Bambu Lab",
+      "name": "Purple",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#8344B0",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:d09cff91-4ac4-4246-82c2-8307ecc44462",
+      "brand": "Bambu Lab",
+      "name": "Red",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#B50011",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:e293004b-a6db-4394-a836-331d74af5df9",
+      "brand": "Bambu Lab",
+      "name": "Teal",
+      "material": "PLA",
+      "line": "PLA Translucent",
+      "hex": "#009FA1",
+      "finish": "translucent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:d52cc264-267d-48a6-b47e-deae1eafbc98",
+      "brand": "Bambu Lab",
+      "name": "Black Walnut",
+      "material": "PLA",
+      "line": "PLA Wood",
+      "hex": "#4F3F24",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:9af03c46-451c-49da-a3e7-d43ad057c321",
+      "brand": "Bambu Lab",
+      "name": "Classic Birch",
+      "material": "PLA",
+      "line": "PLA Wood",
+      "hex": "#918669",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:da0e9f6b-ffcb-400e-8b80-17f04b264b6a",
+      "brand": "Bambu Lab",
+      "name": "Clay Brown",
+      "material": "PLA",
+      "line": "PLA Wood",
+      "hex": "#995F11",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:d7f8dfe2-3c3c-47b7-9259-bb513cec51ea",
+      "brand": "Bambu Lab",
+      "name": "Ochre Yellow",
+      "material": "PLA",
+      "line": "PLA Wood",
+      "hex": "#C98935",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:d60ffdc7-fa97-4be1-b06f-7605cc33c12d",
+      "brand": "Bambu Lab",
+      "name": "Rosewood",
+      "material": "PLA",
+      "line": "PLA Wood",
+      "hex": "#4C241C",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:1abde481-bc94-4244-a8dc-4b27d3eca950",
+      "brand": "Bambu Lab",
+      "name": "White Oak",
+      "material": "PLA",
+      "line": "PLA Wood",
+      "hex": "#D6CCA3",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/bambu_lab.json"
+    },
+    {
+      "id": "ofd:f7e01cfc-46e4-4ff7-8813-ca0484f5a199",
+      "brand": "AURAPOL",
+      "name": "Black",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#000000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:777872c0-17af-4a35-951d-42c9db727092",
+      "brand": "AURAPOL",
+      "name": "Blue",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#0066D9",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:20058e77-53d2-40a9-b776-88a149b1084b",
+      "brand": "AURAPOL",
+      "name": "Body Color",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#CEB378",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:0ac06f9a-b5f7-4571-be78-382850a691ad",
+      "brand": "AURAPOL",
+      "name": "Brown",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#A45B27",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:7ce2d8ad-736d-49b6-8950-25a251bf2eba",
+      "brand": "AURAPOL",
+      "name": "Green",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#58C91B",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:fd5a897e-f47e-4d79-865c-b81eb8c9ea51",
+      "brand": "AURAPOL",
+      "name": "Machine Blue",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#5CADBF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:9fd3d3af-c4a0-4319-b35d-1778bf50d792",
+      "brand": "AURAPOL",
+      "name": "Red",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#EC0000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:cace99aa-f44f-4e6e-a6dd-51a827a299d7",
+      "brand": "AURAPOL",
+      "name": "White",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#F0F1EA",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:3e957bf5-c36b-4cae-abe3-1f19948a1bb7",
+      "brand": "AURAPOL",
+      "name": "Yellow",
+      "material": "PLA",
+      "line": "PLA HT110",
+      "hex": "#F6FB38",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:2920ed91-4efa-441c-baba-ce5b5b627e7f",
+      "brand": "AURAPOL",
+      "name": "Baby Blue",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#C1D4FF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:8acb713f-e3ad-4eec-a9c7-9efbde9ea304",
+      "brand": "AURAPOL",
+      "name": "Blue",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#0066D9",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:3368f6a9-6b7c-4acf-a15f-5020e5d59662",
+      "brand": "AURAPOL",
+      "name": "Brown",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#A45B27",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:c8ba9517-c7c5-456b-b514-a60dfc9bf5e5",
+      "brand": "AURAPOL",
+      "name": "Cloud Nine",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#A5EEEE",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:18a98828-fff0-4462-9974-639df3eb9f11",
+      "brand": "AURAPOL",
+      "name": "Desert Dune",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#C9C6A7",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:37ec3b3a-6aec-401a-b082-617925798008",
+      "brand": "AURAPOL",
+      "name": "Green",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#58C91B",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:caabcfce-ac15-4fbe-bf8d-50e854e4193f",
+      "brand": "AURAPOL",
+      "name": "Mild Moss",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#ADEBB3",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:dc12c3b3-b673-42ef-9b80-74c63167dd4f",
+      "brand": "AURAPOL",
+      "name": "Nude Color",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#F6DFB7",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:c440c35d-5255-49e5-a41f-e961a69b69b7",
+      "brand": "AURAPOL",
+      "name": "Red",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#E72F1D",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:5927020c-d8b0-4b9b-a7cf-1f2c07654775",
+      "brand": "AURAPOL",
+      "name": "Sour Mustard",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#F8DA8E",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:9886b27e-975e-4887-97f4-ec3ff131e3e6",
+      "brand": "AURAPOL",
+      "name": "Yellow",
+      "material": "PLA",
+      "line": "L-EGO PLA",
+      "hex": "#FFFC25",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:490ccc75-3d4d-43d9-9176-ef9a47eaf3fe",
+      "brand": "AURAPOL",
+      "name": "Blue",
+      "material": "PLA",
+      "line": "Metallic PLA",
+      "hex": "#2941BD",
+      "finish": "metallic",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:2a7124a2-3d6d-4527-b8e3-c80731a28d73",
+      "brand": "AURAPOL",
+      "name": "Brick",
+      "material": "PLA",
+      "line": "Metallic PLA",
+      "hex": "#C65E0A",
+      "finish": "metallic",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:a35fd51b-6ee1-4bc1-855e-389ebf89ddab",
+      "brand": "AURAPOL",
+      "name": "Green",
+      "material": "PLA",
+      "line": "Metallic PLA",
+      "hex": "#144F3B",
+      "finish": "metallic",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:0862367e-c333-403d-82c9-50837caf035b",
+      "brand": "AURAPOL",
+      "name": "Purple",
+      "material": "PLA",
+      "line": "Metallic PLA",
+      "hex": "#921888",
+      "finish": "metallic",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:333b8d40-ea8e-44b1-94c9-f51d641ccac0",
+      "brand": "AURAPOL",
+      "name": "Red",
+      "material": "PLA",
+      "line": "Metallic PLA",
+      "hex": "#CC2616",
+      "finish": "metallic",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:e9e89ab6-f2db-4f3b-b0c7-418592b788fa",
+      "brand": "AURAPOL",
+      "name": "Turquoise",
+      "material": "PLA",
+      "line": "Metallic PLA",
+      "hex": "#23668C",
+      "finish": "metallic",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:ac490ed3-39e0-4b32-a483-5cf8c55e63d8",
+      "brand": "AURAPOL",
+      "name": "Aqua dream partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#0099E6",
+      "finish": "translucent, transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:51bf038d-817b-4e06-8e73-99173aa5fbc5",
+      "brand": "AURAPOL",
+      "name": "ARMY Highland GREEN",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#5A7D5A",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:61ac7650-6f27-45be-8bec-726de0f76935",
+      "brand": "AURAPOL",
+      "name": "Banana peel",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#F9E352",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:b7ed2ad4-9212-4465-a3fe-f6006e0dbe4b",
+      "brand": "AURAPOL",
+      "name": "Black",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#000000",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:89d924a1-acbf-4210-8a27-3be156f3c2d2",
+      "brand": "AURAPOL",
+      "name": "Black-grey",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#4C5051",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:f0817e3c-87ce-446a-aeae-71b78ba5073b",
+      "brand": "AURAPOL",
+      "name": "Body color",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#D8CF8C",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:7a068562-3aac-45c0-9a6e-1e43a8f49454",
+      "brand": "AURAPOL",
+      "name": "BONDI BEACH",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#C4C67D",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:3c1cbe1c-7a2e-44b4-bb7e-12d0f126f1a7",
+      "brand": "AURAPOL",
+      "name": "Bright Orange",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#FF7A33",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:05e43725-9466-44df-94b2-09a326fe4e6f",
+      "brand": "AURAPOL",
+      "name": "Caramel Champagne",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#FBE9B8",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:847cc6a1-5011-4619-8bc8-dbf5831d5dc9",
+      "brand": "AURAPOL",
+      "name": "CRAZY MAUVE",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#D3C6FF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:94abb4c5-c89f-4384-83ee-ae65923b47ab",
+      "brand": "AURAPOL",
+      "name": "CYBER BALLERINA",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#E5BADF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:05b757b1-1ac2-4f7d-909d-dc58fd2e21d0",
+      "brand": "AURAPOL",
+      "name": "Dark Gold Powder",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#A38D00",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:2158dd62-1195-4d5d-9a8e-95511f4ca67a",
+      "brand": "AURAPOL",
+      "name": "Fuchsia dream partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#F300EA",
+      "finish": "transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:7f28c991-8195-4c3e-80c1-a5187d412b66",
+      "brand": "AURAPOL",
+      "name": "Galaxy Black",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#3E413F",
+      "finish": "glitter",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:ace6731f-3693-4317-9ff9-210c0ff69660",
+      "brand": "AURAPOL",
+      "name": "GRANDMA GRAY",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B4BAB0",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:b1fa3640-99cc-4c7b-9967-cf2ea861af45",
+      "brand": "AURAPOL",
+      "name": "Green pearl",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#26A648",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:008f4aff-4b8a-46f2-94c6-83d170381f2a",
+      "brand": "AURAPOL",
+      "name": "Grey",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#C5C7C4",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:8291b6fb-53c2-48b8-945e-0c081dc9ee65",
+      "brand": "AURAPOL",
+      "name": "Honey partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#C5A900",
+      "finish": "translucent, transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:91954527-0e0b-497e-a63f-43fed043c1d9",
+      "brand": "AURAPOL",
+      "name": "Lavender field partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B894E2",
+      "finish": "transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:74627497-83e2-4c27-a106-859d135afe25",
+      "brand": "AURAPOL",
+      "name": "leaf green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#446B20",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:2cf6b689-543b-4136-a1d4-aa32dd184bff",
+      "brand": "AURAPOL",
+      "name": "Light Blush",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#F4E3E5",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:cf70a29e-c207-4ab8-a0c6-e96846495bd4",
+      "brand": "AURAPOL",
+      "name": "LILAC LILY",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#C9BAD3",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:12a7a7e5-a054-4f51-9c92-038dbc1efae5",
+      "brand": "AURAPOL",
+      "name": "Lilac mist partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#988DE7",
+      "finish": "transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:cd82a6ef-3115-4ab5-a9e4-dfd29e05e7bb",
+      "brand": "AURAPOL",
+      "name": "Machine Blue",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#5CADBF",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:091570df-5935-466d-8e0a-d80cef798106",
+      "brand": "AURAPOL",
+      "name": "MANGO TANGO",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#AE8A2D",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:985f6202-74a7-4aab-a4eb-50ca7404c162",
+      "brand": "AURAPOL",
+      "name": "MARBLE",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#ECEFED",
+      "finish": "marble",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:d4e15e27-5d2d-441a-8886-8498c9c465d6",
+      "brand": "AURAPOL",
+      "name": "Mint breeze partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#97D7D0",
+      "finish": "translucent, transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:7d604989-8393-46b1-bcd3-2b6914bb96a2",
+      "brand": "AURAPOL",
+      "name": "Mustard Field",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#E3B145",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:438ec22b-2a0a-4d74-aaf1-4463852d0bb8",
+      "brand": "AURAPOL",
+      "name": "MYSTIC CLEAR UV",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#E4E7E5",
+      "finish": "transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:7214b033-dfb6-4a93-9f6e-a1df0605042c",
+      "brand": "AURAPOL",
+      "name": "Natural",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#DFDFD3",
+      "finish": "transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:4072fa8a-6ffa-4b72-ade4-be9f4c667982",
+      "brand": "AURAPOL",
+      "name": "Neon coral partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#F47D59",
+      "finish": "translucent, transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:4a2d6f9f-823d-4b48-96a0-732304259bd1",
+      "brand": "AURAPOL",
+      "name": "Nordic Blue",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#97B2D2",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:ce52bed4-9b23-44a1-bd79-38d082d70ce7",
+      "brand": "AURAPOL",
+      "name": "Olive Powder",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#ADB092",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:c0f05a52-663c-46d9-b1ec-63fc4c4f0a8a",
+      "brand": "AURAPOL",
+      "name": "PARK-SIDE",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#364429",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:5ae1c94b-bac4-45eb-ad3e-b56a9498af41",
+      "brand": "AURAPOL",
+      "name": "Peach flame partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#F6A25C",
+      "finish": "translucent, transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:58030bb6-5f58-455f-bf22-20922d1cb1d7",
+      "brand": "AURAPOL",
+      "name": "PICK YOUR POISON",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#C4DC00",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:8bc8eebd-a980-4162-8b1e-e7574014beba",
+      "brand": "AURAPOL",
+      "name": "Pink Powder",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#D2AFB5",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:46bc6ced-aeca-4a85-bd07-fbc06fb97e20",
+      "brand": "AURAPOL",
+      "name": "Purple pearl",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#963877",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:0bf43d02-3a10-4bb1-a87a-dfe94c2054ea",
+      "brand": "AURAPOL",
+      "name": "Raspberry partially transparent",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#B13566",
+      "finish": "translucent, transparent",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:ab215f4b-f87a-4b43-8de3-f321461b5723",
+      "brand": "AURAPOL",
+      "name": "Royal Red",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#C25C56",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:759919a8-2dcd-4541-a722-014c8d1a5386",
+      "brand": "AURAPOL",
+      "name": "Sandy Blush",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#FF9C66",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:161e6e03-faa9-4733-b639-f7717bb10adb",
+      "brand": "AURAPOL",
+      "name": "Silver",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#949597",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:b187fdb6-15da-4f7e-bb7e-faa01468c744",
+      "brand": "AURAPOL",
+      "name": "Soft Linen",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#F5CF6F",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:09fa3425-5d04-4aeb-9ba0-16f73b914405",
+      "brand": "AURAPOL",
+      "name": "SUMMER SKY",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#8CC6E4",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:2d74325c-551c-4663-9261-4eb296590524",
+      "brand": "AURAPOL",
+      "name": "White",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#F5F5F5",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:02aeff4f-0388-47c9-8f74-215e65a3a8d3",
+      "brand": "AURAPOL",
+      "name": "Wild Sage",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#BCD69B",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:0df7a155-0f22-4a66-9e25-5538fc4e378c",
+      "brand": "AURAPOL",
+      "name": "WISTERIA WINDS",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#D1AABA",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:025d8bac-2eeb-4b9c-b892-e3e4724bcf07",
+      "brand": "AURAPOL",
+      "name": "Yellow Green",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#00CC00",
+      "finish": "",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:1c9da052-ca8a-4b36-9d48-7e7445e25bed",
+      "brand": "AURAPOL",
+      "name": "YELLOW MARBLE",
+      "material": "PLA",
+      "line": "PLA",
+      "hex": "#FFFB00",
+      "finish": "marble",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:a9a6393d-57da-4122-a8f9-355d0264ec8e",
+      "brand": "AURAPOL",
+      "name": "BAMBOO",
+      "material": "PLA",
+      "line": "Wood PLA",
+      "hex": "#918358",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:494f43cd-7571-4d20-93ec-73546372b58e",
+      "brand": "AURAPOL",
+      "name": "CORK",
+      "material": "PLA",
+      "line": "Wood PLA",
+      "hex": "#705939",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    },
+    {
+      "id": "ofd:25812f73-8d44-4f45-989a-a91d552e89ba",
+      "brand": "AURAPOL",
+      "name": "PINE",
+      "material": "PLA",
+      "line": "Wood PLA",
+      "hex": "#BAA679",
+      "finish": "wood",
+      "source": "https://api.openfilamentdatabase.org/json/brands/aurapol.json"
+    }
+  ]
+}

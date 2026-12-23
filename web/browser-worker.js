@@ -8,7 +8,8 @@ async function initialize() {
  const {loadPyodide} = await import(runtimeUrl);
  const pyodide = await loadPyodide();
  await pyodide.loadPackage(['numpy', 'scipy', 'pillow', 'shapely']);
- const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', '../project.py', 'browser-api.py'];
+ const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', '../project.py',
+                  '../filaments.py', '../color_distance.py', 'browser-api.py'];
  pyodide.FS.mkdir('/color2mesh');
  await Promise.all(modules.map(async path => {
   const name = path.split('/').pop();

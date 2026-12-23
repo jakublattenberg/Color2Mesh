@@ -1,0 +1,507 @@
+"use strict";
+
+const filamentUI = (() => {
+ const libraryKey = 'c2m-filament-library';
+ const catalogKey = 'c2m-filament-catalog';
+ const formFields = {name:'libraryName', hex:'libraryHex', brand:'libraryBrand',
+  material:'libraryMaterial', line:'libraryLine', finish:'libraryFinish'};
+ const facets = {filamentBrands:'brand', filamentMaterials:'material', filamentLines:'line'};
+ let catalog, library, editing, working = false, updating = false;
+ let rankKey, ranks, rankTimer;
+
+ const selected = id => [...$(id).selectedOptions].map(option => option.value);
+ const name = item => [item.brand, item.line, item.name, item.hex].filter(Boolean).join(' · ');
+ const search = (item, term) => [name(item), item.material, item.finish].join(' ').toLocaleLowerCase().includes(term);
+ const label = item => new Option(name(item), item.id);
+ const newId = () => 'own:' + crypto.randomUUID();
+
+ function options(id, choices) {
+  const control = $(id);
+  const before = selected(id);
+  control.replaceChildren(...choices);
+  if (control.multiple) {
+   for (const option of choices) option.selected = before.includes(option.value);
+  } else if (choices.some(option => option.value === before[0])) {
+   control.value = before[0];
+  }
+ }
+
+ function status(id, key, ...values) {
+  if (state.closing) return;
+  if (key) showMessage(id, key, ...values);
+  else {liveMessages.delete(id); $(id).textContent = ''}
+ }
+
+ function readLibrary(data) {
+  if (data?.version !== 1 || !Array.isArray(data.records) || !Array.isArray(data.sets) ||
+      data.records.length > 2000 || data.sets.length > 200) throw Error('Invalid library');
+  const records = data.records.map(filamentCatalog.record);
+  const ids = new Set(records.map(item => item.id));
+  if (ids.size !== records.length) throw Error('Duplicate filament ID');
+  const sets = data.sets.map(set => {
+   if (!set || typeof set.id !== 'string' || !set.id.trim() || set.id.length > 150 ||
+       typeof set.name !== 'string' || !set.name.trim() || !Array.isArray(set.members) ||
+       set.members.length > records.length || !set.members.every(id => ids.has(id))) {
+    throw Error('Invalid set');
+   }
+   return {id:set.id, name:set.name.trim().slice(0, 100), members:[...new Set(set.members)]};
+  });
+  if (new Set(sets.map(set => set.id)).size !== sets.length) throw Error('Duplicate set ID');
+  return {version:1, records, sets};
+ }
+
+ function saveLibrary(next) {
+  try {
+   const checked = readLibrary(next);
+   localStorage.setItem(libraryKey, JSON.stringify(checked));
+   library = checked;
+   refreshLibrary();
+   refreshFilters();
+   status('libraryStatus', 'filamentLibrarySaved');
+   return true;
+  } catch {
+   status('libraryStatus', 'filamentLibraryError');
+   return false;
+  }
+ }
+
+ function modeRecords() {
+  if ($('filamentMode').value === 'catalog') return catalog?.records || [];
+  if ($('filamentMode').value === 'auto' || !library) return [];
+  const set = library.sets.find(item => item.id === $('filamentSet').value);
+  if (!set) return library.records;
+  const ids = new Set(set.members);
+  return library.records.filter(item => ids.has(item.id));
+ }
+
+ function candidates() {
+  const restrictions = Object.entries(facets).map(([id, field]) => [field, selected(id)]);
+  return modeRecords().filter(item => restrictions.every(([field, values]) => !values.length ||
+   values.includes(item[field] || '-')));
+ }
+
+ function refreshFilters() {
+  if (!library || state.closing) return;
+  options('filamentSet', [new Option(t('allMyFilaments'), ''), ...library.sets.map(set => new Option(set.name, set.id))]);
+  const records = modeRecords();
+  for (const [id, field] of Object.entries(facets)) {
+   const values = [...new Set(records.map(item => item[field] || '-'))].sort((a,b) => a.localeCompare(b, language));
+   options(id, values.map(value => new Option(value === '-' ? t('filamentUnspecified') : value, value)));
+  }
+  const mode = $('filamentMode').value;
+  $('filamentOptions').hidden = mode === 'auto';
+  $('filamentSetFilter').hidden = mode !== 'library';
+  const available = candidates();
+  status('filamentAvailability', 'filamentsAvailable', available.length, new Set(available.map(item => item.hex)).size);
+  sync();
+  renderMatches();
+ }
+
+ function refreshLibrary() {
+  if (state.closing) return;
+  const term = $('catalogSearch').value.trim().toLocaleLowerCase();
+  const catalogMatches = (catalog?.records || []).filter(item => search(item, term));
+  options('catalogFilament', [new Option(t('chooseFilament'), ''), ...catalogMatches.map(label)]);
+  $('addCatalogFilament').disabled = !$('catalogFilament').value;
+  const sets = library.sets.map(set => new Option(set.name, set.id));
+  options('librarySetFilter', [new Option(t('allMyFilaments'), ''), ...sets]);
+  options('manageFilamentSet', [new Option(t('newFilamentSet'), ''), ...library.sets.map(set => new Option(set.name, set.id))]);
+  const query = $('librarySearch').value.trim().toLocaleLowerCase();
+  const members = library.sets.find(set => set.id === $('librarySetFilter').value)?.members;
+  options('libraryList', library.records.filter(item => (!members || members.includes(item.id)) && search(item, query)).map(label));
+  options('filamentSetMembers', library.records.map(label));
+  $('editLibraryFilament').disabled = selected('libraryList').length !== 1;
+  $('deleteLibraryFilament').disabled = !selected('libraryList').length;
+  $('deleteFilamentSet').disabled = !$('manageFilamentSet').value;
+ }
+
+ function fillSet() {
+  const set = library.sets.find(item => item.id === $('manageFilamentSet').value);
+  $('filamentSetName').value = set?.name || '';
+  for (const option of $('filamentSetMembers').options) option.selected = !!set?.members.includes(option.value);
+  $('deleteFilamentSet').disabled = !set;
+ }
+
+ function editForm(item) {
+  editing = item;
+  for (const [key, id] of Object.entries(formFields)) $(id).value = item?.[key] || (key === 'material' ? 'PLA' : '');
+  const text = item ? 'saveFilamentEdit' : 'addOwnFilament';
+  $('saveLibraryFilament').dataset.i18n = text;
+  $('saveLibraryFilament').textContent = t(text);
+  $('cancelLibraryEdit').hidden = !item;
+ }
+
+ async function importLibrary(file) {
+  try {
+   if (!file || file.size > 2 * 1024 * 1024) throw Error('Invalid library size');
+   const incoming = readLibrary(JSON.parse(await file.text()));
+   if (state.closing) return;
+   const combined = {...library};
+   for (const key of ['records', 'sets']) {
+    const items = new Map(library[key].map(item => [item.id, item]));
+    for (const item of incoming[key]) items.set(item.id, item);
+    combined[key] = [...items.values()];
+   }
+   if (saveLibrary(combined)) {editForm(); fillSet()}
+  } catch {
+   status('libraryStatus', 'filamentLibraryError');
+  }
+ }
+
+ async function loadCatalog(online = false) {
+  if (updating) return;
+  updating = true;
+  $('updateFilamentCatalog').disabled = true;
+  if (online) status('filamentCatalogStatus', 'filamentUpdating');
+  try {
+   if (online) {
+    const slugs = catalog?.brands || filamentCatalog.brands;
+    const fresh = filamentCatalog.read(await filamentCatalog.download((url) =>
+     fetch(url, {cache:'no-store', signal:AbortSignal.timeout(15000)}), slugs));
+    localStorage.setItem(catalogKey, JSON.stringify(fresh));
+    catalog = fresh;
+   } else {
+    let cached;
+    try {cached = filamentCatalog.read(storeGet(catalogKey, null))} catch {}
+    const response = await fetch('web/data/filaments.json').catch(() => null);
+    if (!response?.ok && !cached) throw Error('Catalog unavailable');
+    const bundled = response?.ok ? filamentCatalog.read(await response.json()) : null;
+    catalog = !bundled || cached?.version >= bundled.version ? cached : bundled;
+   }
+   if (state.closing) return;
+   status('filamentCatalogStatus', 'filamentCatalogLoaded', catalog.version, catalog.records.length);
+   refreshLibrary();
+   refreshFilters();
+  } catch {
+   if (state.closing) return;
+   status('filamentCatalogStatus', online ? 'filamentUpdateError' : 'filamentCatalogError');
+  } finally {
+   updating = false;
+   if (!state.closing) $('updateFilamentCatalog').disabled = false;
+  }
+ }
+
+ function sync() {
+  if (!library || state.closing) return;
+  const blocked = working || state.loading || state.painting || state.exporting || !state.source;
+  const available = candidates().length > 0;
+  $('matchFilaments').disabled = blocked || !available;
+  $('adaptFilaments').disabled = blocked || !available;
+  $('restoreFilamentPalette').disabled = blocked || !state.filamentBaseline;
+ }
+
+ function remapEdits(edits, mapping) {
+  // Close each chain into a permutation. A previously absent color must remain
+  // absent, even when its old HEX is now assigned to an active material.
+  const targets = new Set(mapping.values());
+  for (const first of mapping.keys()) {
+   if (targets.has(first)) continue;
+   let last = mapping.get(first);
+   while (mapping.has(last)) last = mapping.get(last);
+   mapping.set(last, first);
+  }
+  const lookup = color => mapping.get(color) || color;
+  return edits.map(edit => {
+   const result = {...edit, to:lookup(edit.to)};
+   if (edit.mode === 'merge') result.regions = edit.regions.map(region => ({...region, from:lookup(region.from)}));
+   else result.from = lookup(edit.from);
+   return result;
+  });
+ }
+
+ function baseline() {
+  state.filamentBaseline ??= {palette:structuredClone(state.rows), edits:structuredClone(editsForPreview()),
+   distance:state.paletteDistance, adapted:false};
+ }
+
+ function updateRows(rows, edits) {
+  clearPixelDraft();
+  state.rows = rows;
+  state.edits = edits;
+  state.mode = 'processed';
+  paletteRows();
+  markDirty();
+  updatePreview();
+ }
+
+ function replaceTargets(rows) {
+  baseline();
+  const mapping = new Map(state.rows.map((row,i) => [row.target, rows[i].target]));
+  updateRows(rows, remapEdits(editsForPreview(), mapping));
+ }
+
+ function originalEdits(previous) {
+  const rows = state.rows;
+  const original = previous.palette;
+  const sameSources = rows.length === original.length && rows.every((row,i) => row.source === original[i].source);
+  const mapping = new Map(rows.map((row,i) => [row.target, original[i]?.target]));
+  const inverse = new Map(original.map((row,i) => [row.target, rows[i]?.target]));
+  const sameGroups = rows.every((row,i) => mapping.get(row.target) === original[i]?.target) &&
+   original.every((row,i) => inverse.get(row.target) === rows[i]?.target);
+  return !previous.adapted && sameSources && sameGroups ?
+   remapEdits(editsForPreview(), mapping) : previous.edits;
+ }
+
+ function assigned(row, item) {
+  return {...row, target:item.hex, name:[item.brand, item.name].filter(Boolean).join(' · ').slice(0, 70), filament:item};
+ }
+
+ async function autoAssign(action) {
+  if (working || !state.source) return;
+  const rows = state.rows;
+  const records = new Map();
+  for (const item of candidates()) if (!records.has(item.hex)) records.set(item.hex, item);
+  const body = {action, candidates:[...records.keys()], source:rows.map(row => row.source),
+   target:rows.map(row => row.target), locked:rows.map(row => !!row.locked), sourceId:state.source.id};
+  if (action === 'adapt') {
+   body.count = Number($('filamentImageCount').value);
+   body.fixed = rows.filter(row => row.locked);
+  }
+  const revision = state.rev;
+  const selection = candidates().map(item => item.id).join('\n');
+  working = true;
+  sync();
+  status('filamentStatus', 'filamentMatching');
+  try {
+   const {colors} = await api('filaments', body);
+   if (state.closing) return;
+   if (state.rev !== revision || selection !== candidates().map(item => item.id).join('\n') ||
+       (action === 'adapt' && body.count !== Number($('filamentImageCount').value))) {
+    status('filamentStatus');
+    return;
+   }
+   if (action === 'match') {
+    const reserved = new Set(rows.filter(row => row.locked).map(row => row.target));
+    replaceTargets(rows.map((row,index) => reserved.has(row.target) ? row : assigned(row, records.get(colors[index]))));
+   } else {
+    baseline();
+    state.filamentBaseline.edits = originalEdits(state.filamentBaseline);
+    state.filamentBaseline.adapted = true;
+    state.paletteDistance = 'ciede2000';
+    const remaining = colors.map(color => assigned({source:color}, records.get(color)));
+    const updated = [];
+    for (const row of rows) {
+     if (row.locked) updated.push(row);
+     else if (remaining.length) updated.push(remaining.shift());
+    }
+    updateRows([...updated, ...remaining], []);
+   }
+   $('preset').value = '';
+   status('filamentStatus', action === 'adapt' ? 'filamentAdapted' : 'filamentMatched');
+  } catch (error) {
+   if (!state.closing) status('filamentStatus', error);
+  } finally {
+   working = false;
+   sync();
+  }
+ }
+
+ function manualAssign(index, item) {
+  const row = state.rows[index];
+  if (working || state.exporting || state.painting || state.loading || row.locked) return;
+  if (state.rows.some(other => other.target === item.hex && other.target !== row.target)) {
+   status('filamentStatus', 'filamentOccupied', item.hex);
+   return;
+  }
+  if (state.rows.some(other => other.target === row.target && other.locked)) {
+   status('filamentStatus', 'filamentGroupLocked');
+   return;
+  }
+  replaceTargets(state.rows.map(other => other.target === row.target ? assigned(other, item) : other));
+  $('preset').value = '';
+  status('filamentStatus', 'filamentMatched');
+ }
+
+ function restorePalette() {
+  const previous = state.filamentBaseline;
+  if (!previous) return;
+  const edits = originalEdits(previous);
+  state.filamentBaseline = null;
+  state.paletteDistance = previous.distance;
+  updateRows(previous.palette, edits);
+  status('filamentStatus', 'filamentRestored');
+ }
+
+ function swatch(color) {
+  const element = document.createElement('span');
+  element.className = 'filament-swatch';
+  const chip = document.createElement('i');
+  chip.className = 'chip-color';
+  chip.style.background = color;
+  element.append(chip, color);
+  return element;
+ }
+
+ function renderMatches() {
+  if (!library || state.closing) return;
+  const root = $('filamentMatches');
+  if (!$('filamentPanel').open || ($('filamentMode').value === 'auto' &&
+      !state.rows.some(row => row.filament || row.locked))) {root.replaceChildren(); return}
+  const available = candidates();
+  const all = [...new Map([...(catalog?.records || []), ...library.records].map(item => [item.id,item])).values()];
+  const colors = [...new Set([...available.map(item => item.hex), ...state.rows.map(row => row.target)])];
+  const source = state.rows.map(row => row.source);
+  const key = JSON.stringify([source, colors]);
+  if (key !== rankKey && source.length) {
+   rankKey = key;
+   ranks = null;
+   clearTimeout(rankTimer);
+   rankTimer = setTimeout(async () => {
+    if (state.closing) return;
+    try {
+     const result = await api('filaments', {action:'rank', candidates:colors, source});
+     if (state.closing || rankKey !== key) return;
+     ranks = result.distances.map(values => new Map(colors.map((hex,i) => [hex, values[i]])));
+     renderMatches();
+    } catch (error) {
+     if (!state.closing && rankKey === key) {rankKey = null; status('filamentStatus', error)}
+    }
+   }, 0);
+  }
+  const expanded = [...root.children].map(element => element.open);
+  root.replaceChildren(...state.rows.map((row, i) => {
+   const details = document.createElement('details');
+   details.open = !!expanded[i];
+   const summary = document.createElement('summary');
+   const original = state.filamentBaseline?.adapted ? row.source : state.filamentBaseline?.palette[i]?.source || row.source;
+   const delta = ranks?.[i]?.get(row.target);
+   summary.append(swatch(original), ' → ', swatch(row.target), ' ', delta == null ? '' : 'ΔE₀₀ ' + num(delta));
+   const product = document.createElement('p');
+   product.className = 'hint';
+   product.textContent = row.filament ? name(row.filament) + (row.filament.finish ? ' · ' + row.filament.finish : '') :
+    t('noFilamentAssignment');
+   const lock = document.createElement('label');
+   lock.className = 'check';
+   const checkbox = document.createElement('input');
+   checkbox.type = 'checkbox';
+   checkbox.checked = !!row.locked;
+   checkbox.onchange = () => {if (!working) row.locked = checkbox.checked; else checkbox.checked = !!row.locked};
+   lock.append(checkbox, ' ' + t('filamentLock'));
+   const select = document.createElement('select');
+   select.setAttribute('aria-label', t('chooseFilament'));
+   const filter = document.createElement('input');
+   filter.type = 'search';
+   filter.placeholder = t('findFilament');
+   filter.setAttribute('aria-label', t('findFilament'));
+   const closest = ranks ? [...available].sort((a,b) => ranks[i].get(a.hex) - ranks[i].get(b.hex)).slice(0,5) : [];
+   const best = document.createElement('optgroup');
+   best.label = t('filamentAlternatives');
+   const complete = document.createElement('optgroup');
+   complete.label = t('allAvailableFilaments');
+   const occupied = new Set(state.rows.map(entry => entry.target));
+   occupied.delete(row.target);
+   const choice = (item, description) => {
+    const option = new Option(description, item.id);
+    option.disabled = occupied.has(item.hex);
+    return option;
+   };
+   best.append(...closest.map(item => choice(item, name(item) + ' · ΔE₀₀ ' + num(ranks[i].get(item.hex)))));
+   function searchChoices() {
+    const query = filter.value.trim().toLocaleLowerCase();
+    complete.replaceChildren(...all.filter(item => search(item, query)).map(item => choice(item, name(item))));
+   }
+   filter.oninput = searchChoices;
+   searchChoices();
+   select.append(new Option(t('chooseFilament'), ''), best, complete);
+   select.disabled = filter.disabled = !!row.locked;
+   checkbox.addEventListener('change', () => {select.disabled = filter.disabled = !!row.locked});
+   select.onchange = () => {
+    const item = all.find(entry => entry.id === select.value);
+    if (item) manualAssign(i, item);
+    select.value = '';
+   };
+   details.append(summary, product, lock, filter, select);
+   return details;
+  }));
+ }
+
+ function start() {
+  const empty = {version:1, records:[], sets:[]};
+  try {library = readLibrary(storeGet(libraryKey, empty))} catch {library = empty; status('libraryStatus', 'filamentLibraryError')}
+  $('filamentMode').onchange = () => {clearFilters(); refreshFilters()};
+  $('filamentSet').onchange = () => {clearFilters(); refreshFilters()};
+  for (const id of Object.keys(facets)) $(id).onchange = refreshFilters;
+  function clearFilters() {
+   for (const id of Object.keys(facets)) $(id).selectedIndex = -1;
+  }
+  $('clearFilamentFilters').onclick = () => {clearFilters(); refreshFilters()};
+  options('filamentImageCount', Array.from({length:8}, (_,i) => new Option(i + 2, i + 2)));
+  $('filamentImageCount').value = '5';
+  $('maxFilaments').onchange = () => {
+   $('maxFilaments').value = Number.isInteger($('maxFilaments').valueAsNumber) && $('maxFilaments').checkValidity() ?
+    $('maxFilaments').value : '9';
+   if (state.preview) renderStats(state.preview);
+  };
+  $('filamentPanel').ontoggle = renderMatches;
+  $('matchFilaments').onclick = () => autoAssign('match');
+  $('adaptFilaments').onclick = () => autoAssign('adapt');
+  $('restoreFilamentPalette').onclick = restorePalette;
+  $('catalogSearch').oninput = $('librarySearch').oninput = $('librarySetFilter').onchange = refreshLibrary;
+  $('catalogFilament').onchange = () => {$('addCatalogFilament').disabled = !$('catalogFilament').value};
+  $('libraryList').onchange = () => {
+   const count = selected('libraryList').length;
+   $('editLibraryFilament').disabled = count !== 1;
+   $('deleteLibraryFilament').disabled = count === 0;
+  };
+  $('addCatalogFilament').onclick = () => {
+   const item = catalog?.records.find(record => record.id === $('catalogFilament').value);
+   if (item && !library.records.some(record => record.id === item.id)) {
+    saveLibrary({...library, records:[...library.records, item]});
+   } else if (item) status('libraryStatus', 'filamentAlreadyAdded');
+  };
+  $('editLibraryFilament').onclick = () => {
+   const item = library.records.find(record => record.id === selected('libraryList')[0]);
+   if (item) {editForm(item); $('libraryName').focus()}
+  };
+  $('cancelLibraryEdit').onclick = () => editForm();
+  $('deleteLibraryFilament').onclick = () => {
+   const ids = new Set(selected('libraryList'));
+   if (saveLibrary({...library, records:library.records.filter(item => !ids.has(item.id)),
+    sets:library.sets.map(set => ({...set, members:set.members.filter(id => !ids.has(id))}))})) {
+    if (ids.has(editing?.id)) editForm();
+    fillSet();
+   }
+  };
+  $('filamentForm').onsubmit = event => {
+   event.preventDefault();
+   const fields = Object.fromEntries(Object.entries(formFields).map(([key,id]) => [key, $(id).value]));
+   try {
+    const item = filamentCatalog.record({...editing, ...fields, id:editing?.id || newId()});
+    const records = editing ? library.records.map(entry => entry.id === item.id ? item : entry) : [...library.records, item];
+    if (saveLibrary({...library, records})) editForm();
+   } catch {status('libraryStatus', 'invalidFilamentData')}
+  };
+  $('manageFilamentSet').onchange = fillSet;
+  $('saveFilamentSet').onclick = () => {
+   const id = $('manageFilamentSet').value || newId();
+   const set = {id, name:$('filamentSetName').value, members:selected('filamentSetMembers')};
+   const sets = library.sets.some(item => item.id === id) ? library.sets.map(item => item.id === id ? set : item) :
+    [...library.sets, set];
+   if (!set.name.trim()) {status('libraryStatus', 'filamentSetNameRequired'); return}
+   if (saveLibrary({...library, sets})) {$('manageFilamentSet').value = id; fillSet()}
+  };
+  $('deleteFilamentSet').onclick = () => {
+   if (saveLibrary({...library, sets:library.sets.filter(set => set.id !== $('manageFilamentSet').value)})) fillSet();
+  };
+  $('importLibrary').onclick = () => $('filamentLibraryFile').click();
+  $('filamentLibraryFile').onchange = () => {
+   const file = $('filamentLibraryFile').files[0];
+   if (file) importLibrary(file);
+   $('filamentLibraryFile').value = '';
+  };
+  $('exportLibrary').onclick = () => downloadBlob(new Blob([JSON.stringify(library, null, 2) + '\n'],
+   {type:'application/json'}), 'Color2Mesh-filaments.local.json');
+  $('updateFilamentCatalog').onclick = () => loadCatalog(true);
+  refreshLibrary();
+  refreshFilters();
+  loadCatalog();
+ }
+
+ function refreshLanguage() {
+  if (!library) return;
+  refreshLibrary();
+  refreshFilters();
+ }
+
+ return {start, sync, renderMatches, refreshLanguage};
+})();

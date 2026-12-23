@@ -10,7 +10,7 @@ V kořeni projektu spusťte místní statický server.
 .\.venv\Scripts\python.exe -B -m http.server 8788 --bind 127.0.0.1
 ```
 
-Otevřete [místní webovou verzi](http://127.0.0.1:8788/). Vyzkoušejte vestavěný obrázek, vlastní soubor a stažení PNG a 3MF. První převod načte knihovny z internetu.
+Otevřete [místní webovou verzi](http://127.0.0.1:8788/). Vyzkoušejte vestavěný obrázek, vlastní soubor a stažení PNG a 3MF. První převod načte knihovny z internetu a service worker je uloží pro další práci bez připojení. Při každém vydání aktualizujte verzi mezipaměti v `offline.js`.
 
 ## Až bude schválené zveřejnění
 

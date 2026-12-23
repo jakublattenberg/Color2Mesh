@@ -34,9 +34,12 @@ class Handler(BaseHTTPRequestHandler):
         if path=="/":
             content=(ROOT/"index.html").read_text(encoding="utf-8").replace(
                 "<!-- Local app token -->", f'<meta name="app-token" content="{TOKEN}">', 1)
-            self.send_bytes(content.encode(),"text/html; charset=utf-8",extra={"Content-Security-Policy":"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'"})
-        elif path in ("/web/style.css","/web/client.js","/web/i18n.js","/style.css","/client.js"):
+            self.send_bytes(content.encode(),"text/html; charset=utf-8",extra={"Content-Security-Policy":"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://api.openfilamentdatabase.org; object-src 'none'; frame-ancestors 'none'"})
+        elif path in ("/web/style.css","/web/client.js","/web/i18n.js","/web/filament-catalog.js","/web/filament-ui.js","/style.css","/client.js"):
             self.send_bytes((ROOT/"web"/path.rsplit("/",1)[1]).read_bytes(),"text/css; charset=utf-8" if path.endswith("css") else "application/javascript; charset=utf-8")
+        elif path in ("/web/data/filaments.json", "/web/data/OFDB-LICENSE.txt"):
+            kind = "application/json" if path.endswith(".json") else "text/plain"
+            self.send_bytes((ROOT/path.lstrip("/")).read_bytes(), kind + "; charset=utf-8")
         elif path=="/favicon.ico":self.send_bytes(b"","image/x-icon",204)
         else:self.send_error(404)
     def do_POST(self):

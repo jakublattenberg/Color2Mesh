@@ -7,6 +7,7 @@ from messages import UserError
 from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage as ndi
 from geometry import BEVEL_GRID_SCALE, bad_corners, bevel_corners, resolve_corners
+from color_distance import ciede2000
 
 HEX=re.compile(r'^#[a-fA-F0-9]{6}$')
 MAX_PIXELS=40_000_000
@@ -58,8 +59,15 @@ def detect(im,n=None):
         colors=kept if len(kept)>=2 else colors[:min(2,len(colors))]
     return list(dict.fromkeys(hex_color(c) for c in colors))[:9]
 
-def closest(rgb,palette):
+def closest(rgb,palette,distance=None):
     a=lab(rgb);p=lab([rgb_tuple(c) for c in palette])
+    if distance == 'ciede2000':
+        flat = a.reshape(-1, 3)
+        labels = np.empty(len(flat), dtype=np.uint8)
+        for start in range(0, len(flat), 16384):
+            part = flat[start:start + 16384]
+            labels[start:start + len(part)] = ciede2000(part[:, None], p).argmin(axis=1)
+        return labels.reshape(a.shape[:2])
     best=np.empty(a.shape[:2],dtype=np.uint8)
     dmin=np.full(a.shape[:2],np.inf,dtype=np.float32)
     for i,cl in enumerate(p):
@@ -112,6 +120,10 @@ def settings_checked(s):
         if s['style'] not in ('original', 'geometric', 'detailed'):
             raise UserError("invalidStyle")
         out['style'] = s['style']
+    if 'paletteDistance' in s:
+        if s['paletteDistance'] != 'ciede2000':
+            raise UserError("invalidSetting", "paletteDistance")
+        out['paletteDistance'] = s['paletteDistance']
     if out['depth']>out['thickness']:raise UserError("depthTooLarge")
     out['backColor']=valid_color(s.get('backColor','#0B0B0A'))
     out['orientation']='up' if s.get('orientation')=='up' else 'down'
@@ -416,7 +428,7 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     w=max(1,round(w*scale));h=max(1,round(h*scale))
     style = s.get('style', 'original')
     r=style_raster(im, (w,h), style)
-    labels=closest(np.asarray(r),src)
+    labels=closest(np.asarray(r),src,s.get('paletteDistance'))
     # Source colour classification and target filament colors are independent.
     unique=list(dict.fromkeys(target))
     mapping=np.array([unique.index(c) for c in target],np.uint8)
@@ -454,7 +466,7 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
         surface=counts[i]/labels.size
         stats.append({"color":c,"surface":round(float(surface)*100,2),"volume":round(float(surface*area*dep+(area*base if base>0 and c==s['backColor'] else 0)),3),"backing":c==s['backColor'] and base>0})
     if base>0 and s['backColor'] not in unique:
-        stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True})
+        stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True,"backingOnly":True})
     info = {"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}
     if recolor is not None:
         info["recolor"] = recolor

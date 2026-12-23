@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0
+
+- Added a bundled MIT-licensed PLA catalog for Prusament, Bambu Lab and Aurapol, with optional online updates.
+- Added CIEDE2000 matching that preserves existing regions, plus image adaptation with a chosen set of 2–9 filament colors.
+- Added manufacturer, material and product-line filters, individual locks, manual assignments and five nearest alternatives.
+- Added browser-local filament libraries and named sets, with JSON import and export.
+- Project files preserve filament assignments, locks and the original palette. The 3MF preview warns when a separate backing pushes the model above the configured filament limit.
+- The static edition can reopen offline after a successful online conversion in a browser that supports offline storage.
+
 ## 1.7.1
 
 - Single-pixel edits appear immediately in the working grid. Refresh manually to apply the batch before exporting PNG or 3MF.

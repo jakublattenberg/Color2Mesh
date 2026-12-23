@@ -6,7 +6,7 @@ Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FD
 
 ## Spuštění v prohlížeči
 
-GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. Při načtení převodu potřebuje aplikace přístup k internetu kvůli prostředí Pyodide a jeho knihovnám. Obrázky i modely se zpracovávají v zařízení uživatele. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages a Printables](PUBLISHING.md).
+GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. První převod spusťte online, aby si prohlížeč pro další práci bez internetu uložil aplikaci, Pyodide a potřebné knihovny. Mezipaměť i knihovna filamentů patří k profilu prohlížeče a použité adrese. Obrázky i modely se zpracovávají ve vašem zařízení. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages a Printables](PUBLISHING.md).
 
 ## Spuštění na Windows
 
@@ -44,6 +44,18 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Náhled lze zvětšit a přepnout na originál. PNG má maximálně 1400 px na delší straně. Při zapnutém vyhlazování může obsahovat mezilehlé odstíny na hranách. Barvy filamentů ve 3MF odpovídají paletě.
 - Exportujte **3MF**. Slicer by měl model načíst jako sestavu s pojmenovanými díly a barvami. Filamenty případně přiřaďte ručně; soubor neobsahuje tiskový profil konkrétní tiskárny.
 
+## Práce se skutečnými filamenty
+
+1. V **Paletě barev** otevřete **Katalog a párování filamentů**. Režim **Automatická paleta** nabízí dosavadní postup. **Filamenty výrobců** otevřou katalog a **Moje filamenty** vlastní knihovnu nebo vybranou sadu. Filtry výrobce, materiálu a produktových řad můžete kombinovat. Prázdný filtr zahrnuje všechny hodnoty.
+2. **Napárovat na filamenty** změní cílové barvy a zachová rozdělení ploch i provedené přebarvení. Používá CIEDE2000 a pro různé skupiny materiálů vybírá různé HEX odstíny. Rozbalením řádku otevřete porovnání barev, odchylku ΔE₀₀, pět nejbližších alternativ a vyhledávání v celém katalogu a knihovně. Barvu můžete uzamknout proti přepočítání.
+3. **Přizpůsobit obrázek filamentům** znovu zredukuje originál do 2–9 barev bez ditheringu. Algoritmus postupně vybírá barvy na vzorku obrázku, zkouší další záměny a dává vyšší váhu místnímu kontrastu. Výsledek můžete porovnat na záložkách **Originál** a **Výsledek**. Přepočet mění oblasti. **Obnovit původní paletu** vrátí také ruční úpravy z doby před přepočtem.
+4. V **Mých filamentech** přidávejte položky z katalogu nebo zadávejte vlastní názvy a HEX. Položky lze upravovat, mazat, hledat a seskupovat do pojmenovaných sad. Knihovna zůstává v prohlížeči. Exportem JSON ji lze zálohovat nebo přenést. Import slučuje položky a sady podle ID. Soubor projektu ukládá přiřazené filamenty a zámky. Celou knihovnu a sady přenáší samostatný soubor JSON.
+5. Nastavte **Maximální počet filamentů** podle tiskárny. Pokud samostatný podklad zvýší počet nad tento limit, náhled na to upozorní. 3MF použije stejné barvy jako náhled.
+
+Přibalená databáze obsahuje aktivní PLA varianty Prusament, Bambu Lab a Aurapol s jedním referenčním HEX. Odstín skutečného výtisku se může od vzorku v katalogu lišit. **Aktualizovat katalog** stáhne změny z internetu. Při neúspěšné aktualizaci můžete dál pracovat s dosavadním katalogem. Nainstalovaná verze pro Windows používá katalog i knihovnu bez připojení.
+
+Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.cjs`. Pro přidání dalších výrobců předejte příkazu jejich identifikátory v Open Filament Database. Datový soubor uvádí verzi a zdroj. Povrchová úprava vychází z vlastností a názvů výrobků v katalogu. Bez dostupného údaje zůstává pole prázdné. [Dokumentace Open Filament Database](https://openfilamentdatabase.org/docs) · [CIEDE2000](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/)
+
 ## Technické detaily
 
 - Server ve verzi pro Windows naslouchá pouze na adrese 127.0.0.1. Webová verze převádí obrázky v prohlížeči bez nahrávání na server. Zdrojové obrázky a náhledy se během relace drží v paměti. Průhlednost PNG se složí na bílé pozadí.
@@ -59,6 +71,8 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - `app.py` – lokální HTTP rozhraní
 - `conversion.py` – společné převodní operace obou režimů
 - `palette.py` – detekce palety, přiřazení, čištění a ruční přebarvování ploch
+- `filaments.py`, `color_distance.py` – přiřazení filamentů, CIEDE2000 a redukce podle dostupných barev
+- `web/data/filaments.json` – přibalený výběr z katalogu Open Filament Database
 - `project.py` – formát a ověření souborů projektů
 - `geometry.py` – obrysy, triangulace, validace a export 3MF
 - `web/` – GUI (HTML, CSS, JavaScript)
@@ -66,3 +80,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - `requirements.txt` – závislosti
 
 Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vyžaduje samostatné ověření.
+
+## Licence
+
+O licenci aplikace Color2Mesh se zatím nerozhodlo. Přibalená data Open Filament Database jsou distribuována pod vlastní licencí MIT. Autorská práva náleží SimplyPrint ApS a přispěvatelům Open Filament Database, © 2025. [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) · [Původní licence MIT](web/data/OFDB-LICENSE.txt)
