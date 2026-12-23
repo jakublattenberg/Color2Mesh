@@ -4,7 +4,8 @@ import argparse, json, secrets, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote,urlparse
-from conversion import ConversionSession, Download, MAX_UPLOAD, MAX_UPLOAD_ERROR, VERSION
+from conversion import ConversionSession, Download, MAX_UPLOAD, VERSION
+from messages import UserError, error_payload
 
 ROOT=Path(getattr(sys,"_MEIPASS",Path(__file__).parent))
 TOKEN=secrets.token_urlsafe(32)
@@ -34,17 +35,17 @@ class Handler(BaseHTTPRequestHandler):
             content=(ROOT/"index.html").read_text(encoding="utf-8").replace(
                 "<!-- Local app token -->", f'<meta name="app-token" content="{TOKEN}">', 1)
             self.send_bytes(content.encode(),"text/html; charset=utf-8",extra={"Content-Security-Policy":"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'"})
-        elif path in ("/web/style.css","/web/client.js","/style.css","/client.js"):
+        elif path in ("/web/style.css","/web/client.js","/web/i18n.js","/style.css","/client.js"):
             self.send_bytes((ROOT/"web"/path.rsplit("/",1)[1]).read_bytes(),"text/css; charset=utf-8" if path.endswith("css") else "application/javascript; charset=utf-8")
         elif path=="/favicon.ico":self.send_bytes(b"","image/x-icon",204)
         else:self.send_error(404)
     def do_POST(self):
         if not self.valid_host() or not secrets.compare_digest(self.headers.get("X-Color2Mesh-Token",""),TOKEN):
-            self.js({"error":"Neplatný lokální požadavek."},403);return
+            self.js(error_payload(UserError("invalidLocalRequest")),403);return
         try:
             path=urlparse(self.path).path
             n=int(self.headers.get("Content-Length","0"))
-            if n<0 or n>MAX_UPLOAD:raise ValueError(MAX_UPLOAD_ERROR)
+            if n<0 or n>MAX_UPLOAD:raise UserError("uploadTooLarge")
             raw=self.rfile.read(n)
             with LOCK:
                 if path=="/api/upload":
@@ -60,12 +61,12 @@ class Handler(BaseHTTPRequestHandler):
                 elif result is not None:
                     self.js(result)
                 else:
-                    self.js({"error":"Neznámá operace."},404)
-        except (ValueError,KeyError,TypeError,OSError) as exc:self.js({"error":str(exc)},400)
+                    self.js(error_payload(UserError("unknownOperation")),404)
         except (BrokenPipeError,ConnectionResetError):pass
+        except (ValueError,KeyError,TypeError,OSError) as exc:self.js(error_payload(exc),400)
         except Exception as exc:
             traceback.print_exc()
-            self.js({"error":"Převod se nepodařil: "+str(exc)},500)
+            self.js(error_payload(exc,"conversionError"),500)
 
 def main():
     parser=argparse.ArgumentParser(description="Color2Mesh local app")

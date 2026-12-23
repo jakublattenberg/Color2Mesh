@@ -5,6 +5,7 @@ from ctypes.util import find_library
 import io, zipfile
 from xml.sax.saxutils import quoteattr, escape
 import numpy as np
+from messages import UserError
 
 BEVEL_GRID_SCALE = 2
 
@@ -29,7 +30,7 @@ def resolve_corners(a):
     for dy in (2,3):
         for dx in (2,3):
             b[3*yy+dy,3*xx+dx]=chosen
-    if bad_corners(b).any(): raise ValueError("Nepodařilo se vyřešit diagonální kontakty.")
+    if bad_corners(b).any(): raise UserError("diagonalContacts")
     return b,len(yy)
 
 def bevel_corners(labels):
@@ -67,7 +68,7 @@ def rings(mask):
     for m,xa,ya,xb,yb in [(b,0,0,1,0),(r,1,0,1,1),(t,1,1,0,1),(l,0,1,0,0)]:
         for y,x in np.argwhere(m).tolist():
             a=(x+xa,y+ya);c=(x+xb,y+yb)
-            if a in edges: raise ValueError(f"Neplatný vrchol obrysu: {a}")
+            if a in edges: raise UserError("outlineVertex", a)
             edges[a]=c
     out=[]
     while edges:
@@ -93,7 +94,7 @@ def polygons(rs):
     for h in (r for r in rs if area2(r)<0):
         x,y=h[0]
         candidates=[e for e in outer if e[1][0]<x<e[1][2] and e[1][1]<y<e[1][3] and inside((x,y),e[0])]
-        if not candidates: raise ValueError("Vnitřní obrys není uzavřen ve vnějším obrysu.")
+        if not candidates: raise UserError("outlineHole")
         min(candidates,key=lambda e:e[2])[3].append(h)
     return [(r,*hs) for r,_,_,hs in outer]
 
@@ -124,15 +125,15 @@ class CGeos:
         g=self.read(self.ctx,self.reader,wkt)
         tg=None
         try:
-            if not g or self.valid(self.ctx,g)!=1: raise ValueError("Neplatný polygon.")
+            if not g or self.valid(self.ctx,g)!=1: raise UserError("invalidPolygon")
             tg=self.tri(self.ctx,g)
-            if not tg: raise ValueError("Triangulace selhala.")
+            if not tg: raise UserError("triangulationFailed")
             for i in range(self.num(self.ctx,tg)):
                 sq=self.seq(self.ctx,self.exterior(self.ctx,self.geom(self.ctx,tg,i)))
                 tri=[]
                 for j in range(3):
                     x,y=C.c_double(),C.c_double()
-                    if not self.getxy(self.ctx,sq,j,C.byref(x),C.byref(y)): raise ValueError("Chyba triangulace.")
+                    if not self.getxy(self.ctx,sq,j,C.byref(x),C.byref(y)): raise UserError("triangulationCoordinates")
                     tri.append((round(x.value),round(y.value)))
                 yield tri
         finally:
@@ -149,13 +150,13 @@ class Triangulator:
         except ImportError:
             try: self.fallback=CGeos()
             except (OSError,AttributeError) as e:
-                raise RuntimeError("Je nutná knihovna Shapely >= 2.1. Spusťte instalaci.") from e
+                raise UserError("shapelyRequired") from e
     def close(self):
         if self.fallback:self.fallback.close()
     def polygon_triangles(self,poly):
         if self.fallback: yield from self.fallback.triangles(poly);return
         g=self.Polygon(poly[0],poly[1:])
-        if not g.is_valid: raise ValueError("Neplatný polygon.")
+        if not g.is_valid: raise UserError("invalidPolygon")
         for t in self.fn(g).geoms:
             yield [(round(x),round(y)) for x,y in list(t.exterior.coords)[:3]]
     def tris(self,rs,expected):
@@ -163,9 +164,9 @@ class Triangulator:
         for poly in polygons(rs):
             for a,b,c in self.polygon_triangles(poly):
                 ar=cross(a,b,c)
-                if not ar: raise ValueError("Nulová plocha trojúhelníku.")
+                if not ar: raise UserError("zeroTriangle")
                 out.append((a,b,c) if ar>0 else (a,c,b))
-        if sum(cross(*t) for t in out)!=2*expected:raise ValueError("Triangulace nezachovala plochu.")
+        if sum(cross(*t) for t in out)!=2*expected:raise UserError("triangulationArea")
         return out
 
 class Mesh:
@@ -188,13 +189,13 @@ class Mesh:
         e=np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]],axis=0)
         es=np.sort(e,axis=1)
         _,idx,cnt=np.unique(es,axis=0,return_inverse=True,return_counts=True)
-        if np.any(cnt!=2):raise ValueError("Síť není uzavřená.")
+        if np.any(cnt!=2):raise UserError("meshOpen")
         if np.any(np.bincount(idx,weights=np.where(e[:,0]<e[:,1],1,-1))!=0):
-            raise ValueError("Síť nemá jednotnou orientaci.")
+            raise UserError("meshOrientation")
         a,b,c=v[t[:,0]],v[t[:,1]],v[t[:,2]]
-        if np.any(np.linalg.norm(np.cross(b-a,c-a),axis=1)<=0):raise ValueError("Nulová plocha trojúhelníku.")
+        if np.any(np.linalg.norm(np.cross(b-a,c-a),axis=1)<=0):raise UserError("zeroTriangle")
         vol=np.einsum('ij,ij->i',a,np.cross(b,c)).sum()/6
-        if not np.isclose(vol,expected,rtol=1e-8,atol=1e-5):raise ValueError(f"Objem neodpovídá: {vol} / {expected}")
+        if not np.isclose(vol,expected,rtol=1e-8,atol=1e-5):raise UserError("meshVolume", vol, expected)
         return float(vol)
 
 def perimeter_of(rings_,w,h):
@@ -208,11 +209,11 @@ def perimeter_of(rings_,w,h):
 
 def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth=False):
     """Return one manifold mesh per material, merging backing and matching front material."""
-    if thickness<=0 or depth<=0 or depth>thickness:raise ValueError("Neplatná tloušťka nebo hloubka.")
+    if thickness<=0 or depth<=0 or depth>thickness:raise UserError("invalidDepth")
     labels=labels[::-1,:] # image row => Cartesian Y
     h,w=labels.shape
     transitions=int(np.count_nonzero(labels[:,:-1]!=labels[:,1:])+np.count_nonzero(labels[:-1,:]!=labels[1:,:]))
-    if transitions>1_000_000:raise ValueError("Obraz je příliš členitý. Zvětšete velikost pixelu nebo minimální plochu ostrůvků.")
+    if transitions>1_000_000:raise UserError("meshComplex")
     corners = bevel_corners(labels) if smooth else None
     if corners is not None:
         # Keep edge midpoints on an integer grid for triangulation.
@@ -261,7 +262,7 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth
             result.append((col,m,vol,i==backing))
     finally: tri.close()
     if not np.isclose(sum(v for _,_,v,_ in result),width*height*thickness,rtol=1e-8):
-        raise ValueError("Součet objemů materiálů neodpovídá modelu.")
+        raise UserError("combinedVolume")
     return result,(sx,sy,w,h)
 
 def export_3mf(labels,palette,settings,preview,names=None,title="Color2Mesh"):

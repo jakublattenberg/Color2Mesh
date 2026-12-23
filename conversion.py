@@ -10,11 +10,11 @@ from pathlib import PurePosixPath
 from PIL import Image, ImageDraw
 
 from geometry import export_3mf
+from messages import UserError
 from palette import detect, load_image, original_preview, process
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 MAX_UPLOAD = 35 * 1024 * 1024
-MAX_UPLOAD_ERROR = "Soubor je příliš velký (max. 35 MB)."
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,7 @@ def cache_entry(cache, value):
 
 def cached(cache, key):
     if key not in cache:
-        raise ValueError("Obrázek nebo náhled už není dostupný. Vytvořte nový náhled.")
+        raise UserError("expired")
     return cache[key]
 
 
@@ -74,9 +74,15 @@ class ConversionSession:
 
     def upload(self, raw, filename):
         if len(raw) > MAX_UPLOAD:
-            raise ValueError(MAX_UPLOAD_ERROR)
+            raise UserError("uploadTooLarge")
         name = PurePosixPath(filename.replace("\\", "/")).name[:180]
-        return self.register(load_image(raw), name)
+        try:
+            image = load_image(raw)
+        except Image.DecompressionBombError as exc:
+            raise UserError("imageTooLarge") from exc
+        except OSError as exc:
+            raise UserError("unreadableImage") from exc
+        return self.register(image, name)
 
     def request(self, operation, obj):
         if operation == "demo":
@@ -85,7 +91,7 @@ class ConversionSession:
             im, _ = cached(self.sources, obj.get("sourceId"))
             count = obj.get("count")
             if count is not None and (not isinstance(count, int) or not 2 <= count <= 9):
-                raise ValueError("Počet barev musí být 2–9.")
+                raise UserError("detectRange")
             return {"palette": detect(im, count)}
         if operation == "preview":
             im, name = cached(self.sources, obj.get("sourceId"))
@@ -93,16 +99,22 @@ class ConversionSession:
                 im, obj["sourcePalette"], obj["targetPalette"], obj["settings"],
                 region_edits=obj.get("regionEdits"), paint=obj.get("paint"),
             )
-            names = {str(k).upper(): str(v)[:70] for k, v in obj.get("names", {}).items()}
+            names = material_names(obj.get("names", {}))
             key = cache_entry(self.previews, (labels, colors, settings, png, names, PurePosixPath(name).stem))
             return {"id": key, "image": encode_png(png), "stats": stats, "settings": settings}
         if operation == "export":
             labels, colors, settings, png, names, title = cached(self.previews, obj.get("previewId"))
             if obj.get("format") == "png":
                 return Download(png, "image/png")
+            if "names" in obj:
+                names = material_names(obj["names"])
             data, materials = export_3mf(labels, colors, settings, png, names, title)
             return Download(data, "application/vnd.ms-package.3dmanufacturing-3dmodel+xml", {
                 "X-Mesh-Triangles": str(sum(part["triangles"] for part in materials)),
                 "X-Mesh-Materials": str(len(materials)),
             })
         return None
+
+
+def material_names(names):
+    return {str(k).upper(): str(v)[:70] for k, v in names.items()}

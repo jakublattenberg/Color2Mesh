@@ -1,0 +1,51 @@
+"""Stable user-facing error codes shared by both API transports."""
+
+ERRORS = {
+    "invalidLocalRequest": "Neplatný lokální požadavek.",
+    "unknownOperation": "Neznámá operace.",
+    "conversionError": "Převod se nepodařil.",
+    "uploadTooLarge": "Soubor je příliš velký (max. 35 MB).",
+    "imageTooLarge": "Maximální velikost obrázku je 40 Mpx.",
+    "unreadableImage": "Obrázek nelze načíst. Zkontrolujte formát souboru.",
+    "expired": "Obrázek nebo náhled už není dostupný. Vytvořte nový náhled.",
+    "detectRange": "Počet barev musí být 2–9.",
+    "invalidColor": "Neplatná barva HEX.",
+    "invalidSetting": "Neplatná hodnota: {0}",
+    "settingRange": "Hodnota {0} musí být mezi {1} a {2}.",
+    "depthTooLarge": "Hloubka probarvení nesmí překročit tloušťku.",
+    "smoothBoolean": "Vyhlazování obrysů musí být zapnuté nebo vypnuté.",
+    "editPoint": "Vyberte místo uvnitř náhledu.",
+    "editMode": "Neplatný režim přebarvení.",
+    "editList": "Úpravy oblastí musí být seznam.",
+    "editFilament": "Vyberte filament z aktuální palety.",
+    "paletteRange": "Zvolte 1–9 platných barev.",
+    "diagonalContacts": "Nepodařilo se vyřešit diagonální kontakty.",
+    "outlineVertex": "Neplatný vrchol obrysu: {0}",
+    "outlineHole": "Vnitřní obrys není uzavřen ve vnějším obrysu.",
+    "invalidPolygon": "Neplatný polygon.",
+    "triangulationFailed": "Triangulace selhala.",
+    "triangulationCoordinates": "Chyba triangulace.",
+    "shapelyRequired": "Je nutná knihovna Shapely >= 2.1. Spusťte instalaci.",
+    "zeroTriangle": "Nulová plocha trojúhelníku.",
+    "triangulationArea": "Triangulace nezachovala plochu.",
+    "meshOpen": "Síť není uzavřená.",
+    "meshOrientation": "Síť nemá jednotnou orientaci.",
+    "meshVolume": "Objem neodpovídá: {0} / {1}",
+    "invalidDepth": "Neplatná tloušťka nebo hloubka.",
+    "meshComplex": "Obraz je příliš členitý. Zvětšete velikost pixelu nebo minimální plochu ostrůvků.",
+    "combinedVolume": "Součet objemů materiálů neodpovídá modelu.",
+}
+
+
+class UserError(ValueError):
+    def __init__(self, key, *values):
+        super().__init__(ERRORS[key].format(*values))
+        self.key = key
+        self.values = values
+
+
+def error_payload(error, fallback="requestError"):
+    payload = {"error": str(error), "messageKey": fallback}
+    if isinstance(error, UserError):
+        payload.update(messageKey=error.key, messageArgs=error.values)
+    return payload

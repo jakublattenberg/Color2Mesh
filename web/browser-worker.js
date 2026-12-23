@@ -8,12 +8,12 @@ async function initialize() {
  const {loadPyodide} = await import(runtimeUrl);
  const pyodide = await loadPyodide();
  await pyodide.loadPackage(['numpy', 'scipy', 'pillow', 'shapely']);
- const modules = ['../conversion.py', '../palette.py', '../geometry.py', 'browser-api.py'];
+ const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', 'browser-api.py'];
  pyodide.FS.mkdir('/color2mesh');
  await Promise.all(modules.map(async path => {
   const name = path.split('/').pop();
   const response = await fetch(new URL(path, import.meta.url));
-  if (!response.ok) throw Error('Nelze načíst '+name);
+  if (!response.ok) throw Error('Could not load '+name);
   pyodide.FS.writeFile('/color2mesh/'+name, new Uint8Array(await response.arrayBuffer()));
  }));
  pyodide.runPython(`
@@ -26,8 +26,7 @@ exec(Path("/color2mesh/browser-api.py").read_text(encoding="utf-8"))
  return {
   fs: pyodide.FS,
   convert: pyodide.globals.get('handle_request'),
-  maxUpload: pyodide.globals.get('MAX_UPLOAD'),
-  uploadError: pyodide.globals.get('MAX_UPLOAD_ERROR')
+  maxUpload: pyodide.globals.get('MAX_UPLOAD')
  };
 }
 
@@ -35,12 +34,15 @@ async function handle({id, operation, body, filename}) {
  try {
   runtime ??= initialize().catch(error => {
    runtime = null;
-   throw Error('Převod v prohlížeči se nepodařilo načíst. '+error.message);
+   throw Object.assign(error, {messageKey:'browserStartError'});
   });
-  const {fs, convert, maxUpload, uploadError} = await runtime;
+  const {fs, convert, maxUpload} = await runtime;
   try {
    if (operation === 'upload') {
-    if ((body instanceof Blob ? body.size : body.byteLength) > maxUpload) throw Error(uploadError);
+    if ((body instanceof Blob ? body.size : body.byteLength) > maxUpload) {
+     self.postMessage({id, error:'Upload too large', messageKey:'uploadTooLarge'});
+     return;
+    }
     const bytes = body instanceof Blob ? await body.arrayBuffer() : body;
     fs.writeFile(uploadPath, new Uint8Array(bytes));
    }
@@ -58,7 +60,7 @@ async function handle({id, operation, body, filename}) {
    }
   }
  } catch (error) {
-  self.postMessage({id, error: error.message});
+  self.postMessage({id, error: error.message, messageKey: error.messageKey || 'conversionError'});
  }
 }
 

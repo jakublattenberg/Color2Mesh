@@ -1,29 +1,56 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name=app-token]')?.content;
-const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
+const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,verified:false,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
 const builtin={
- portrait:[{color:'#FCFCFB',name:'White'},{color:'#0B0B0A',name:'Black'},{color:'#880203',name:'Blood Red'},{color:'#FABB8B',name:'Skin'},{color:'#888686',name:'Grey'}],
- mono:[{color:'#FFFFFF',name:'Bílá'},{color:'#000000',name:'Černá'}]
+ portrait:[{color:'#FCFCFB',label:'white'},{color:'#0B0B0A',label:'black'},{color:'#880203',label:'bloodRed'},{color:'#FABB8B',label:'skin'},{color:'#888686',label:'grey'}],
+ mono:[{color:'#FFFFFF',label:'white'},{color:'#000000',label:'black'}]
 };
-const nameByColor=Object.fromEntries(builtin.portrait.map(c=>[c.color,c.name]));
+const labelByColor=Object.fromEntries(builtin.portrait.map(c=>[c.color,c.label]));
 function storeGet(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
 function storeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+let language='cs', numberFormat, pluralRules;
+const liveMessages=new Map();
+function t(key,...args){
+ const message=translations[key]?.[language==='en'?1:0]||key;
+ return message.replace(/\{(\d+)\}/g,(_,i)=>typeof args[i]==='number'?num(args[i]):String(args[i]??''));
+}
+function plural(key,count){
+ const form=pluralRules.select(count);
+ return t(form==='one'?key+'One':form==='few'?key+'Few':key,count);
+}
+function showMessage(id,message,...args){
+ if(typeof message!=='string'){
+  args=message.messageArgs||[];
+  message=message.messageKey||'requestError';
+ }
+ liveMessages.set(id,[message,args]);
+ renderMessage(id,message,args);
+}
+function renderMessage(id,message,args){
+ if((message==='invalidSetting'||message==='settingRange')&&args.length)args=[t(args[0]),...args.slice(1)];
+ $(id).textContent=t(message,...args);
+}
+function uiError(key){return Object.assign(Error(key),{messageKey:key})}
+function responseError(data){
+ return Object.assign(Error(data.error),{messageKey:data.messageKey,messageArgs:data.messageArgs});
+}
+function rowName(row){return row?.name??(row?.label?t(row.label,row.number):'')}
 function setTheme(theme){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='dark'?'☼':'☾';storeSet('c2m-theme',theme)}
 setTheme(storeGet('c2m-theme','dark')==='light'?'light':'dark');
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-function toast(message){if(state.closing)return;$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
+function toast(message){if(state.closing)return;showMessage('toast',message);$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
 let browserWorker, nextRequest=0;
 const pendingRequests=new Map();
-function stopBrowserWorker(message){
+function stopBrowserWorker(key){
  browserWorker?.terminate();
  browserWorker=null;
- for(const {reject} of pendingRequests.values())reject(Error(message));
+ for(const {reject} of pendingRequests.values())reject(uiError(key));
  pendingRequests.clear();
 }
 async function browserApi(operation,body,extra){
  if(operation==='shutdown'){
-  stopBrowserWorker('Color2Mesh byl ukončen.');
+  stopBrowserWorker('closed');
   return {ok:true};
  }
  if(!browserWorker){
@@ -32,14 +59,14 @@ async function browserApi(operation,body,extra){
    const pending=pendingRequests.get(data.id);
    if(!pending)return;
    pendingRequests.delete(data.id);
-   if(data.error)pending.reject(Error(data.error));
+   if(data.error)pending.reject(responseError(data));
    else if(data.bytes)pending.resolve({
     blob:new Blob([data.bytes],{type:data.contentType}),
     triangles:data.headers['X-Mesh-Triangles'],materials:data.headers['X-Mesh-Materials']
    });
    else pending.resolve(data.result);
   };
-  browserWorker.onerror=()=>stopBrowserWorker('Převod v prohlížeči se nepodařilo spustit.');
+  browserWorker.onerror=()=>stopBrowserWorker('browserStartError');
  }
  const id=++nextRequest;
  const filename=decodeURIComponent(extra['X-Filename']||'obrazek');
@@ -53,13 +80,16 @@ async function api(path,body={},binary=false,extra={}){
  if(!token)return browserApi(path,body,extra);
  const isRaw=body instanceof Blob||body instanceof ArrayBuffer;
  const response=await fetch('/api/'+path,{method:'POST',headers:{'X-Color2Mesh-Token':token,'Content-Type':isRaw?'application/octet-stream':'application/json',...extra},body:isRaw?body:JSON.stringify(body)});
- if(!response.ok){let msg;try{msg=(await response.json()).error}catch{msg=response.statusText}throw Error(msg||'Chyba požadavku')}
+ if(!response.ok){
+  const data=await response.json().catch(()=>({error:response.statusText}));
+  throw responseError(data);
+ }
  if(binary)return {blob:await response.blob(),triangles:response.headers.get('X-Mesh-Triangles'),materials:response.headers.get('X-Mesh-Materials')};
  return await response.json();
 }
-function busy(flag,msg='Zpracovávám…'){if(state.closing)return;$('busyOverlay').hidden=!flag;$('busyLabel').textContent=msg}
+function busy(flag,msg='working'){if(state.closing)return;$('busyOverlay').hidden=!flag;showMessage('busyLabel',msg)}
 function cs(v){return String(v).toUpperCase()}
-function num(v){return new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2}).format(v)}
+function num(v){return numberFormat.format(v)}
 function sizeText(s){return [s.width,s.height,s.thickness].map(num).join(' × ')+' mm'}
 function currentSettings(){
  const s={};
@@ -67,24 +97,24 @@ function currentSettings(){
  s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;s.smooth=$('smooth').checked;return s;
 }
 function validateSettings(s){
- for(const k of ['width','height','thickness','depth','pitch','minArea','nozzle'])if(!Number.isFinite(s[k])||s[k]<0)throw Error('Zkontrolujte číselné hodnoty.');
- if(s.width<1||s.height<1||s.thickness<.05||s.depth<.05)throw Error('Rozměry a tloušťky musí být kladné.');
- if(s.depth>s.thickness)throw Error('Hloubka probarvení nesmí překročit tloušťku.');
+ for(const k of ['width','height','thickness','depth','pitch','minArea','nozzle'])if(!Number.isFinite(s[k])||s[k]<0)throw uiError('invalidNumbers');
+ if(s.width<1||s.height<1||s.thickness<.05||s.depth<.05)throw uiError('positiveDimensions');
+ if(s.depth>s.thickness)throw uiError('depthTooLarge');
 }
 function uniqueTargets(){return [...new Set(state.rows.map(r=>cs(r.target)))]}
 function refreshPaintTargets(){
  const select=$('paintTarget'), selected=select.value;
  select.replaceChildren(...uniqueTargets().map(color=>{
-  const name=state.rows.find(row=>cs(row.target)===color).name;
+  const name=rowName(state.rows.find(row=>cs(row.target)===color));
   return new Option(name ? name+' · '+color : color,color);
  }));
  if([...select.options].some(option=>option.value===selected))select.value=selected;
 }
 function refreshBackChoices(){
- const old=$('backChoice').value;const current=cs($('backColor').value);
- $('backChoice').replaceChildren(new Option('Vlastní barva','custom'));
+ const current=cs($('backColor').value);
+ $('backChoice').replaceChildren(new Option(t('customColor'),'custom'));
  uniqueTargets().forEach(c=>{
-  const row=state.rows.find(r=>cs(r.target)===c);$('backChoice').add(new Option(row.name||c,c));
+  const row=state.rows.find(r=>cs(r.target)===c);$('backChoice').add(new Option(rowName(row)||c,c));
  });
  $('backChoice').value=uniqueTargets().includes(current)?current:'custom';
 }
@@ -93,28 +123,28 @@ function renderDiagram(){
  $('crossFront').style.height=Math.max(3,46*f)+'px';$('crossBack').style.height=Math.max(0,46*(1-f))+'px';$('crossBack').style.minHeight='0px';
  $('crossBack').style.background=s.backColor;$('crossFront').replaceChildren();
  for(const c of uniqueTargets().length?uniqueTargets():['#FCFCFB','#0B0B0A','#880203','#FABB8B','#888686']){let div=document.createElement('div');div.style.background=c;$('crossFront').append(div)}
- $('frontLabel').textContent='Probarvení: '+num(s.depth)+' mm';$('backLabel').textContent='Podklad: '+num(base)+' mm';$('backHex').textContent=s.backColor;
+ $('frontLabel').textContent=t('frontDepth',s.depth);$('backLabel').textContent=t('backDepth',base);$('backHex').textContent=s.backColor;
  $('metricSize').textContent=sizeText(s);
 }
 function paletteRows(){
  const root=$('paletteRows');root.replaceChildren();
  state.rows.forEach((row,i)=>{
   const div=document.createElement('div');div.className='palette-row';
-  const src=document.createElement('input');src.type='color';src.value=row.source.toLowerCase();src.title='Zdrojová barva '+row.source;src.setAttribute('aria-label','Zdrojová barva '+(i+1));
+  const src=document.createElement('input');src.type='color';src.value=row.source.toLowerCase();src.title=t('sourceColor',row.source);src.setAttribute('aria-label',t('sourceColor',i+1));
   src.addEventListener('change',()=>{row.source=cs(src.value);markDirty()});
-  const target=document.createElement('input');target.type='color';target.value=row.target.toLowerCase();target.title='Barva filamentu '+row.target;target.setAttribute('aria-label','Filament '+(i+1));
-  target.addEventListener('change',()=>{row.target=cs(target.value);$('paletteCount').textContent=uniqueTargets().length+' barev';refreshBackChoices();refreshPaintTargets();markDirty()});
-  const name=document.createElement('input');name.type='text';name.value=row.name;name.maxLength=70;name.placeholder='Název';name.setAttribute('aria-label','Název filamentu '+(i+1));
+  const target=document.createElement('input');target.type='color';target.value=row.target.toLowerCase();target.title=t('filamentColor',row.target);target.setAttribute('aria-label',t('filamentColor',i+1));
+  target.addEventListener('change',()=>{row.target=cs(target.value);$('paletteCount').textContent=plural('colors',uniqueTargets().length);refreshBackChoices();refreshPaintTargets();markDirty()});
+  const name=document.createElement('input');name.type='text';name.value=rowName(row);name.maxLength=70;name.placeholder=t('name');name.setAttribute('aria-label',t('filamentName',i+1));
   name.addEventListener('input',()=>{row.name=name.value;refreshPaintTargets();markDirty()});
-  const del=document.createElement('button');del.className='remove';del.textContent='×';del.title='Odstranit barvu';del.setAttribute('aria-label','Odstranit barvu '+(i+1));del.disabled=state.rows.length<=2;
+  const del=document.createElement('button');del.className='remove';del.textContent='×';del.title=t('remove');del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length<=2;
   del.onclick=()=>{state.rows.splice(i,1);$('count').value='auto';$('preset').value='';paletteRows();markDirty()};
   div.append(src,target,name,del);root.append(div);
  });
- if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent='Barvy se zobrazí po načtení obrázku.';root.append(p)}
- $('paletteCount').textContent=uniqueTargets().length+' barev';$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
+ if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent=t('paletteEmpty');root.append(p)}
+ $('paletteCount').textContent=plural('colors',uniqueTargets().length);$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
  refreshBackChoices();refreshPaintTargets();renderDiagram();
 }
-function rowsFromPalette(colors){state.rows=colors.map((c,i)=>({source:cs(c),target:cs(c),name:nameByColor[cs(c)]||'Barva '+(i+1)}));paletteRows()}
+function rowsFromPalette(colors){state.rows=colors.map((c,i)=>({source:cs(c),target:cs(c),label:labelByColor[cs(c)]||'colorName',number:i+1}));paletteRows()}
 function loadPresets(){
  state.custom=storeGet('c2m-palettes',[]).filter(p=>p&&typeof p.name==='string'&&Array.isArray(p.colors)&&p.colors.length>=2&&p.colors.length<=9&&p.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c.color)));
  for(const p of [...$('preset').options])if(p.value.startsWith('custom:'))p.remove();
@@ -122,31 +152,31 @@ function loadPresets(){
 }
 loadPresets();
 $('savePalette').onclick=()=>{
- const name=prompt('Název palety filamentů:','Moje paleta');
+ const name=prompt(t('namePalette'),t('myPalette'));
  if(!name||!name.trim())return;
- const colors=uniqueTargets().map(c=>({color:c,name:state.rows.find(r=>cs(r.target)===c)?.name||c}));
- if(colors.length<2){toast('Paleta musí mít nejméně dvě různé barvy.');return}
- state.custom.push({name:name.trim().slice(0,60),colors});storeSet('c2m-palettes',state.custom);loadPresets();$('preset').value='custom:'+(state.custom.length-1);toast('Paleta byla uložena v tomto prohlížeči.');
+ const colors=uniqueTargets().map(c=>({color:c,name:rowName(state.rows.find(r=>cs(r.target)===c))||c}));
+ if(colors.length<2){toast('paletteMin');return}
+ state.custom.push({name:name.trim().slice(0,60),colors});storeSet('c2m-palettes',state.custom);loadPresets();$('preset').value='custom:'+(state.custom.length-1);toast('paletteSaved');
 };
 $('preset').onchange=()=>{
  const p=$('preset').value;let cols=builtin[p];if(p.startsWith('custom:'))cols=state.custom[Number(p.split(':')[1])]?.colors;
  if(!cols)return;
- state.rows=cols.map(c=>({source:cs(c.color),target:cs(c.color),name:c.name||c.color}));
+ state.rows=cols.map(c=>({source:cs(c.color),target:cs(c.color),label:c.label,name:c.label?undefined:c.name||c.color}));
  $('count').value=String(cols.length);paletteRows();markDirty();
 };
 $('addColor').onclick=()=>{
  if(state.rows.length>=9)return;
  const candidate=['#FFFFFF','#000000','#FBBB8B','#880203','#888686','#3366AA','#DD9444','#225533','#AA3388'].find(c=>!state.rows.some(r=>r.source===c))||'#404040';
- state.rows.push({source:candidate,target:candidate,name:'Barva '+(state.rows.length+1)});$('preset').value='';$('count').value='auto';paletteRows();markDirty();
+ state.rows.push({source:candidate,target:candidate,label:'colorName',number:state.rows.length+1});$('preset').value='';$('count').value='auto';paletteRows();markDirty();
 };
 $('count').onchange=async()=>{
  if(!state.source)return;
- const requested=$('count').value;const sourceId=state.source.id;busy(true,'Detekuji barvy…');
+ const requested=$('count').value;const sourceId=state.source.id;busy(true,'detecting');
  try{
   const result=await api('palette',{sourceId,count:requested==='auto'?null:Number(requested)});
   if(state.closing||sourceId!==state.source?.id||requested!==$('count').value)return;
   $('preset').value='';rowsFromPalette(result.palette);markDirty();
- }catch(e){toast(e.message)}finally{busy(false)}
+ }catch(e){toast(e)}finally{busy(false)}
 };
 function showImage(){
  if(!state.source){$('empty').hidden=false;$('stage').hidden=true;return}
@@ -164,7 +194,7 @@ function fitImage(){
  const width=img.naturalWidth*fit*state.zoom,height=img.naturalHeight*fit*state.zoom;
  img.style.width=Math.round(width)+'px';img.style.height=Math.round(height)+'px';
  const stage=$('stage');stage.style.width=Math.max(area.clientWidth,width+40)+'px';stage.style.height=Math.max(area.clientHeight,height+40)+'px';
- $('zoomFit').textContent=state.zoom===1?'Přizpůsobit':Math.round(state.zoom*100)+' %';
+ $('zoomFit').textContent=state.zoom===1?t('fit'):num(Math.round(state.zoom*100))+' %';
 }
 $('previewImage').onload=fitImage;
 const previewResizeObserver=new ResizeObserver(fitImage);
@@ -183,9 +213,7 @@ function syncPaintControls(){
  $('paintToggle').disabled=!state.source||!idle;
  $('paintUndo').disabled=$('paintReset').disabled=!state.edits.length||!idle;
  $('previewImage').classList.toggle('paintable',canPaint());
- $('paintStatus').textContent=state.mode==='original'
-  ? 'Pro úpravy přepněte na Výsledek.'
-  : 'Klikněte na oblast ve výsledném náhledu.';
+ $('paintStatus').textContent=t(state.mode==='original'?'switchResult':'clickRegion');
 }
 $('paintToggle').onclick=()=>{
  const controls=$('paintControls');
@@ -213,7 +241,7 @@ function syncControls(){
  $('export').disabled=!ready;$('downloadPng').disabled=!ready;$('refresh').disabled=!available||busyWithEdit;
  $('count').disabled=!available||busyWithEdit;$('preset').disabled=!available||busyWithEdit;
  $('sample').disabled=busyWithEdit||state.loading;$('upload').disabled=busyWithEdit||state.loading;
- $('validity').textContent=ready?'Náhled připraven':available?'Čeká na aktualizaci':'Čeká na obrázek';
+ $('validity').textContent=t(ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
  syncPaintControls();
 }
 function markDirty(){
@@ -226,67 +254,73 @@ async function updatePreview(paint=null){
  clearTimeout(state.timer);
  if(state.closing||!state.source||state.exporting||state.loading||state.painting)return;
  const rev=state.rev;const sourceId=state.source.id;const settings=currentSettings();
- try{validateSettings(settings)}catch(e){$('exportStatus').textContent=e.message;busy(false);syncControls();return}
+ try{validateSettings(settings)}catch(e){showMessage('exportStatus',e);busy(false);syncControls();return}
  if(state.rows.length<1)return;
  if(paint){state.painting=true;syncControls()}
- busy(true,paint?'Přebarvuji oblast…':'Vytvářím barevné oblasti…');$('exportStatus').textContent='Připravuji náhled materiálů.';
+ busy(true,paint?'recoloring':'creatingRegions');showMessage('exportStatus','preparingPreview');
  try{
-  const names=Object.fromEntries(state.rows.map(r=>[cs(r.target),r.name||r.target]));
-  const request={sourceId,sourcePalette:state.rows.map(r=>r.source),targetPalette:state.rows.map(r=>r.target),settings,names};
+  const request={sourceId,sourcePalette:state.rows.map(r=>r.source),targetPalette:state.rows.map(r=>r.target),settings,names:filamentNames()};
   if(state.edits.length||paint)request.regionEdits=state.edits;
   if(paint)request.paint=paint;
   const result=await api('preview',request);
   if(state.closing||sourceId!==state.source?.id)return;
   if(paint)state.edits=result.stats.recolor.edits;
   if(rev!==state.rev)return;
-  state.preview=result;state.dirty=false;showImage();renderStats(result);
-  if(paint&&!result.stats.recolor.changed)toast('Oblast už má vybraný filament.');
- }catch(e){if(!state.closing&&rev===state.rev){toast(e.message);$('exportStatus').textContent=e.message}}
+  state.preview=result;state.dirty=false;state.verified=false;showImage();renderStats(result);
+  showMessage('exportStatus','previewValidated');
+  if(paint&&!result.stats.recolor.changed)toast('sameFilament');
+ }catch(e){if(!state.closing&&rev===state.rev){toast(e);showMessage('exportStatus',e)}}
  finally{
   if(paint)state.painting=false;
   if(rev===state.rev){busy(false);syncControls()}
   else if(paint&&state.source&&state.dirty)markDirty();
  }
 }
+function filamentNames(){return Object.fromEntries(state.rows.map(r=>[cs(r.target),rowName(r)||r.target]))}
 function renderStats(p){
- const s=p.settings,t=p.stats;
- $('metricSize').textContent=sizeText(s);$('metricColors').textContent=t.materials.length+' materiálů';$('metricVolume').textContent=num(t.totalVolume/1000)+' cm³';
- $('metricGrid').textContent=t.grid.join(' × ')+' px';
- $('previewInfo').textContent=t.grid.join(' × ')+' px • '+num(Math.max(...t.pitch))+' mm/pixel • '+t.correctedCorners+' upravených spojů';
+ const s=p.settings,stats=p.stats;
+ $('metricSize').textContent=sizeText(s);$('metricColors').textContent=plural('materialCount',stats.materials.length);$('metricVolume').textContent=num(stats.totalVolume/1000)+' cm³';
+ const grid=stats.grid.map(num).join(' × ');
+ $('metricGrid').textContent=grid+' px';
+ $('previewInfo').textContent=t('previewInfo',grid,Math.max(...stats.pitch),stats.correctedCorners);
  const root=$('materialList');root.hidden=false;root.replaceChildren();
- for(const v of t.materials){
+ for(const v of stats.materials){
   const chip=document.createElement('div');chip.className='material-chip';const sw=document.createElement('i');sw.className='chip-color';sw.style.background=v.color;
-  const span=document.createElement('span');span.textContent=(state.rows.find(r=>cs(r.target)===v.color)?.name||v.color)+(v.backing?' + podklad':'')+' · '+num(v.volume/1000)+' cm³';chip.append(sw,span);root.append(chip);
+  const span=document.createElement('span');span.textContent=(rowName(state.rows.find(r=>cs(r.target)===v.color))||v.color)+(v.backing?' + '+t('backing'):'')+' · '+num(v.volume/1000)+' cm³';chip.append(sw,span);root.append(chip);
  }
  const warns=[];
- if(t.recolor?.skipped)warns.push(`Přeskočené ruční úpravy po změně oblastí nebo palety: ${t.recolor.skipped}.`);
- if(t.materials.length>9)warns.push('Podklad přidal desátý materiál; zkontrolujte počet dostupných filamentů.');
- if(Math.min(...t.pitch)<s.nozzle)warns.push('Rozlišení je jemnější než průměr trysky. Velmi tenké linie nemusí slicer vytisknout.');
- if(s.width>=300||s.height>=300)warns.push('U velkého obrazu zkontrolujte místo pro čisticí věž.');
+ if(stats.recolor?.skipped)warns.push(t('skippedEdits',stats.recolor.skipped));
+ if(stats.materials.length>9)warns.push(t('tenthMaterial'));
+ if(Math.min(...stats.pitch)<s.nozzle)warns.push(t('fineLines'));
+ if(s.width>=300||s.height>=300)warns.push(t('purgeTower'));
  $('warning').textContent=warns.join(' ');$('warning').hidden=!warns.length;
- $('exportStatus').textContent='Náhled odpovídá materiálům. 3MF bude při exportu zkontrolován.';
 }
-async function loadSource(request){
+function sourceName(){return state.source.demo?t('sampleFile'):state.source.name}
+function renderFileMeta(){
+ if(!state.source)return;
+ $('fileMeta').textContent=sourceName()+' · '+num(state.source.width)+' × '+num(state.source.height)+' px';
+ $('fileMeta').title=sourceName();
+}
+async function loadSource(request,demo=false){
  if(state.closing||state.loading||state.exporting||state.painting)return;state.loading=true;state.rev++;clearTimeout(state.timer);
- busy(true,!token&&!browserWorker?'Spouštím převod v prohlížeči…':'Načítám obrázek…');syncControls();
+ busy(true,!token&&!browserWorker?'browserStarting':'loadingImage');syncControls();
  try{
   const result=await request();
   if(state.closing)return;
-  state.source=result;state.preview=null;state.mode='processed';state.zoom=1;state.edits=[];
+  state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
-  $('fileMeta').textContent=result.name+' · '+result.width+' × '+result.height+' px';
-  $('fileMeta').title=result.name;$('count').value='auto';$('preset').value='';
+  renderFileMeta();$('count').value='auto';$('preset').value='';
   if($('lockAspect').checked){let w=Number($('width').value)||300;let h=w*result.height/result.width;if(h>2000){h=2000;w=h*result.width/result.height}$('width').value=Math.max(1,w).toFixed(2);$('height').value=Math.max(1,h).toFixed(2)}
   rowsFromPalette(result.palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
   state.loading=false;markDirty();return;
- }catch(e){toast(e.message)}
+ }catch(e){toast(e)}
  finally{state.loading=false;busy(false);syncControls()}
 }
 function uploadFile(file){if(!file)return;loadSource(()=>api('upload',file,false,{'X-Filename':encodeURIComponent(file.name)}))}
 $('upload').onclick=$('emptyUpload').onclick=()=>$('fileInput').click();
 $('fileInput').onchange=()=>{uploadFile($('fileInput').files[0]);$('fileInput').value=''};
-$('sample').onclick=()=>loadSource(()=>api('demo',{}));
+$('sample').onclick=()=>loadSource(()=>api('demo',{}),true);
 const drop=$('dropArea');
 for(const e of ['dragenter','dragover'])drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('drag')});
 for(const e of ['dragleave','drop'])drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('drag')});
@@ -320,38 +354,67 @@ $('backColor').onchange=()=>{refreshBackChoices();markDirty()};
 $('backChoice').onchange=()=>{if($('backChoice').value!=='custom')$('backColor').value=$('backChoice').value.toLowerCase();markDirty()};
 $('refresh').onclick=()=>{state.rev++;state.dirty=true;syncControls();updatePreview()};
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-function exportName(ext,settings){let s=state.source.name.replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_');return s+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
+function exportName(ext,settings){let s=sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_');return s+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
 async function save(format){
  if(state.closing||!state.preview||state.dirty||state.exporting||state.painting)return;
- const filename=exportName(format,state.preview.settings);state.exporting=true;syncControls();busy(true,format==='3mf'?'Vytvářím a kontroluji 3D geometrii…':'Ukládám náhled…');
+ const filename=exportName(format,state.preview.settings);state.exporting=true;syncControls();busy(true,format==='3mf'?'buildingMesh':'savingPreview');
  try{
-  const result=await api('export',{previewId:state.preview.id,format},true);
+  const result=await api('export',{previewId:state.preview.id,format,names:filamentNames()},true);
   if(state.closing)return;
   downloadBlob(result.blob,filename);
-  if(format==='3mf'){$('validity').textContent='Geometrie ověřena';$('exportStatus').textContent='3MF vytvořen: '+result.materials+' dílů, '+Number(result.triangles).toLocaleString('cs-CZ')+' trojúhelníků.'}
-  toast(format==='3mf'?'3MF vytvořen a předán prohlížeči ke stažení.':'PNG předán prohlížeči ke stažení.');
- }catch(e){if(!state.closing){toast(e.message);$('exportStatus').textContent=e.message}}
+  if(format==='3mf'){state.verified=true;showMessage('exportStatus','exportDone',Number(result.materials),Number(result.triangles))}
+  toast(format==='3mf'?'exportDownloaded':'pngDownloaded');
+ }catch(e){if(!state.closing){toast(e);showMessage('exportStatus',e)}}
  finally{
   state.exporting=false;
   if(!state.closing){
    busy(false);syncControls();
    if(state.dirty)markDirty();
-   else if(format==='3mf'&&$('exportStatus').textContent.startsWith('3MF vytvořen'))$('validity').textContent='Geometrie ověřena';
   }
  }
 }
 $('export').onclick=()=>save('3mf');$('downloadPng').onclick=()=>save('png');
 $('quit').onclick=async()=>{
- if(state.closing||!confirm('Ukončit Color2Mesh?'))return;
+ if(state.closing||!confirm(t('confirmQuit')))return;
  state.closing=true;
  try{await api('shutdown',{})}
- catch(error){state.closing=false;toast(error.message);return}
+ catch(error){state.closing=false;toast(error);return}
  clearTimeout(state.timer);
  clearTimeout(toast.timer);
  state.rev++;
  state.source=null;
  previewResizeObserver.disconnect();
- document.body.replaceChildren(Object.assign(document.createElement('div'),{textContent:'Color2Mesh byl ukončen. Tuto kartu můžete zavřít.'}));
+ document.body.replaceChildren(Object.assign(document.createElement('div'),{textContent:t('closed')}));
  document.body.style.padding='30px';
 };
-paletteRows();syncControls();
+function setLanguage(value){
+ language=value==='en'?'en':'cs';
+ document.documentElement.lang=language;
+ $('language').value=language;
+ storeSet('c2m-language',language);
+ const locale=language==='en'?'en-GB':'cs-CZ';
+ numberFormat=new Intl.NumberFormat(locale,{maximumFractionDigits:2});
+ pluralRules=new Intl.PluralRules(locale);
+ for(const element of document.querySelectorAll('[data-i18n]'))element.textContent=t(element.dataset.i18n);
+ for(const attribute of ['title','alt','aria-label']){
+  for(const element of document.querySelectorAll(`[data-i18n-${attribute}]`)){
+   element.setAttribute(attribute,t(element.getAttribute('data-i18n-'+attribute)));
+  }
+ }
+ for(const option of $('count').options)if(option.value!=='auto')option.textContent=plural('colors',Number(option.value));
+ for(const option of $('nozzle').options)option.textContent=num(Number(option.value));
+ const pitchFormat=new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2});
+ const pitchLabels={'0.15':'pitchFine','0.25':'pitchHigh','0.3':'pitchNormal','0.6':'pitchFast'};
+ for(const option of $('pitch').options){
+  const label=pitchLabels[option.value];
+  option.textContent=pitchFormat.format(Number(option.value))+(label?' – '+t(label):'');
+ }
+ if(state.preview)renderStats(state.preview);
+ renderFileMeta();
+ paletteRows();
+ syncControls();
+ fitImage();
+ for(const [id,[key,args]] of liveMessages)renderMessage(id,key,args);
+}
+$('language').onchange=event=>setLanguage(event.target.value);
+setLanguage(storeGet('c2m-language','cs'));

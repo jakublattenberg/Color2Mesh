@@ -2,6 +2,7 @@
 from __future__ import annotations
 import io, re, math
 import numpy as np
+from messages import UserError
 from PIL import Image, ImageOps
 from scipy import ndimage as ndi
 from geometry import BEVEL_GRID_SCALE, bevel_corners, resolve_corners
@@ -10,7 +11,7 @@ HEX=re.compile(r'^#[a-fA-F0-9]{6}$')
 MAX_PIXELS=40_000_000
 Image.MAX_IMAGE_PIXELS=MAX_PIXELS
 def valid_color(x):
-    if not isinstance(x,str) or not HEX.fullmatch(x):raise ValueError("Neplatná barva HEX.")
+    if not isinstance(x,str) or not HEX.fullmatch(x):raise UserError("invalidColor")
     return x.upper()
 def rgb_tuple(x):return tuple(bytes.fromhex(valid_color(x)[1:]))
 def hex_color(x):return '#'+''.join(f'{int(v):02X}' for v in x)
@@ -23,7 +24,7 @@ def lab(a):
     return np.stack([116*f[...,1]-16,500*(f[...,0]-f[...,1]),200*(f[...,1]-f[...,2])],axis=-1)
 def load_image(raw,background="#FFFFFF"):
     with Image.open(io.BytesIO(raw)) as im:
-        if im.width*im.height>MAX_PIXELS:raise ValueError("Maximální velikost obrázku je 40 Mpx.")
+        if im.width*im.height>MAX_PIXELS:raise UserError("imageTooLarge")
         im=ImageOps.exif_transpose(im)
         if 'A' in im.getbands() or 'transparency' in im.info:
             rgba=im.convert('RGBA')
@@ -94,15 +95,15 @@ def settings_checked(s):
     out={}
     for k,lo,hi,default in [('width',1,2000,300),('height',1,2000,300),('thickness',.05,100,2),('depth',.05,100,1),('pitch',.05,5,.3),('minArea',0,100,0.5),('nozzle',.1,2,.4)]:
         try:v=float(s.get(k,default))
-        except (ValueError,TypeError):raise ValueError(f"Neplatná hodnota: {k}")
-        if not math.isfinite(v) or not lo<=v<=hi:raise ValueError(f"Hodnota {k} musí být mezi {lo} a {hi}.")
+        except (ValueError,TypeError):raise UserError("invalidSetting", k)
+        if not math.isfinite(v) or not lo<=v<=hi:raise UserError("settingRange", k, lo, hi)
         out[k]=v
-    if out['depth']>out['thickness']:raise ValueError("Hloubka probarvení nesmí překročit tloušťku.")
+    if out['depth']>out['thickness']:raise UserError("depthTooLarge")
     out['backColor']=valid_color(s.get('backColor','#0B0B0A'))
     out['orientation']='up' if s.get('orientation')=='up' else 'down'
     if 'smooth' in s:
         if not isinstance(s['smooth'], bool):
-            raise ValueError("Vyhlazování obrysů musí být zapnuté nebo vypnuté.")
+            raise UserError("smoothBoolean")
         out['smooth'] = s['smooth']
     return out
 
@@ -141,13 +142,13 @@ def beveled_areas(labels, corners, counts):
 def edit_position(selection):
     x, y = selection["x"], selection["y"]
     if any(type(value) not in (int, float) or not 0 <= value < 1 for value in (x, y)):
-        raise ValueError("Vyberte místo uvnitř náhledu.")
+        raise UserError("editPoint")
     return x, y
 
 def edit_mode(selection):
     mode = selection["mode"]
     if mode not in ("region", "color"):
-        raise ValueError("Neplatný režim přebarvení.")
+        raise UserError("editMode")
     return mode
 
 def recolor_cells(labels, row, col, target, mode):
@@ -183,7 +184,7 @@ def pick_cell(labels, x, y, smooth):
 
 def apply_region_edits(labels, colors, edits, paint, smooth):
     if not isinstance(edits, list):
-        raise ValueError("Úpravy oblastí musí být seznam.")
+        raise UserError("editList")
     h, w = labels.shape
     history = []
     skipped = 0
@@ -203,7 +204,7 @@ def apply_region_edits(labels, colors, edits, paint, smooth):
         mode = edit_mode(paint)
         target = valid_color(paint["to"])
         if target not in colors:
-            raise ValueError("Vyberte filament z aktuální palety.")
+            raise UserError("editFilament")
         row, col = pick_cell(labels, x, y, smooth)
         before = colors[labels[row, col]]
         changed = recolor_cells(labels, row, col, colors.index(target), mode)
@@ -215,7 +216,7 @@ def apply_region_edits(labels, colors, edits, paint, smooth):
 def process(im,source_palette,target_palette,s,*,region_edits=None,paint=None):
     s=settings_checked(s)
     src=list(map(valid_color,source_palette));target=list(map(valid_color,target_palette))
-    if len(src)!=len(target) or not 1<=len(src)<=9:raise ValueError("Zvolte 1–9 platných barev.")
+    if len(src)!=len(target) or not 1<=len(src)<=9:raise UserError("paletteRange")
     width,height=s['width'],s['height']
     # Preserve the physical aspect, never upsample past the source's native resolution.
     w=max(1,min(im.width,int(round(width/s['pitch']))))

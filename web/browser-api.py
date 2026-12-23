@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 
-from conversion import ConversionSession, Download, MAX_UPLOAD, MAX_UPLOAD_ERROR
+from conversion import ConversionSession, Download, MAX_UPLOAD
+from messages import UserError, error_payload
 
 session = ConversionSession()
 upload_file = Path("/tmp/color2mesh-upload")
@@ -19,7 +20,7 @@ def handle_request(operation, payload, filename):
             download_file.write_bytes(result.data)
             return json.dumps({"contentType": result.content_type, "headers": result.headers})
         if result is None:
-            return json.dumps({"error": "Neznámá operace."})
+            return json.dumps(error_payload(UserError("unknownOperation")), ensure_ascii=False)
         return json.dumps({"result": result}, ensure_ascii=False)
     except (ValueError, KeyError, TypeError, OSError) as exc:
-        return json.dumps({"error": str(exc)}, ensure_ascii=False)
+        return json.dumps(error_payload(exc), ensure_ascii=False)

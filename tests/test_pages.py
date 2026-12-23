@@ -8,6 +8,7 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from conversion import VERSION
+from messages import ERRORS
 
 
 class PagesBuildTests(unittest.TestCase):
@@ -16,6 +17,7 @@ class PagesBuildTests(unittest.TestCase):
         base = "https://example.github.io/Color2Mesh/"
         assets = [url for url in re.findall(r'(?:href|src)="([^"]+)"', index) if not urlsplit(url).scheme]
         self.assertIn("web/client.js", assets)
+        self.assertIn("web/i18n.js", assets)
         self.assertIn("web/style.css", assets)
         for asset in assets:
             path = urlsplit(urljoin(base, asset)).path
@@ -28,6 +30,14 @@ class PagesBuildTests(unittest.TestCase):
         self.assertIn(f'<span class="version">v{VERSION}</span>', index)
         self.assertNotIn('name="app-token"', index)
         self.assertIn("<!-- Local app token -->", index)
+
+    def test_localization_keys_cover_markup_and_backend_errors(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        catalogue = (ROOT / "web/i18n.js").read_text(encoding="utf-8")
+        labels = set(re.findall(r'data-i18n(?:-[a-z-]+)?="(\w+)"', index))
+        translated = set(re.findall(r"^\s+(\w+): \['[^']+', '[^']+'\]", catalogue, re.M))
+        self.assertTrue(labels)
+        self.assertEqual((labels | ERRORS.keys()) - translated, set())
 
 
 if __name__ == "__main__":

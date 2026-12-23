@@ -2,7 +2,7 @@
 
 [Česká dokumentace](README.cs.md) · [Changelog](CHANGELOG.md) · [GitHub Pages and Printables publishing guide](PUBLISHING.md)
 
-Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. Its Czech-language interface runs in your browser, either from GitHub Pages or through a local Windows launcher. Logos, illustrations and simplified portraits with distinct colours work best.
+Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. Its English and Czech interface runs in your browser, either from GitHub Pages or through a local Windows launcher. Logos, illustrations and simplified portraits with distinct colours work best.
 
 ## What it does
 
@@ -21,7 +21,7 @@ GitHub Pages serves the static app directly from the root of `main`. The app run
 1. Install 64-bit Python 3.12 or 3.13 if you do not already have a compatible Python installation.
 2. Obtain and extract the source archive, or open your local checkout.
 3. Run `Spustit_Color2Mesh.cmd`. The first run creates `.venv` and installs dependencies, which requires an internet connection.
-4. Open [http://127.0.0.1:8787/](http://127.0.0.1:8787/) if the launcher does not open your browser. Keep the terminal open while you work. Click **Ukončit** or press **Ctrl+C** in the terminal to stop the server.
+4. Open [http://127.0.0.1:8787/](http://127.0.0.1:8787/) if the launcher does not open your browser. Keep the terminal open while you work. Use **Quit** (**Ukončit** in Czech) in the app or press **Ctrl+C** in the terminal.
 
 You can also set up and launch Color2Mesh manually from the project directory in PowerShell.
 
@@ -39,10 +39,10 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 
 ## Make your first model
 
-1. Click **Ukázkový obrázek** to load the built-in example, or use **Otevřít obrázek** to open your own file.
-2. Review **Paleta barev** and assign your filament colours. For local corrections, open **Ruční přebarvení**, choose a filament and click a region in **Výsledek**.
-3. Set the physical dimensions and colour depth. A depth equal to the full thickness produces a model without a backing layer. Choose **Úroveň detailu** to adjust the raster resolution and small-island threshold together.
-4. Click **Exportovat 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
+1. Select **English** in the header. Click **Sample image** to load the built-in example, or use **Open image** to open your own file.
+2. Review **Colour palette** and assign your filament colours. For local corrections, open **Manual recolouring**, choose a filament and click a region in **Result**.
+3. Set the physical dimensions and colour depth. A depth equal to the full thickness produces a model without a backing layer. Choose **Detail level** to adjust the raster resolution and small-island threshold together.
+4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
 
 The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
 
@@ -62,6 +62,7 @@ Run the unit tests from the project directory. The JavaScript syntax check uses 
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests
 node --check web\client.js
+node --check web\i18n.js
 node --check web\browser-worker.js
 ```
 

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
+- Added Czech and English interface languages, including preview and export statuses and validation messages. Switching languages preserves the current work.
 - Prepared direct GitHub Pages publishing from the root of `main`, with a shared HTML entry point for the browser and Windows editions.
 
 ## 1.3.0
