@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2
+
+- The product-line filter shows the lines available from the selected manufacturers.
+
 ## 1.9.1
 
 - Built-in palettes can be removed from the local list of presets without replacing the active palette.

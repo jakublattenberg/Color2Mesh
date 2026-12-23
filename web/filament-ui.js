@@ -94,14 +94,21 @@ const filamentUI = (() => {
   return {records, locked, fixedTargets, matched, matchSlots:usable.length, maxColors};
  }
 
+ function refreshFacetOptions(id, records) {
+  const field = facets[id];
+  const values = [...new Set(records.map(item => item[field] || '-'))].sort((a,b) => a.localeCompare(b, language));
+  options(id, values.map(value => new Option(value === '-' ? t('filamentUnspecified') : value, value)));
+ }
+
  function refreshFilters() {
   if (!library || state.closing) return;
   options('filamentSet', [new Option(t('allMyFilaments'), ''), ...library.sets.map(set => new Option(set.name, set.id))]);
   const records = modeRecords();
-  for (const [id, field] of Object.entries(facets)) {
-   const values = [...new Set(records.map(item => item[field] || '-'))].sort((a,b) => a.localeCompare(b, language));
-   options(id, values.map(value => new Option(value === '-' ? t('filamentUnspecified') : value, value)));
-  }
+  refreshFacetOptions('filamentBrands', records);
+  refreshFacetOptions('filamentMaterials', records);
+  const brands = selected('filamentBrands');
+  const lines = brands.length ? records.filter(item => brands.includes(item.brand || '-')) : records;
+  refreshFacetOptions('filamentLines', lines);
   const mode = $('filamentMode').value;
   $('filamentOptions').hidden = mode === 'auto';
   $('filamentSetFilter').hidden = mode !== 'library';
