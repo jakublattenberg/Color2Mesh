@@ -1,0 +1,142 @@
+"""Colour quantization and print-oriented region cleanup."""
+from __future__ import annotations
+import io, re, math
+import numpy as np
+from PIL import Image, ImageOps
+from scipy import ndimage as ndi
+from geometry import resolve_corners
+
+HEX=re.compile(r'^#[a-fA-F0-9]{6}$')
+MAX_PIXELS=40_000_000
+Image.MAX_IMAGE_PIXELS=MAX_PIXELS
+def valid_color(x):
+    if not isinstance(x,str) or not HEX.fullmatch(x):raise ValueError("Neplatná barva HEX.")
+    return x.upper()
+def rgb_tuple(x):return tuple(bytes.fromhex(valid_color(x)[1:]))
+def hex_color(x):return '#'+''.join(f'{int(v):02X}' for v in x)
+def lab(a):
+    a=np.asarray(a,dtype=np.float32)/255
+    a=np.where(a>.04045,((a+.055)/1.055)**2.4,a/12.92)
+    xyz=a@np.array([[.4124564,.2126729,.0193339],[.3575761,.7151522,.1191920],[.1804375,.0721750,.9503041]],np.float32)
+    xyz/=np.array([.95047,1.,1.08883],np.float32)
+    f=np.where(xyz>.008856,np.cbrt(xyz),7.787*xyz+16/116)
+    return np.stack([116*f[...,1]-16,500*(f[...,0]-f[...,1]),200*(f[...,1]-f[...,2])],axis=-1)
+def load_image(raw,background="#FFFFFF"):
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.width*im.height>MAX_PIXELS:raise ValueError("Maximální velikost obrázku je 40 Mpx.")
+        im=ImageOps.exif_transpose(im)
+        if 'A' in im.getbands() or 'transparency' in im.info:
+            rgba=im.convert('RGBA')
+            bg=Image.new('RGBA',im.size,rgb_tuple(background)+(255,))
+            return Image.alpha_composite(bg,rgba).convert('RGB')
+        return im.convert('RGB')
+def png_bytes(image):
+    buf=io.BytesIO();image.save(buf,format="PNG",optimize=True);return buf.getvalue()
+def original_preview(im):
+    x=im.copy();x.thumbnail((900,900),Image.Resampling.LANCZOS);return png_bytes(x)
+
+def detect(im,n=None):
+    # Read exact flat colours first; only use adaptive palette when genuinely needed.
+    sample=im.copy();sample.thumbnail((640,640),Image.Resampling.NEAREST)
+    exact=sample.getcolors(10)
+    if exact is not None and 1<=len(exact)<=9 and (n is None or n>=len(exact)):
+        return [hex_color(c) for _,c in sorted(exact,reverse=True)]
+    count=n or 9
+    q=sample.quantize(colors=count,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
+    pal=q.getpalette()
+    cols=[(n,tuple(pal[3*i:3*i+3])) for n,i in q.getcolors() if n]
+    cols.sort(reverse=True)
+    colors=[c for _,c in cols]
+    if n is None:
+        # Merge nearby perceptual colours only for automatic detection.
+        kept=[]
+        for amount,c in cols:
+            if amount<sample.width*sample.height*.001 and len(kept)>=2:continue
+            if not kept or all(np.linalg.norm(lab(c)-lab(k))>=13 for k in kept):kept.append(c)
+        colors=kept if len(kept)>=2 else colors[:min(2,len(colors))]
+    return list(dict.fromkeys(hex_color(c) for c in colors))[:9]
+
+def closest(rgb,palette):
+    a=lab(rgb);p=lab([rgb_tuple(c) for c in palette])
+    best=np.empty(a.shape[:2],dtype=np.uint8)
+    dmin=np.full(a.shape[:2],np.inf,dtype=np.float32)
+    for i,cl in enumerate(p):
+        d=((a-cl)**2).sum(axis=-1)
+        ok=d<dmin;best[ok]=i;dmin[ok]=d[ok]
+    return best
+
+def cleanup(labels,min_pixels):
+    if min_pixels<=1:return labels,0
+    ncolors=int(labels.max())+1
+    structure=ndi.generate_binary_structure(2,1)
+    changed=0
+    for _ in range(3):
+        for c in range(ncolors):
+            regions,n=ndi.label(labels==c,structure)
+            counts=np.bincount(regions.ravel())
+            for k,sl in enumerate(ndi.find_objects(regions),start=1):
+                if sl is None or counts[k]>=min_pixels:continue
+                y,x=sl
+                y0,y1=max(0,y.start-1),min(labels.shape[0],y.stop+1)
+                x0,x1=max(0,x.start-1),min(labels.shape[1],x.stop+1)
+                reg=regions[y0:y1,x0:x1]==k
+                block=labels[y0:y1,x0:x1]
+                target=reg&(block==c)
+                if not target.any():continue
+                ring=ndi.binary_dilation(target,structure)&~target
+                near=block[ring];near=near[near!=c]
+                if near.size:
+                    block[target]=np.argmax(np.bincount(near,minlength=ncolors))
+                    changed+=int(target.sum())
+    return labels,changed
+
+def settings_checked(s):
+    out={}
+    for k,lo,hi,default in [('width',1,2000,300),('height',1,2000,300),('thickness',.05,100,2),('depth',.05,100,1),('pitch',.05,5,.3),('minArea',0,100,0.5),('nozzle',.1,2,.4)]:
+        try:v=float(s.get(k,default))
+        except (ValueError,TypeError):raise ValueError(f"Neplatná hodnota: {k}")
+        if not math.isfinite(v) or not lo<=v<=hi:raise ValueError(f"Hodnota {k} musí být mezi {lo} a {hi}.")
+        out[k]=v
+    if out['depth']>out['thickness']:raise ValueError("Hloubka probarvení nesmí překročit tloušťku.")
+    out['backColor']=valid_color(s.get('backColor','#0B0B0A'))
+    out['orientation']='up' if s.get('orientation')=='up' else 'down'
+    return out
+
+def process(im,source_palette,target_palette,s):
+    s=settings_checked(s)
+    src=list(map(valid_color,source_palette));target=list(map(valid_color,target_palette))
+    if len(src)!=len(target) or not 1<=len(src)<=9:raise ValueError("Zvolte 1–9 platných barev.")
+    width,height=s['width'],s['height']
+    # Preserve the physical aspect, never upsample past the source's native resolution.
+    w=max(1,min(im.width,int(round(width/s['pitch']))))
+    h=max(1,min(im.height,int(round(height/s['pitch']))))
+    scale=min(1,1400/max(w,h))
+    w=max(1,round(w*scale));h=max(1,round(h*scale))
+    r=im.resize((w,h),Image.Resampling.NEAREST)
+    labels=closest(np.asarray(r),src)
+    # Source colour classification and target filament colors are independent.
+    unique=list(dict.fromkeys(target))
+    mapping=np.array([unique.index(c) for c in target],np.uint8)
+    labels=mapping[labels]
+    pixel_area=width*height/(w*h)
+    min_pixels=max(1,math.ceil(s['minArea']/pixel_area))
+    labels,removed=cleanup(labels,min_pixels)
+    labels,corners=resolve_corners(labels)
+    active=sorted(np.unique(labels).tolist())
+    remap=np.zeros(len(unique),dtype=np.uint8)
+    for j,k in enumerate(active):remap[k]=j
+    labels=remap[labels]
+    unique=[unique[k] for k in active]
+    image=Image.fromarray(np.asarray([rgb_tuple(x) for x in unique],np.uint8)[labels])
+    # Full geometry remains on the refined grid; preview is limited for display.
+    thumb=image.copy();thumb.thumbnail((1400,1400),Image.Resampling.NEAREST)
+    full=png_bytes(thumb)
+    area=width*height;dep=s['depth'];base=s['thickness']-dep
+    counts=np.bincount(labels.ravel(),minlength=len(unique))
+    stats=[]
+    for i,c in enumerate(unique):
+        surface=counts[i]/labels.size
+        stats.append({"color":c,"surface":round(float(surface)*100,2),"volume":round(float(surface*area*dep+(area*base if base>0 and c==s['backColor'] else 0)),3),"backing":c==s['backColor'] and base>0})
+    if base>0 and s['backColor'] not in unique:
+        stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True})
+    return labels,unique,s,full,{"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}

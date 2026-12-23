@@ -1,0 +1,59 @@
+"""Standard-library unittest suite, no test runner dependency."""
+import io,sys,unittest,zipfile,xml.etree.ElementTree as ET
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import numpy as np
+from PIL import Image
+from geometry import resolve_corners,bad_corners,build_meshes,export_3mf
+from palette import process,detect,load_image,settings_checked,png_bytes
+
+PALETTE=['#FFFFFF','#000000','#880203','#FABB8B','#888686','#3478C0','#EBAA22','#20743E','#9D4F8B']
+class Color2MeshTests(unittest.TestCase):
+    def test_corner_resolution_random(self):
+        for count in range(2,10):
+            for seed in range(12):
+                a=np.random.default_rng(seed).integers(count,size=(20,28),dtype=np.uint8)
+                b,n=resolve_corners(a)
+                self.assertFalse(bad_corners(b).any())
+                if n:self.assertTrue(np.array_equal(a,b[1::3,1::3]))
+    def test_mesh_variants(self):
+        for count in (2,5,9):
+            a=np.random.default_rng(count).integers(count,size=(15,20),dtype=np.uint8)
+            b,_=resolve_corners(a)
+            for depth in (0.6,2):
+                for back in (PALETTE[0],"#123456"):
+                    ms,_=build_meshes(b,PALETTE[:count],80,60,2,depth,back)
+                    self.assertAlmostEqual(sum(x[2] for x in ms),9600,places=5)
+                    self.assertEqual(len(ms),count+int(depth<2 and back not in PALETTE[:count]))
+    def test_nested_rings_and_islands(self):
+        a=np.zeros((30,40),np.uint8);a[2:22,3:35]=1;a[6:18,8:30]=0;a[10:15,12:22]=1;a[11:13,14:18]=2
+        ms,_=build_meshes(a,PALETTE[:3],123,87,1.8,.6,PALETTE[1])
+        self.assertEqual(len(ms),3);self.assertAlmostEqual(sum(x[2] for x in ms),123*87*1.8)
+    def test_palette_source_vs_target_and_merge(self):
+        a=np.array([[[255,255,255],[0,0,0]],[[136,2,3],[250,187,139]]],np.uint8)
+        im=Image.fromarray(a)
+        src=[PALETTE[0],PALETTE[1],PALETTE[2],PALETTE[3]]
+        target=[PALETTE[0],PALETTE[0],PALETTE[2],PALETTE[2]]
+        result=process(im,src,target,dict(width=20,height=20,minArea=0))
+        labels,colors,s,png,stats=result
+        self.assertEqual(len(colors),2);self.assertEqual(labels.tolist(),[[0,0],[1,1]])
+        self.assertEqual(len(detect(im)),4)
+    def test_transparency(self):
+        im=Image.new("RGBA",(1,1),(255,0,0,0))
+        self.assertEqual(load_image(png_bytes(im)).getpixel((0,0)),(255,255,255))
+    def test_invalid_settings(self):
+        with self.assertRaises(ValueError):settings_checked(dict(thickness=1,depth=2))
+    def test_3mf_package(self):
+        l=np.zeros((15,22),np.uint8);l[:,9:]=1;l[5:10,3:7]=2
+        for orientation in ('up','down'):
+            s=settings_checked(dict(width=220,height=150,thickness=3,depth=1.5,orientation=orientation,backColor=PALETTE[1]))
+            data,stats=export_3mf(l,PALETTE[:3],s,png_bytes(Image.new('RGB',(22,15))),title="Test & Kontrola")
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                self.assertIsNone(z.testzip())
+                root=ET.fromstring(z.read('3D/3dmodel.model'))
+                v=np.array([[float(el.attrib[k]) for k in ('x','y','z')] for el in root.findall('.//{*}vertex')])
+                np.testing.assert_allclose(v.min(0),[0,0,0]);np.testing.assert_allclose(v.max(0),[220,150,3])
+                self.assertEqual(len(root.findall('.//{*}component')),3)
+                self.assertEqual(len(root.findall('.//{*}item')),1)
+                self.assertEqual(len(root.findall('.//{*}base')),3)
+if __name__=='__main__':unittest.main(verbosity=2)

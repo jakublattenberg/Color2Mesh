@@ -1,0 +1,51 @@
+# Color2Mesh 1.0
+
+Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FDM tisk.
+
+## Spuštění na Windows
+
+1. Rozbalte celý ZIP do své složky, například `D:\programovani\Color2Mesh`.
+2. Pokud ještě nemáte Python, nainstalujte 64bitový Python 3.12 nebo 3.13 (při instalaci zapněte přidání do PATH).
+3. Spusťte **Spustit_Color2Mesh.cmd**. Při prvním spuštění vytvoří virtuální prostředí `.venv` a stáhne potřebné Python knihovny. Potřebuje tedy připojení k internetu pouze při instalaci.
+4. Aplikace se otevře v běžném prohlížeči na `http://127.0.0.1:8787/`. Okno příkazového řádku musí zůstat otevřené. Tlačítko **Ukončit** nebo Ctrl+C v příkazovém řádku aplikaci ukončí.
+
+Pokud port 8787 používá jiná aplikace, nejprve ji ukončete, případně ručně spusťte `.venv\Scripts\python.exe app.py --port 8788`. Uložené uživatelské palety jsou v prohlížeči vázány na použitý port.
+
+### Volitelné vytvoření vlastní EXE
+
+Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nainstaluje PyInstaller a pokusí se vytvořit přenosnou složku `dist\Color2Mesh`. Spustitelný soubor je uvnitř této složky a musí zůstat s ostatními soubory. Sestavení na Windows je nutné ověřit na vašem počítači, protože vývoj a testování proběhly v Linuxu. Samotné EXE není v tomto archivu.
+
+## Pracovní postup
+
+- Otevřete nebo přetáhněte PNG, JPG, WEBP, BMP nebo TIFF do pracovní plochy.
+- Zvolte automatické rozpoznání nebo cílový počet 2–9 barev. Přesná malá paleta se zachová; fotografie se redukují bez ditheringu.
+- **Zdrojová barva** řídí rozdělení pixelů. **Filament** řídí výslednou barvu ve 3MF. Změnou filamentu můžete přebarvit oblast bez změny rozdělení. Stejné cílové barvy se sloučí do jednoho materiálu.
+- Vlastní palety lze uložit do prohlížeče. Výchozí profil Portrét – 5 barev obsahuje White, Black, Blood Red, Skin a Grey.
+- Zadejte šířku, výšku, celkovou tloušťku a hloubku probarvení. Volba zachování poměru stran vychází z rozměrů originálu.
+- Podklad lze zvolit ze stávajících barev nebo vlastní. Pokud je stejný jako některý filament, vytvoří se společná uzavřená geometrie. Pokud je nový, přidá se samostatný materiál (až 10 dílů celkem). Hloubka rovná tloušťce znamená žádný podklad.
+- Orientace obrazem dolů otáčí geometrii o 180° kolem osy X, takže po otočení výtisku nebude obraz zrcadlený.
+- Velikost pixelu určuje cílové rozlišení. Skutečné je omezené vstupním obrázkem a maximálně 1400 pixelů na delší straně před lokálním ošetřením hran.
+- Minimální ostrůvek v mm² sloučí malé souvislé plochy se sousedícím odstínem. Automatické minimum podle trysky je heuristika 3 × průměr²; hodnotu lze nastavit ručně (0 bez odstraňování).
+- Náhled lze zvětšit a přepnout na originál. Export PNG obsahuje skutečnou výslednou paletu, maximálně 1400 px na delší straně, zatímco 3MF může využívat jemnější lokální síť u diagonálních spojů.
+- Exportujte **3MF**. Slicer by měl model načíst jako sestavu s pojmenovanými díly a barvami. Filamenty případně přiřaďte ručně; soubor neobsahuje tiskový profil konkrétní tiskárny.
+
+## Technické detaily
+
+- Vše běží pouze na adrese 127.0.0.1; žádný obrázek se neposílá na internet. Zdrojové obrázky a náhledy se během relace drží v paměti. Průhlednost PNG se složí na bílé pozadí.
+- Geometrie respektuje rastr materiálových oblastí. Diagonálně se dotýkající plochy se opraví lokálními rohovými záplatami, nikoli překrývajícími se tělesy.
+- Každá plocha je triangulována s respektováním obrysů i otvorů. Před exportem se kontroluje uzavřenost sítě, orientace všech hran, nulové plochy trojúhelníků a shoda objemu. Model se uloží ve standardním 3MF Core s barevnými materiály a jednou sestavou.
+- Převod není AI stylizace a nepřekresluje obličeje. Nejlépe fungují už zjednodušené obrázky s plochými barvami.
+- Rozpoznání palety je heuristické; barevné přechody, komprese a antialiasing mohou vyžadovat ruční doladění.
+- Hrany jsou rastrové, nikoli matematicky hladké křivky. Tenčí části než šířka extruze nejsou zárukou tisknutelnosti. Tiskový čas, spotřeba skutečného filamentu a purge/wipe věž závisejí na nastavení sliceru; zobrazený objem je pouze geometrický objem modelu.
+- Velmi detailní nebo šumové obrázky mohou při exportu potřebovat více paměti. Při překročení limitu milionu hran mezi materiály export bezpečně zastaví; zvětšete velikost pixelu nebo minimální plochu ostrůvků.
+
+## Soubory a další vývoj
+
+- `app.py` – lokální HTTP rozhraní
+- `palette.py` – detekce palety, přiřazení a čištění ploch
+- `geometry.py` – obrysy, triangulace, validace a export 3MF
+- `web/` – GUI (HTML, CSS, JavaScript)
+- `tests/test_core.py` – automatické testy převodu, spustit `.venv\Scripts\python.exe tests\test_core.py`
+- `requirements.txt` – závislosti
+
+Bez Windows počítače nebylo možné ověřit vlastní dávkové soubory a sestavení EXE na Windows; geometrické testy byly provedeny v Linuxu.

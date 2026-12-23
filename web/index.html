@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-token" content="__APP_TOKEN__"><title>Color2Mesh</title>
+  <link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v__VERSION__</span></div>
+  <div class="header-end"><span class="local-status"><i></i> Lokální zpracování</span><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv">☼</button><button id="quit" class="small-btn">Ukončit</button></div>
+</header>
+<main class="workspace">
+  <section class="canvas-column">
+    <div class="section-top"><div><h1>Pracovní plocha</h1><p id="fileMeta">Načtěte obrázek, který chcete tisknout.</p></div><div class="inline-actions"><button class="small-btn" id="sample">Ukázkový obrázek</button><button class="primary" id="upload">＋ Otevřít obrázek</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden></div></div>
+    <div class="canvas-card">
+      <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Náhled"><button id="processedTab" class="selected">Výsledek</button><button id="originalTab">Originál</button></div><div class="zoom"><button id="zoomOut" aria-label="Zmenšit náhled">−</button><button id="zoomFit" title="Přizpůsobit">Přizpůsobit</button><button id="zoomIn" aria-label="Zvětšit náhled">＋</button></div></div>
+      <div class="canvas-area" id="dropArea">
+        <div id="empty" class="empty"><div class="upload-mark" aria-hidden="true"><span>↥</span></div><h2>Přetáhněte sem obrázek</h2><p>PNG, JPG, WEBP, BMP nebo TIFF</p><button class="primary" id="emptyUpload">Vybrat soubor</button></div>
+        <div class="image-stage" id="stage" hidden><img id="previewImage" alt="Náhled obrázku" draggable="false"></div>
+        <div id="busyOverlay" class="busy" hidden><div class="spinner"></div><span id="busyLabel">Zpracovávám…</span></div>
+      </div>
+      <div class="canvas-footer"><span id="previewInfo">Není načten žádný obrázek</span><button id="downloadPng" class="link-btn" disabled>Uložit PNG náhled ↓</button></div>
+    </div>
+    <section class="summary-card">
+      <div class="summary-title"><h2>Výsledný model</h2><span id="validity" class="muted">Čeká na obrázek</span></div>
+      <div class="metrics"><div><span>Rozměry</span><strong id="metricSize">300 × 300 × 2 mm</strong></div><div><span>Materiály</span><strong id="metricColors">—</strong></div><div><span>Objem modelu</span><strong id="metricVolume">—</strong></div><div><span>Rozlišení</span><strong id="metricGrid">—</strong></div></div>
+      <div id="materialList" class="material-list" hidden></div>
+      <div id="warning" class="warning" hidden></div>
+      <div class="export-row"><p id="exportStatus" class="muted">Export vytvoří jeden sestavený model s pojmenovanými díly.</p><button id="export" class="primary export" disabled>Exportovat 3MF ↓</button></div>
+    </section>
+  </section>
+  <aside class="settings-column">
+    <section class="panel">
+      <div class="panel-head"><h2>Paleta barev</h2><span id="paletteCount" class="pill">0 barev</span></div>
+      <div class="field-row"><label for="count">Detekce barev</label><select id="count"><option value="auto" selected>Automaticky</option><option value="2">2 barvy</option><option value="3">3 barvy</option><option value="4">4 barvy</option><option value="5">5 barev</option><option value="6">6 barev</option><option value="7">7 barev</option><option value="8">8 barev</option><option value="9">9 barev</option></select></div>
+      <div class="field-row"><label for="preset">Paleta filamentů</label><select id="preset"><option value="">Vlastní</option><option value="portrait">Portrét – 5 barev</option><option value="mono">Černá a bílá</option></select></div>
+      <div class="palette-headers"><span>Zdrojová</span><span>Filament</span><span>Název</span><span></span></div><div id="paletteRows"><p class="placeholder">Barvy se zobrazí po načtení obrázku.</p></div>
+      <div class="panel-actions"><button id="addColor" class="small-btn" disabled>＋ Přidat barvu</button><button id="savePalette" class="small-btn" disabled>Uložit paletu</button></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Rozměry modelu</h2><span class="muted">mm</span></div>
+      <div class="two-fields"><label>Šířka <input id="width" type="number" value="300" min="1" max="2000" step="1"></label><label>Výška <input id="height" type="number" value="300" min="1" max="2000" step="1"></label></div>
+      <label class="check"><input id="lockAspect" type="checkbox" checked> Zachovat poměr stran</label>
+      <div class="two-fields"><label>Tloušťka <input id="thickness" type="number" value="2" min="0.05" max="100" step="0.1"></label><label>Hloubka probarvení <input id="depth" type="number" value="1" min="0.05" max="100" step="0.1"></label></div>
+      <div class="section-line"></div>
+      <label for="backColor">Barva zadní strany</label><div class="back-color"><input id="backColor" type="color" value="#0b0b0a"><select id="backChoice"><option value="custom">Vlastní barva</option></select><code id="backHex">#0B0B0A</code></div>
+      <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Probarvení: 1 mm</span><span id="backLabel">Podklad: 1 mm</span></div></div>
+      <div class="field-row"><label for="orientation">Orientace</label><select id="orientation"><option value="down">Obrazem dolů</option><option value="up">Obrazem nahoru</option></select></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Detaily a tisk</h2></div>
+      <div class="field-row"><label for="nozzle">Průměr trysky (mm)</label><select id="nozzle"><option value="0.2">0,2</option><option value="0.4" selected>0,4</option><option value="0.6">0,6</option><option value="0.8">0,8</option></select></div>
+      <div class="field-row"><label for="pitch">Velikost pixelu (mm)</label><select id="pitch"><option value="0.15">0,15 – jemná</option><option value="0.25">0,25 – vysoká</option><option value="0.3" selected>0,30 – běžná</option><option value="0.4">0,40</option><option value="0.6">0,60 – rychlá</option><option value="1">1,00</option></select></div>
+      <div class="field-row"><label for="minArea">Min. ostrůvek (mm²)</label><input id="minArea" type="number" value="0.5" min="0" max="100" step="0.1"></div>
+      <label class="check"><input id="autoIsland" type="checkbox" checked> Odvodit minimum z trysky</label><p class="hint">Menší ostrůvky se sloučí se sousední barvou. Nula zachová všechny části.</p>
+      <button id="refresh" class="secondary wide" disabled>Aktualizovat náhled</button>
+    </section>
+  </aside>
+</main>
+<footer class="app-footer">Všechny obrázky se zpracovávají v tomto počítači. Nic se neodesílá na internet.</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>

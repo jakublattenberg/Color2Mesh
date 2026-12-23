@@ -1,0 +1,55 @@
+# Color2Mesh v1.0 – pravidla pro další vývoj
+
+Color2Mesh je lokální aplikace pro Windows. Převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro FDM tisk. Příkazy spouštějte ze složky `Color2Mesh`, kde je `app.py`. Uživatelský postup popisuje `README.md`. Výsledky původního ověření verze 1.0 jsou v `TEST_RESULTS.md`.
+
+## Architektura a tok dat
+
+| Soubor | Odpovědnost |
+| --- | --- |
+| `app.py` | Lokální HTTP server na `127.0.0.1`, statické soubory a JSON/binární API. Ověřuje hlavičku Host a u požadavků POST token vložený do HTML. Zdrojové obrázky a výsledky náhledu drží v oddělených paměťových úložištích, každé má kapacitu tří položek. Přístup k API je uvnitř společného zámku. |
+| `palette.py` | Načítá obrázky přes Pillow, aplikuje orientaci EXIF a skládá průhlednost na bílou. Rozpoznává paletu, přiřazuje pixely podle vzdálenosti v prostoru Lab, aplikuje cílové barvy, čistí malé čtyřsouvislé oblasti a opravuje diagonální dotyky voláním `geometry.resolve_corners`. Vrací rastr indexů materiálů, barvy, ověřená nastavení, PNG a statistiky. |
+| `geometry.py` | Z materiálového rastru sestaví obrysy s otvory, trianguluje je pomocí Shapely 2.1+ a GEOS, vytvoří uzavřenou síť každého materiálu a zapíše 3MF Core. Obsahuje i náhradní triangulaci přes GEOS C API pro Linux. |
+| `web/index.html`, `web/style.css`, `web/client.js` | České rozhraní bez frameworku. Klient spravuje vstup, paletu, rozměry, náhled a stahování. Motiv a vlastní palety ukládá do `localStorage` pro danou adresu a port. |
+| `tests/test_core.py`, `tests/api_smoke.py` | Testy jádra přes `unittest` a integrační ověření přes spuštěný HTTP server. |
+| `Spustit_Color2Mesh.cmd`, `Vytvorit_EXE.cmd` | Spuštění na Windows s existujícím nebo novým `.venv` a volitelné sestavení přes PyInstaller. Závislosti aplikace jsou v `requirements.txt`. |
+
+`/api/upload` nebo `/api/demo` vytvoří zdroj a vrátí jeho ID. `/api/palette` znovu detekuje paletu pro dané ID zdroje. `/api/preview` přijme ID zdroje, dvojici palet a nastavení. Uloží zpracovaný rastr a vrátí ID náhledu. `/api/export` z tohoto náhledu vrací PNG nebo vytvoří 3MF. Klient po změně vstupů čeká na aktuální náhled a pomocí revize ignoruje zastaralé odpovědi.
+
+## Co zachovat
+
+- Úpravy dělejte v příslušné vrstvě a v rozsahu konkrétního požadavku. Zachovejte výchozí hodnoty, stávající pracovní postup a vzhled včetně světlého a tmavého motivu. Uživatelské texty a dokumentaci pište česky a ukládejte v UTF-8.
+- Zachovejte lokální provoz a kontrolu Host a tokenu. Dodržujte omezení vstupu 35 MB a 40 Mpx, limit 1400 px na delší straně před opravou rohů a limit milionu hran mezi materiály. Změnu limitů odůvodněte měřením nebo konkrétním požadavkem.
+- Zdrojová barva určuje přiřazení pixelů a cílová barva představuje filament. Stejné cílové barvy sdílejí jeden materiál. Automatická detekce a zpracování podporují i jednobarevný vstup. Samostatný podklad může přidat až desátý materiál. Při shodné barvě podkladu a filamentu vzniká společná síť. Plná hloubka probarvení znamená model bez podkladu.
+- Náhled, statistiky materiálů a 3MF odvozujte ze stejného zpracovaného stavu. Export pracuje s rastrem, který může být po opravě diagonálních dotyků jemnější než PNG. Chování zachovejte i při rychlé změně nastavení.
+- Při změnách geometrie zachovejte otvory, společná rozhraní materiálů, přesné rozměry v milimetrech a orientaci bez zrcadlení. Síť každého dílu musí být uzavřená, se souhlasnou orientací ploch a bez degenerovaných trojúhelníků. Ověřujte objem jednotlivých materiálů i celého modelu. Export má jednu sestavu s pojmenovanými materiálovými díly.
+
+## Plán vývoje
+
+1. **Vyhlazování obrysů.** Upravujte společné hranice sousedních materiálů společně. Ověřujte, že nevznikají mezery nebo překryvy a že zůstávají zachované otvory a tenké prvky.
+2. **Ruční přebarvování oblastí.** Rozlišujte souvislou oblast od celé položky palety. Výběr mapujte z měřítka náhledu do zpracovaného rastru a promítněte úpravu do statistik i exportu.
+3. **Slučování barevných oblastí.** Rozlišujte ruční sloučení vybraných oblastí, současné sjednocení shodných barev filamentu a automatické čištění ostrůvků. Výsledek přepočítejte ve společném toku náhledu a exportu.
+4. **Ukládání a načítání projektů.** Navrhněte verzovaný formát s podklady potřebnými pro obnovu obrázku, nastavení, palet a ručních úprav. ID ze serverové paměti mají platnost pouze v relaci.
+5. **Optimalizace geometrie pro 3D tisk.** Porovnávejte na stejných vstupech čas, paměť, počet trojúhelníků a velikost 3MF. Změny ověřte stávajícími kontrolami sítě a při úpravě exportu také importem v cílovém sliceru.
+
+## Ověření na Windows
+
+Použijte existující `.venv`. Test jádra ani kontrola syntaxe JavaScriptu nepotřebují běžící server.
+
+```powershell
+.\.venv\Scripts\python.exe -B tests\test_core.py
+node --check web\client.js
+```
+
+Spusťte testovací server v samostatném terminálu. Pokud je port obsazený, zvolte jiný nebo použijte `--port 0` a převezměte adresu z výpisu.
+
+```powershell
+.\.venv\Scripts\python.exe -B app.py --port 8788 --no-browser
+```
+
+Z druhého terminálu spusťte integrační test. Bez `--image` použije vestavěnou ukázku, s touto volbou ověří nahrání vlastního obrázku. Volba `--save` uloží výsledný 3MF pro kontrolu ve sliceru.
+
+```powershell
+.\.venv\Scripts\python.exe -B tests\api_smoke.py --url http://127.0.0.1:8788/
+```
+
+Po změně rozhraní ověřte načtení ukázky i souboru, aktualizaci náhledu, přepnutí originálu, stažení PNG a 3MF a ukončení aplikace v prohlížeči. Po změně převodu pokryjte dotčené okrajové případy včetně podkladu, otvorů, diagonálních dotyků nebo orientace. Testovací server ukončete po dokončení kontroly.

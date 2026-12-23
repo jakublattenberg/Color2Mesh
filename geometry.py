@@ -1,0 +1,259 @@
+"""Lossless region meshing after raster classification. Coordinates in grid units."""
+from __future__ import annotations
+import ctypes as C
+from ctypes.util import find_library
+import io, zipfile
+from xml.sax.saxutils import quoteattr, escape
+import numpy as np
+
+def cross(a,b,c):
+    return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+def area2(r):
+    return sum(a[0]*b[1]-a[1]*b[0] for a,b in zip(r,r[1:]+r[:1]))
+def simplify(r):
+    return [b for a,b,c in zip(r[-1:]+r[:-1],r,r[1:]+r[:1]) if cross(a,b,c)!=0]
+def bad_corners(a):
+    p,q,r,s=a[:-1,:-1],a[:-1,1:],a[1:,:-1],a[1:,1:]
+    return ((p==s)&(p!=q)&(p!=r))|((q==r)&(q!=p)&(q!=s))
+def resolve_corners(a):
+    """Eliminate diagonal-only contacts with a local 3x refinement and 2x2 corner blocks."""
+    bad=bad_corners(a)
+    if not bad.any(): return a,0
+    yy,xx=np.nonzero(bad)
+    b=a.repeat(3,0).repeat(3,1)
+    # A corner patch is smaller than the original pixel. At adjacent corners patches
+    # are disjoint, and the original pixel's central cell always remains unchanged.
+    chosen=a[yy,xx]
+    for dy in (2,3):
+        for dx in (2,3):
+            b[3*yy+dy,3*xx+dx]=chosen
+    if bad_corners(b).any(): raise ValueError("Nepodařilo se vyřešit diagonální kontakty.")
+    return b,len(yy)
+
+def rings(mask):
+    p=np.pad(mask,1,constant_values=False)
+    b,l,t,r=(mask&~p[:-2,1:-1],mask&~p[1:-1,:-2],mask&~p[2:,1:-1],mask&~p[1:-1,2:])
+    edges={}
+    for m,xa,ya,xb,yb in [(b,0,0,1,0),(r,1,0,1,1),(t,1,1,0,1),(l,0,1,0,0)]:
+        for y,x in np.argwhere(m).tolist():
+            a=(x+xa,y+ya);c=(x+xb,y+yb)
+            if a in edges: raise ValueError(f"Neplatný vrchol obrysu: {a}")
+            edges[a]=c
+    out=[]
+    while edges:
+        start=next(iter(edges));cur=start;ring=[]
+        while True:
+            ring.append(cur);cur=edges.pop(cur)
+            if cur==start:break
+        out.append(simplify(ring))
+    return out
+
+def inside(p,r):
+    x,y=p;result=False
+    for (x1,y1),(x2,y2) in zip(r,r[1:]+r[:1]):
+        if (y1>y)!=(y2>y) and x < x1+(x2-x1)*(y-y1)/(y2-y1):result=not result
+    return result
+
+def polygons(rs):
+    outer=[]
+    for r in rs:
+        a=area2(r)
+        if a>0:
+            xs,ys=zip(*r); outer.append((r,(min(xs),min(ys),max(xs),max(ys)),a,[]))
+    for h in (r for r in rs if area2(r)<0):
+        x,y=h[0]
+        candidates=[e for e in outer if e[1][0]<x<e[1][2] and e[1][1]<y<e[1][3] and inside((x,y),e[0])]
+        if not candidates: raise ValueError("Vnitřní obrys není uzavřen ve vnějším obrysu.")
+        min(candidates,key=lambda e:e[2])[3].append(h)
+    return [(r,*hs) for r,_,_,hs in outer]
+
+class CGeos:
+    """Fallback for Linux with system GEOS when Shapely 2.1 is not installed."""
+    def __init__(self):
+        g=C.CDLL(find_library("geos_c") or "libgeos_c.so.1")
+        P=C.c_void_p; I=C.c_int; D=C.c_double; U=C.c_uint
+        def bind(n,ret,*args):
+            f=getattr(g,n);f.argtypes=args;f.restype=ret;return f
+        self.ctx=bind('GEOS_init_r',P)()
+        self.reader=bind('GEOSWKTReader_create_r',P,P)(self.ctx)
+        self.read=bind('GEOSWKTReader_read_r',P,P,P,C.c_char_p)
+        self.tri=bind('GEOSConstrainedDelaunayTriangulation_r',P,P,P)
+        self.num=bind('GEOSGetNumGeometries_r',I,P,P)
+        self.geom=bind('GEOSGetGeometryN_r',P,P,P,I)
+        self.exterior=bind('GEOSGetExteriorRing_r',P,P,P)
+        self.seq=bind('GEOSGeom_getCoordSeq_r',P,P,P)
+        self.getxy=bind('GEOSCoordSeq_getXY_r',I,P,P,U,C.POINTER(D),C.POINTER(D))
+        self.destroy=bind('GEOSGeom_destroy_r',None,P,P)
+        self.valid=bind('GEOSisValid_r',C.c_byte,P,P)
+        self.rd_destroy=bind('GEOSWKTReader_destroy_r',None,P,P)
+        self.finish=bind('GEOS_finish_r',None,P)
+    def close(self):
+        self.rd_destroy(self.ctx,self.reader);self.finish(self.ctx)
+    def triangles(self,poly):
+        wkt=('POLYGON('+','.join('('+','.join(f'{x} {y}' for x,y in r+r[:1])+')' for r in poly)+')').encode()
+        g=self.read(self.ctx,self.reader,wkt)
+        tg=None
+        try:
+            if not g or self.valid(self.ctx,g)!=1: raise ValueError("Neplatný polygon.")
+            tg=self.tri(self.ctx,g)
+            if not tg: raise ValueError("Triangulace selhala.")
+            for i in range(self.num(self.ctx,tg)):
+                sq=self.seq(self.ctx,self.exterior(self.ctx,self.geom(self.ctx,tg,i)))
+                tri=[]
+                for j in range(3):
+                    x,y=C.c_double(),C.c_double()
+                    if not self.getxy(self.ctx,sq,j,C.byref(x),C.byref(y)): raise ValueError("Chyba triangulace.")
+                    tri.append((round(x.value),round(y.value)))
+                yield tri
+        finally:
+            if tg:self.destroy(self.ctx,tg)
+            if g:self.destroy(self.ctx,g)
+
+class Triangulator:
+    def __init__(self):
+        self.fallback=None
+        try:
+            from shapely import constrained_delaunay_triangles
+            from shapely.geometry import Polygon
+            self.fn=constrained_delaunay_triangles;self.Polygon=Polygon
+        except ImportError:
+            try: self.fallback=CGeos()
+            except (OSError,AttributeError) as e:
+                raise RuntimeError("Je nutná knihovna Shapely >= 2.1. Spusťte instalaci.") from e
+    def close(self):
+        if self.fallback:self.fallback.close()
+    def polygon_triangles(self,poly):
+        if self.fallback: yield from self.fallback.triangles(poly);return
+        g=self.Polygon(poly[0],poly[1:])
+        if not g.is_valid: raise ValueError("Neplatný polygon.")
+        for t in self.fn(g).geoms:
+            yield [(round(x),round(y)) for x,y in list(t.exterior.coords)[:3]]
+    def tris(self,rs,expected):
+        out=[]
+        for poly in polygons(rs):
+            for a,b,c in self.polygon_triangles(poly):
+                ar=cross(a,b,c)
+                if not ar: raise ValueError("Nulová plocha trojúhelníku.")
+                out.append((a,b,c) if ar>0 else (a,c,b))
+        if sum(cross(*t) for t in out)!=2*expected:raise ValueError("Triangulace nezachovala plochu.")
+        return out
+
+class Mesh:
+    def __init__(self):self.verts=[];self.tris=[];self.index={}
+    def vertex(self,p):
+        if p not in self.index:self.index[p]=len(self.verts);self.verts.append(p)
+        return self.index[p]
+    def tri(self,a,b,c):self.tris.append(tuple(self.vertex(p) for p in (a,b,c)))
+    def horizontal(self,tris,z,up):
+        for a,b,c in tris:
+            if not up:b,c=c,b
+            self.tri((*a,z),(*b,z),(*c,z))
+    def walls(self,r,zlow,zhigh):
+        for a,b in zip(r,r[1:]+r[:1]):
+            self.tri((*a,zlow),(*b,zlow),(*b,zhigh))
+            self.tri((*a,zlow),(*b,zhigh),(*a,zhigh))
+    def check(self,sx,sy,expected):
+        v=np.asarray(self.verts,dtype=float);v[:,0]*=sx;v[:,1]*=sy
+        t=np.asarray(self.tris)
+        e=np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]],axis=0)
+        es=np.sort(e,axis=1)
+        _,idx,cnt=np.unique(es,axis=0,return_inverse=True,return_counts=True)
+        if np.any(cnt!=2):raise ValueError("Síť není uzavřená.")
+        if np.any(np.bincount(idx,weights=np.where(e[:,0]<e[:,1],1,-1))!=0):
+            raise ValueError("Síť nemá jednotnou orientaci.")
+        a,b,c=v[t[:,0]],v[t[:,1]],v[t[:,2]]
+        if np.any(np.linalg.norm(np.cross(b-a,c-a),axis=1)<=0):raise ValueError("Nulová plocha trojúhelníku.")
+        vol=np.einsum('ij,ij->i',a,np.cross(b,c)).sum()/6
+        if not np.isclose(vol,expected,rtol=1e-8,atol=1e-5):raise ValueError(f"Objem neodpovídá: {vol} / {expected}")
+        return float(vol)
+
+def perimeter_of(rings_,w,h):
+    pts={(0,0),(w,0),(w,h),(0,h)}
+    for r in rings_:
+        pts.update((x,y) for x,y in r if x in (0,w) or y in (0,h))
+    return (sorted([p for p in pts if p[1]==0])+
+            sorted([p for p in pts if p[0]==w and p[1]!=0],key=lambda p:p[1])+
+            sorted([p for p in pts if p[1]==h and p[0]!=w],reverse=True)+
+            sorted([p for p in pts if p[0]==0 and p[1] not in (0,h)],key=lambda p:-p[1]))
+
+def build_meshes(labels,palette,width,height,thickness,depth,back_color):
+    """Return one manifold mesh per material, merging backing and matching front material."""
+    if thickness<=0 or depth<=0 or depth>thickness:raise ValueError("Neplatná tloušťka nebo hloubka.")
+    labels=labels[::-1,:] # image row => Cartesian Y
+    h,w=labels.shape
+    transitions=int(np.count_nonzero(labels[:,:-1]!=labels[:,1:])+np.count_nonzero(labels[:-1,:]!=labels[1:,:]))
+    if transitions>1_000_000:raise ValueError("Obraz je příliš členitý. Zvětšete velikost pixelu nebo minimální plochu ostrůvků.")
+    sx,sy=width/w,height/h
+    base=thickness-depth
+    colors=list(palette)
+    backing=None
+    if base>1e-9:
+        if back_color in colors: backing=colors.index(back_color)
+        else: backing=len(colors);colors.append(back_color)
+    tri=Triangulator()
+    result=[]
+    try:
+        for i,col in enumerate(colors):
+            mask=labels==i
+            count=int(mask.sum())
+            if not count and i!=backing:continue
+            r=rings(mask);ts=tri.tris(r,count)
+            m=Mesh()
+            if i==backing:
+                other=~mask;ri=rings(other);ti=tri.tris(ri,int(other.sum()))
+                perimeter=perimeter_of(r+ri,w,h)
+                center=(w/2,h/2)
+                m.horizontal([(center,a,b) for a,b in zip(perimeter,perimeter[1:]+perimeter[:1])],0,False)
+                m.walls(perimeter,0,base)
+                m.horizontal(ti,base,True)
+                m.horizontal(ts,thickness,True)
+                for ring in r:m.walls(ring,base,thickness)
+            else:
+                m.horizontal(ts,base,False);m.horizontal(ts,thickness,True)
+                for ring in r:m.walls(ring,base,thickness)
+            expected=count*sx*sy*depth+(width*height*base if i==backing else 0)
+            vol=m.check(sx,sy,expected)
+            result.append((col,m,vol,i==backing))
+    finally: tri.close()
+    if not np.isclose(sum(v for _,_,v,_ in result),width*height*thickness,rtol=1e-8):
+        raise ValueError("Součet objemů materiálů neodpovídá modelu.")
+    return result,(sx,sy,w,h)
+
+def export_3mf(labels,palette,settings,preview,names=None,title="Color2Mesh"):
+    width,height,thickness,depth=(settings[k] for k in ("width","height","thickness","depth"))
+    meshes,(sx,sy,w,h)=build_meshes(labels,palette,width,height,thickness,depth,settings["backColor"])
+    ns='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
+    names=names or {}
+    mesh_names=[]
+    for i,(col,m,v,back) in enumerate(meshes):
+        name=names.get(col,col)
+        mesh_names.append(f"{i+1:02d} - {name}"+(" (backing)" if back else ""))
+    out=io.BytesIO()
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+        z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/></Types>')
+        z.writestr('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/><Relationship Target="/Metadata/thumbnail.png" Id="rel1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/></Relationships>')
+        z.writestr('Metadata/thumbnail.png',preview)
+        with z.open('3D/3dmodel.model','w') as f:
+            def wr(s):f.write(s.encode('utf-8'))
+            wr(f'<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="{ns}"><metadata name="Title">{escape(title)}</metadata><resources><basematerials id="1">')
+            for (col,*_),name in zip(meshes,mesh_names):
+                wr(f'<base name={quoteattr(name)} displaycolor="{col.upper()}FF"/>')
+            wr('</basematerials>')
+            for i,(col,m,v,back) in enumerate(meshes):
+                wr(f'<object id="{i+2}" type="model" name={quoteattr(mesh_names[i])} pid="1" pindex="{i}"><mesh><vertices>')
+                # Rotate around X by 180 degrees for face-down orientation (no mirror).
+                down=settings.get('orientation')=='down'
+                for start in range(0,len(m.verts),10000):
+                    if down:
+                        wr(''.join(f'<vertex x="{x*sx:.7f}" y="{(h-y)*sy:.7f}" z="{thickness-z:.7f}"/>' for x,y,z in m.verts[start:start+10000]))
+                    else:
+                        wr(''.join(f'<vertex x="{x*sx:.7f}" y="{y*sy:.7f}" z="{z:.7f}"/>' for x,y,z in m.verts[start:start+10000]))
+                wr('</vertices><triangles>')
+                for start in range(0,len(m.tris),10000):
+                    wr(''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a,b,c in m.tris[start:start+10000]))
+                wr('</triangles></mesh></object>')
+            root=len(meshes)+2
+            wr(f'<object id="{root}" type="model" name={quoteattr(title)}><components>')
+            for i in range(len(meshes)):wr(f'<component objectid="{i+2}"/>')
+            wr(f'</components></object></resources><build><item objectid="{root}"/></build></model>')
+    return out.getvalue(),[{"color":col,"triangles":len(m.tris),"volume":round(v,5),"backing":b} for col,m,v,b in meshes]
