@@ -1,10 +1,12 @@
-"""Lossless region meshing after raster classification. Coordinates in grid units."""
+"""Region meshing after raster classification. Coordinates in grid units."""
 from __future__ import annotations
 import ctypes as C
 from ctypes.util import find_library
 import io, zipfile
 from xml.sax.saxutils import quoteattr, escape
 import numpy as np
+
+BEVEL_GRID_SCALE = 2
 
 def cross(a,b,c):
     return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
@@ -29,6 +31,34 @@ def resolve_corners(a):
             b[3*yy+dy,3*xx+dx]=chosen
     if bad_corners(b).any(): raise ValueError("Nepodařilo se vyřešit diagonální kontakty.")
     return b,len(yy)
+
+def bevel_corners(labels):
+    """Mark the minority quadrant (1–4) at each interior two-colour right angle."""
+    cells = (labels[:-1,:-1], labels[:-1,1:], labels[1:,:-1], labels[1:,1:])
+    corners = np.zeros(cells[0].shape, dtype=np.uint8)
+    for quadrant, minority in enumerate(cells):
+        a, b, c = (cell for index, cell in enumerate(cells) if index != quadrant)
+        corners[(minority != a) & (a == b) & (b == c)] = quadrant + 1
+    return corners
+
+def bevel_rings(outlines, corners):
+    """Replace marked corners with shared diagonals between edge midpoints."""
+    h, w = corners.shape
+    result = []
+    for ring in outlines:
+        points = []
+        for i, (x, y) in enumerate(ring):
+            point = (BEVEL_GRID_SCALE*x, BEVEL_GRID_SCALE*y)
+            if 0 < x <= w and 0 < y <= h and corners[y-1, x-1]:
+                for nx, ny in (ring[i-1], ring[(i+1) % len(ring)]):
+                    points.append((point[0] + (nx > x) - (nx < x),
+                                   point[1] + (ny > y) - (ny < y)))
+            else:
+                points.append(point)
+        # Two adjacent bevels can meet at the same midpoint.
+        points = [b for a, b in zip(points[-1:] + points[:-1], points) if a != b]
+        result.append(simplify(points))
+    return result
 
 def rings(mask):
     p=np.pad(mask,1,constant_values=False)
@@ -176,13 +206,18 @@ def perimeter_of(rings_,w,h):
             sorted([p for p in pts if p[1]==h and p[0]!=w],reverse=True)+
             sorted([p for p in pts if p[0]==0 and p[1] not in (0,h)],key=lambda p:-p[1]))
 
-def build_meshes(labels,palette,width,height,thickness,depth,back_color):
+def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth=False):
     """Return one manifold mesh per material, merging backing and matching front material."""
     if thickness<=0 or depth<=0 or depth>thickness:raise ValueError("Neplatná tloušťka nebo hloubka.")
     labels=labels[::-1,:] # image row => Cartesian Y
     h,w=labels.shape
     transitions=int(np.count_nonzero(labels[:,:-1]!=labels[:,1:])+np.count_nonzero(labels[:-1,:]!=labels[1:,:]))
     if transitions>1_000_000:raise ValueError("Obraz je příliš členitý. Zvětšete velikost pixelu nebo minimální plochu ostrůvků.")
+    corners = bevel_corners(labels) if smooth else None
+    if corners is not None:
+        # Keep edge midpoints on an integer grid for triangulation.
+        w *= BEVEL_GRID_SCALE
+        h *= BEVEL_GRID_SCALE
     sx,sy=width/w,height/h
     base=thickness-depth
     colors=list(palette)
@@ -195,12 +230,22 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color):
     try:
         for i,col in enumerate(colors):
             mask=labels==i
-            count=int(mask.sum())
-            if not count and i!=backing:continue
-            r=rings(mask);ts=tri.tris(r,count)
+            area=int(mask.sum())
+            if not area and i!=backing:continue
+            r=rings(mask)
+            if corners is not None:
+                r = bevel_rings(r, corners)
+                area = sum(map(area2, r)) / 2
+            ts=tri.tris(r,area)
             m=Mesh()
             if i==backing:
-                other=~mask;ri=rings(other);ti=tri.tris(ri,int(other.sum()))
+                other=~mask;ri=rings(other)
+                if corners is not None:
+                    ri = bevel_rings(ri, corners)
+                    other_area = w*h - area
+                else:
+                    other_area = int(other.sum())
+                ti=tri.tris(ri,other_area)
                 perimeter=perimeter_of(r+ri,w,h)
                 center=(w/2,h/2)
                 m.horizontal([(center,a,b) for a,b in zip(perimeter,perimeter[1:]+perimeter[:1])],0,False)
@@ -211,7 +256,7 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color):
             else:
                 m.horizontal(ts,base,False);m.horizontal(ts,thickness,True)
                 for ring in r:m.walls(ring,base,thickness)
-            expected=count*sx*sy*depth+(width*height*base if i==backing else 0)
+            expected=area*sx*sy*depth+(width*height*base if i==backing else 0)
             vol=m.check(sx,sy,expected)
             result.append((col,m,vol,i==backing))
     finally: tri.close()
@@ -221,7 +266,8 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color):
 
 def export_3mf(labels,palette,settings,preview,names=None,title="Color2Mesh"):
     width,height,thickness,depth=(settings[k] for k in ("width","height","thickness","depth"))
-    meshes,(sx,sy,w,h)=build_meshes(labels,palette,width,height,thickness,depth,settings["backColor"])
+    meshes,(sx,sy,w,h)=build_meshes(labels,palette,width,height,thickness,depth,settings["backColor"],
+                                    smooth=settings.get("smooth", False))
     ns='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
     names=names or {}
     mesh_names=[]

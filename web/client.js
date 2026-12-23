@@ -27,7 +27,7 @@ function sizeText(s){return [s.width,s.height,s.thickness].map(num).join(' × ')
 function currentSettings(){
  const s={};
  for(const k of ['width','height','thickness','depth','pitch','minArea','nozzle'])s[k]=Number($(k).value);
- s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;return s;
+ s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;s.smooth=$('smooth').checked;return s;
 }
 function validateSettings(s){
  for(const k of ['width','height','thickness','depth','pitch','minArea','nozzle'])if(!Number.isFinite(s[k])||s[k]<0)throw Error('Zkontrolujte číselné hodnoty.');
@@ -204,7 +204,7 @@ function dimensionsChanged(id){
 }
 $('width').oninput=()=>dimensionsChanged('width');$('height').oninput=()=>dimensionsChanged('height');$('lockAspect').onchange=()=>{if($('lockAspect').checked)dimensionsChanged('width')};
 $('thickness').oninput=()=>{if(Number($('depth').value)>Number($('thickness').value))$('depth').value=$('thickness').value;markDirty()};
-for(const id of ['depth','pitch','orientation'])$(id).addEventListener('change',markDirty);
+for(const id of ['depth','pitch','orientation','smooth'])$(id).addEventListener('change',markDirty);
 function setIsland(){if($('autoIsland').checked)$('minArea').value=(3*Number($('nozzle').value)**2).toFixed(2);markDirty()}
 $('nozzle').onchange=setIsland;
 $('autoIsland').onchange=setIsland;

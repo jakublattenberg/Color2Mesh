@@ -1,4 +1,4 @@
-# Color2Mesh 1.0
+# Color2Mesh 1.1
 
 Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FDM tisk.
 
@@ -26,7 +26,8 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Orientace obrazem dolů otáčí geometrii o 180° kolem osy X, takže po otočení výtisku nebude obraz zrcadlený.
 - Velikost pixelu určuje cílové rozlišení. Skutečné je omezené vstupním obrázkem a maximálně 1400 pixelů na delší straně před lokálním ošetřením hran.
 - Minimální ostrůvek v mm² sloučí malé souvislé plochy se sousedícím odstínem. Automatické minimum podle trysky je heuristika 3 × průměr²; hodnotu lze nastavit ručně (0 bez odstraňování).
-- Náhled lze zvětšit a přepnout na originál. Export PNG obsahuje skutečnou výslednou paletu, maximálně 1400 px na delší straně, zatímco 3MF může využívat jemnější lokální síť u diagonálních spojů.
+- Volba **Vyhladit obrysy** je ve výchozím stavu vypnutá. Nahrazuje pravoúhlé schody na společných hranicích dvou barev diagonálami. Vnější rozměry modelu a spoje tří a více barev zůstávají zachované.
+- Náhled lze zvětšit a přepnout na originál. PNG má maximálně 1400 px na delší straně. Při zapnutém vyhlazování může obsahovat mezilehlé odstíny na hranách. Barvy filamentů ve 3MF odpovídají paletě.
 - Exportujte **3MF**. Slicer by měl model načíst jako sestavu s pojmenovanými díly a barvami. Filamenty případně přiřaďte ručně; soubor neobsahuje tiskový profil konkrétní tiskárny.
 
 ## Technické detaily
@@ -36,7 +37,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Každá plocha je triangulována s respektováním obrysů i otvorů. Před exportem se kontroluje uzavřenost sítě, orientace všech hran, nulové plochy trojúhelníků a shoda objemu. Model se uloží ve standardním 3MF Core s barevnými materiály a jednou sestavou.
 - Převod není AI stylizace a nepřekresluje obličeje. Nejlépe fungují už zjednodušené obrázky s plochými barvami.
 - Rozpoznání palety je heuristické; barevné přechody, komprese a antialiasing mohou vyžadovat ruční doladění.
-- Hrany jsou rastrové, nikoli matematicky hladké křivky. Tenčí části než šířka extruze nejsou zárukou tisknutelnosti. Tiskový čas, spotřeba skutečného filamentu a purge/wipe věž závisejí na nastavení sliceru; zobrazený objem je pouze geometrický objem modelu.
+- Obrysy tvoří úsečky. Tenčí části než šířka extruze nejsou zárukou tisknutelnosti. Tiskový čas, spotřeba skutečného filamentu a purge/wipe věž závisejí na nastavení sliceru. Zobrazený objem je geometrický objem modelu.
 - Velmi detailní nebo šumové obrázky mohou při exportu potřebovat více paměti. Při překročení limitu milionu hran mezi materiály export bezpečně zastaví; zvětšete velikost pixelu nebo minimální plochu ostrůvků.
 
 ## Soubory a další vývoj

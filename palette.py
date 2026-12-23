@@ -4,7 +4,7 @@ import io, re, math
 import numpy as np
 from PIL import Image, ImageOps
 from scipy import ndimage as ndi
-from geometry import resolve_corners
+from geometry import BEVEL_GRID_SCALE, bevel_corners, resolve_corners
 
 HEX=re.compile(r'^#[a-fA-F0-9]{6}$')
 MAX_PIXELS=40_000_000
@@ -100,7 +100,43 @@ def settings_checked(s):
     if out['depth']>out['thickness']:raise ValueError("Hloubka probarvení nesmí překročit tloušťku.")
     out['backColor']=valid_color(s.get('backColor','#0B0B0A'))
     out['orientation']='up' if s.get('orientation')=='up' else 'down'
+    if 'smooth' in s:
+        if not isinstance(s['smooth'], bool):
+            raise ValueError("Vyhlazování obrysů musí být zapnuté nebo vypnuté.")
+        out['smooth'] = s['smooth']
     return out
+
+def beveled_preview(labels, rgb, corners):
+    """Sample the same midpoint diagonals used by the mesh, with 2x antialiasing."""
+    h, w = labels.shape
+    scale = min(4, 1400/max(w, h))
+    out_w, out_h = max(1, round(w*scale)), max(1, round(h*scale))
+    samples = np.empty((2*out_h, 2*out_w), dtype=labels.dtype)
+    padded = np.pad(corners, 1)
+    x = (np.arange(2*out_w) + .5)*w/(2*out_w)
+    cols, cx = x.astype(int), (x+.5).astype(int)
+    for start in range(0, 2*out_h, 128):
+        y = (np.arange(start, min(start+128, 2*out_h)) + .5)*h/(2*out_h)
+        rows, cy = y.astype(int), (y+.5).astype(int)
+        block = labels[rows[:, None], cols]
+        quadrant = 1 + 2*(rows >= cy)[:, None] + (cols >= cx)
+        distance = np.abs(y-cy)[:, None] + np.abs(x-cx)
+        yy, xx = np.nonzero((padded[cy[:, None], cx] == quadrant)
+                            & (distance < 1/BEVEL_GRID_SCALE))
+        block[yy, xx] = labels[rows[yy], 2*cx[xx]-1-cols[xx]]
+        samples[start:start+len(rows)] = block
+    return Image.fromarray(rgb[samples]).resize((out_w, out_h), Image.Resampling.BOX)
+
+def beveled_areas(labels, corners, counts):
+    y, x = np.nonzero(corners)
+    quadrant = corners[y, x] - 1
+    row, col = quadrant//2, quadrant%2
+    minority = labels[y+row, x+col]
+    majority = labels[y+row, x+1-col]
+    gained = np.bincount(majority, minlength=len(counts))
+    lost = np.bincount(minority, minlength=len(counts))
+    # Each bevel transfers a right triangle of half a grid cell on both legs.
+    return counts + (gained-lost)/(2*BEVEL_GRID_SCALE**2)
 
 def process(im,source_palette,target_palette,s):
     s=settings_checked(s)
@@ -127,12 +163,18 @@ def process(im,source_palette,target_palette,s):
     for j,k in enumerate(active):remap[k]=j
     labels=remap[labels]
     unique=[unique[k] for k in active]
-    image=Image.fromarray(np.asarray([rgb_tuple(x) for x in unique],np.uint8)[labels])
-    # Full geometry remains on the refined grid; preview is limited for display.
-    thumb=image.copy();thumb.thumbnail((1400,1400),Image.Resampling.NEAREST)
+    rgb = np.asarray([rgb_tuple(x) for x in unique], np.uint8)
+    counts=np.bincount(labels.ravel(),minlength=len(unique))
+    bevels = bevel_corners(labels) if s.get('smooth', False) else None
+    if bevels is not None and bevels.any():
+        thumb = beveled_preview(labels, rgb, bevels)
+        counts = beveled_areas(labels, bevels, counts)
+    else:
+        # Full geometry remains on the refined grid; preview is limited for display.
+        thumb=Image.fromarray(rgb[labels])
+        thumb.thumbnail((1400,1400),Image.Resampling.NEAREST)
     full=png_bytes(thumb)
     area=width*height;dep=s['depth'];base=s['thickness']-dep
-    counts=np.bincount(labels.ravel(),minlength=len(unique))
     stats=[]
     for i,c in enumerate(unique):
         surface=counts[i]/labels.size

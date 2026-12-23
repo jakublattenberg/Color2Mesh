@@ -9,7 +9,7 @@ from PIL import Image,ImageDraw
 from palette import load_image, original_preview, detect, process, png_bytes
 from geometry import export_3mf
 
-VERSION="1.0.0"
+VERSION="1.1.0"
 ROOT=Path(getattr(sys,"_MEIPASS",Path(__file__).parent))
 TOKEN=secrets.token_urlsafe(32)
 SOURCES=OrderedDict()

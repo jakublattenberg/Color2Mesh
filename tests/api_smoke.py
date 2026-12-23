@@ -9,6 +9,7 @@ def main():
     parser.add_argument('--url',default='http://127.0.0.1:8787/')
     parser.add_argument('--image',type=Path)
     parser.add_argument('--save',type=Path)
+    parser.add_argument('--smooth',action='store_true')
     args=parser.parse_args()
     base=args.url
     html=urllib.request.urlopen(base).read().decode()
@@ -29,7 +30,11 @@ def main():
     colors=result['palette']
     width=300; height=width*result['height']/result['width']
     settings={'width':width,'height':height,'thickness':2.4,'depth':.8,'pitch':.3,'minArea':.4,'backColor':'#0B0B0A','orientation':'down'}
+    if args.smooth:
+        settings['smooth'] = True
     preview=request('preview',dict(sourceId=result['id'],sourcePalette=colors,targetPalette=colors,settings=settings))
+    if args.smooth:
+        assert preview['settings']['smooth'] is True
     print('Preview',preview['stats'])
     data=request('export',dict(previewId=preview['id'],format='3mf'),binary=True)
     with zipfile.ZipFile(io.BytesIO(data)) as z:

@@ -22,9 +22,11 @@ class Color2MeshTests(unittest.TestCase):
             b,_=resolve_corners(a)
             for depth in (0.6,2):
                 for back in (PALETTE[0],"#123456"):
-                    ms,_=build_meshes(b,PALETTE[:count],80,60,2,depth,back)
-                    self.assertAlmostEqual(sum(x[2] for x in ms),9600,places=5)
-                    self.assertEqual(len(ms),count+int(depth<2 and back not in PALETTE[:count]))
+                    for smooth in (False, True):
+                        with self.subTest(count=count, depth=depth, back=back, smooth=smooth):
+                            ms,_=build_meshes(b,PALETTE[:count],80,60,2,depth,back,smooth=smooth)
+                            self.assertAlmostEqual(sum(x[2] for x in ms),9600,places=5)
+                            self.assertEqual(len(ms),count+int(depth<2 and back not in PALETTE[:count]))
     def test_nested_rings_and_islands(self):
         a=np.zeros((30,40),np.uint8);a[2:22,3:35]=1;a[6:18,8:30]=0;a[10:15,12:22]=1;a[11:13,14:18]=2
         ms,_=build_meshes(a,PALETTE[:3],123,87,1.8,.6,PALETTE[1])
@@ -43,6 +45,40 @@ class Color2MeshTests(unittest.TestCase):
         self.assertEqual(load_image(png_bytes(im)).getpixel((0,0)),(255,255,255))
     def test_invalid_settings(self):
         with self.assertRaises(ValueError):settings_checked(dict(thickness=1,depth=2))
+        with self.assertRaises(ValueError):settings_checked(dict(smooth="false"))
+    def test_smoothing_matches_preview_and_export(self):
+        im = Image.new("RGB", (3, 3), "white")
+        im.putpixel((1, 1), (0, 0, 0))
+        colors = PALETTE[:2]
+        options = dict(width=3, height=3, depth=1, thickness=2, minArea=0,
+                       backColor=colors[0], orientation="up")
+        original = process(im, colors, colors, options)
+        disabled = process(im, colors, colors, dict(options, smooth=False))
+        self.assertEqual(original[3:], disabled[3:])
+
+        labels, colors, settings, png, stats = process(im, colors, colors, dict(options, smooth=True))
+        np.testing.assert_array_equal(labels, original[0])
+        image = Image.open(io.BytesIO(png))
+        self.assertEqual(image.size, (12, 12))
+        self.assertEqual(image.getpixel((4, 4)), (255, 255, 255))
+        self.assertEqual(image.getpixel((5, 5)), (0, 0, 0))
+        volume = [part["volume"] for part in stats["materials"]]
+        self.assertEqual(volume, [17.5, 0.5])
+        for orientation in ("up", "down"):
+            data, materials = export_3mf(labels, colors, dict(settings, orientation=orientation), png)
+            self.assertEqual([part["volume"] for part in materials], volume)
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                self.assertIsNone(z.testzip())
+                self.assertEqual(z.read("Metadata/thumbnail.png"), png)
+                root = ET.fromstring(z.read("3D/3dmodel.model"))
+                meshes = root.findall(".//{*}mesh")
+                expected_outline = {(1.0, 1.5), (1.5, 1.0), (1.5, 2.0), (2.0, 1.5)}
+                backing, island = [
+                    {(float(v.get("x")), float(v.get("y"))) for v in mesh.findall(".//{*}vertex")}
+                    for mesh in meshes
+                ]
+                self.assertTrue(expected_outline.issubset(backing))
+                self.assertEqual(island, expected_outline)
     def test_3mf_package(self):
         l=np.zeros((15,22),np.uint8);l[:,9:]=1;l[5:10,3:7]=2
         for orientation in ('up','down'):

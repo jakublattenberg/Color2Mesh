@@ -1,4 +1,4 @@
-# Color2Mesh v1.0 – pravidla pro další vývoj
+# Color2Mesh – pravidla pro další vývoj
 
 Color2Mesh je lokální aplikace pro Windows. Převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro FDM tisk. Příkazy spouštějte ze složky `Color2Mesh`, kde je `app.py`. Uživatelský postup popisuje `README.md`. Výsledky původního ověření verze 1.0 jsou v `TEST_RESULTS.md`.
 
@@ -18,6 +18,7 @@ Color2Mesh je lokální aplikace pro Windows. Převádí obrázky s typicky 2–
 ## Co zachovat
 
 - Úpravy dělejte v příslušné vrstvě a v rozsahu konkrétního požadavku. Zachovejte výchozí hodnoty, stávající pracovní postup a vzhled včetně světlého a tmavého motivu. Uživatelské texty a dokumentaci pište česky a ukládejte v UTF-8.
+- Změny ukládejte do Gitu po ucelených a ověřených krocích. Uživatelské verze číslujte v `app.py` a označujte odpovídajícím tagem ve tvaru `vMAJOR.MINOR.PATCH`. Nové zpětně kompatibilní funkce zvyšují číslo MINOR a opravy v rámci vydání číslo PATCH.
 - Zachovejte lokální provoz a kontrolu Host a tokenu. Dodržujte omezení vstupu 35 MB a 40 Mpx, limit 1400 px na delší straně před opravou rohů a limit milionu hran mezi materiály. Změnu limitů odůvodněte měřením nebo konkrétním požadavkem.
 - Zdrojová barva určuje přiřazení pixelů a cílová barva představuje filament. Stejné cílové barvy sdílejí jeden materiál. Automatická detekce a zpracování podporují i jednobarevný vstup. Samostatný podklad může přidat až desátý materiál. Při shodné barvě podkladu a filamentu vzniká společná síť. Plná hloubka probarvení znamená model bez podkladu.
 - Náhled, statistiky materiálů a 3MF odvozujte ze stejného zpracovaného stavu. Export pracuje s rastrem, který může být po opravě diagonálních dotyků jemnější než PNG. Chování zachovejte i při rychlé změně nastavení.
@@ -25,7 +26,7 @@ Color2Mesh je lokální aplikace pro Windows. Převádí obrázky s typicky 2–
 
 ## Plán vývoje
 
-1. **Vyhlazování obrysů.** Upravujte společné hranice sousedních materiálů společně. Ověřujte, že nevznikají mezery nebo překryvy a že zůstávají zachované otvory a tenké prvky.
+1. **Vyhlazování obrysů (od 1.1).** Volitelně nahrazuje pravoúhlé spoje dvou barev diagonálami mezi středy hran. Náhled a statistiky vycházejí ze stejných rohových úprav jako geometrie. Ověřujte, že nevznikají mezery nebo překryvy a že zůstávají zachované otvory a tenké prvky.
 2. **Ruční přebarvování oblastí.** Rozlišujte souvislou oblast od celé položky palety. Výběr mapujte z měřítka náhledu do zpracovaného rastru a promítněte úpravu do statistik i exportu.
 3. **Slučování barevných oblastí.** Rozlišujte ruční sloučení vybraných oblastí, současné sjednocení shodných barev filamentu a automatické čištění ostrůvků. Výsledek přepočítejte ve společném toku náhledu a exportu.
 4. **Ukládání a načítání projektů.** Navrhněte verzovaný formát s podklady potřebnými pro obnovu obrázku, nastavení, palet a ručních úprav. ID ze serverové paměti mají platnost pouze v relaci.
@@ -46,7 +47,7 @@ Spusťte testovací server v samostatném terminálu. Pokud je port obsazený, z
 .\.venv\Scripts\python.exe -B app.py --port 8788 --no-browser
 ```
 
-Z druhého terminálu spusťte integrační test. Bez `--image` použije vestavěnou ukázku, s touto volbou ověří nahrání vlastního obrázku. Volba `--save` uloží výsledný 3MF pro kontrolu ve sliceru.
+Z druhého terminálu spusťte integrační test. Bez `--image` použije vestavěnou ukázku, s touto volbou ověří nahrání vlastního obrázku. Volba `--smooth` zapne vyhlazování a `--save` uloží výsledný 3MF pro kontrolu ve sliceru.
 
 ```powershell
 .\.venv\Scripts\python.exe -B tests\api_smoke.py --url http://127.0.0.1:8788/
