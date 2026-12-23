@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name=app-token]')?.content;
 const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,verified:false,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
+let regionSelection={regions:[],overlay:null}, selecting=false;
 const builtin={
  portrait:[{color:'#FCFCFB',label:'white'},{color:'#0B0B0A',label:'black'},{color:'#880203',label:'bloodRed'},{color:'#FABB8B',label:'skin'},{color:'#888686',label:'grey'}],
  mono:[{color:'#FFFFFF',label:'white'},{color:'#000000',label:'black'}]
@@ -207,24 +208,56 @@ $('processedTab').onclick=()=>{state.mode='processed';showImage()};
 $('originalTab').onclick=()=>{state.mode='original';showImage()};
 function canPaint(){
  return !$('paintControls').hidden&&state.mode==='processed'&&!!$('paintTarget').value&&
-        !!state.preview&&!state.dirty&&!state.exporting&&!state.loading&&!state.painting;
+        !!state.preview&&!state.dirty&&!state.exporting&&!state.loading&&!state.painting&&!selecting;
 }
+function resetSelection(){regionSelection={regions:[],overlay:null}}
 function syncPaintControls(){
  const idle=!state.loading&&!state.exporting&&!state.painting;
+ const merge=$('paintMode').value==='merge';
+ const count=regionSelection.regions.length;
  $('paintToggle').disabled=!state.source||!idle;
  $('paintUndo').disabled=$('paintReset').disabled=!state.edits.length||!idle;
+ $('mergeControls').hidden=!merge;
+ $('applyMerge').disabled=!count||!canPaint();
+ $('clearSelection').disabled=!count&&!selecting;
  $('previewImage').classList.toggle('paintable',canPaint());
- $('paintStatus').textContent=t(state.mode==='original'?'switchResult':'clickRegion');
+ $('paintStatus').textContent=state.mode==='original'?t('switchResult')
+  :merge?(count?t('selectedRegions',count):t('mergeHint')):t('clickRegion');
+ const highlight=$('regionHighlight');
+ highlight.hidden=!merge||state.mode!=='processed'||state.dirty||$('paintControls').hidden||!regionSelection.overlay;
+ if(regionSelection.overlay){
+  const src='data:image/png;base64,'+regionSelection.overlay;
+  if(highlight.src!==src)highlight.src=src;
+ }else highlight.removeAttribute('src');
 }
 $('paintToggle').onclick=()=>{
  const controls=$('paintControls');
  controls.hidden=!controls.hidden;
  $('paintToggle').setAttribute('aria-expanded',String(!controls.hidden));
  if(!controls.hidden){state.mode='processed';showImage()}
+ else resetSelection();
  syncPaintControls();
+};
+$('paintMode').onchange=()=>{resetSelection();syncPaintControls()};
+$('clearSelection').onclick=()=>{resetSelection();syncPaintControls()};
+$('applyMerge').onclick=()=>{
+ if(canPaint()&&regionSelection.regions.length){
+  updatePreview({mode:'merge',to:$('paintTarget').value,regions:regionSelection.regions});
+ }
 };
 $('paintUndo').onclick=()=>{state.edits.pop();markDirty()};
 $('paintReset').onclick=()=>{state.edits=[];markDirty()};
+async function selectRegion(point){
+ const current=regionSelection, previewId=state.preview.id;
+ selecting=true;syncPaintControls();
+ try{
+  const result=await api('select-regions',{previewId,point,selection:current.regions});
+  if(!state.closing&&state.preview?.id===previewId&&regionSelection===current){
+   regionSelection={regions:result.selection,overlay:result.overlay};
+  }
+ }catch(error){if(regionSelection===current)toast(error)}
+ finally{selecting=false;if(!state.closing)syncPaintControls()}
+}
 $('previewImage').onclick=event=>{
  const img=event.currentTarget;
  if(!canPaint()||!img.complete||!img.naturalWidth)return;
@@ -233,7 +266,10 @@ $('previewImage').onclick=event=>{
  const width=img.naturalWidth*scale,height=img.naturalHeight*scale;
  const x=(event.clientX-rect.left-(rect.width-width)/2)/width;
  const y=(event.clientY-rect.top-(rect.height-height)/2)/height;
- if(x>=0&&x<1&&y>=0&&y<1)updatePreview({x,y,to:$('paintTarget').value,mode:$('paintMode').value});
+ if(x<0||x>=1||y<0||y>=1)return;
+ const mode=$('paintMode').value;
+ if(mode==='merge')selectRegion({x,y});
+ else updatePreview({x,y,to:$('paintTarget').value,mode});
 };
 function syncControls(){
  if(state.closing)return;
@@ -248,7 +284,7 @@ function syncControls(){
 }
 function markDirty(){
  if(state.closing)return;
- state.dirty=true;state.rev++;syncControls();renderDiagram();
+ resetSelection();state.dirty=true;state.rev++;syncControls();renderDiagram();
  clearTimeout(state.timer);if(!state.source||state.exporting||state.painting)return;
  state.timer=setTimeout(updatePreview,300);
 }
@@ -268,9 +304,9 @@ async function updatePreview(paint=null){
   if(state.closing||sourceId!==state.source?.id)return;
   if(paint)state.edits=result.stats.recolor.edits;
   if(rev!==state.rev)return;
-  state.preview=result;state.dirty=false;state.verified=false;showImage();renderStats(result);
+  resetSelection();state.preview=result;state.dirty=false;state.verified=false;showImage();renderStats(result);
   showMessage('exportStatus','previewValidated');
-  if(paint&&!result.stats.recolor.changed)toast('sameFilament');
+  if(paint&&!result.stats.recolor.changed)toast(paint.mode==='merge'?'sameFilamentSelection':'sameFilament');
  }catch(e){if(!state.closing&&rev===state.rev){toast(e);showMessage('exportStatus',e)}}
  finally{
   if(paint)state.painting=false;
@@ -306,6 +342,7 @@ function renderFileMeta(){
 function restoreProject({source,project,preview}){
  const {settings,palette,view,edits}=project;
  clearTimeout(state.timer);state.rev++;
+ resetSelection();
  state.source={...source,demo:view.demo};state.rows=palette;state.edits=edits;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings){
@@ -336,6 +373,7 @@ async function loadSource(request,demo=false,project=false){
   const result=await request();
   if(state.closing)return;
   if(project){restoreProject(result);return}
+  resetSelection();
   state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
@@ -390,7 +428,7 @@ $('autoIsland').onchange=setIsland;
 $('minArea').oninput=()=>{$('autoIsland').checked=false;$('detailPreset').value='';markDirty()};
 $('backColor').onchange=()=>{refreshBackChoices();markDirty()};
 $('backChoice').onchange=()=>{if($('backChoice').value!=='custom')$('backColor').value=$('backChoice').value.toLowerCase();markDirty()};
-$('refresh').onclick=()=>{state.rev++;state.dirty=true;syncControls();updatePreview()};
+$('refresh').onclick=()=>{resetSelection();state.rev++;state.dirty=true;syncControls();updatePreview()};
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function sourceStem(){return sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_')||'Color2Mesh'}
 function exportName(ext,settings){return sourceStem()+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}

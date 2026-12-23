@@ -2,6 +2,8 @@
 :root[data-theme=light]{color-scheme:light;--bg:#f4f6f7;--surface:#fff;--surface2:#eef2f4;--canvas:#edf1f3;--line:#d5dfe3;--text:#17252e;--muted:#586d7b;--accent:#087f72;--accent-text:#fff;--warn:#8b4e00;--shadow:0 12px 40px #2537460a;--grid:#0000000a}
 .paint-controls{display:grid;gap:12px}
 .image-stage img.paintable{cursor:crosshair}
+.preview-frame{position:relative;flex-shrink:0}
+.image-stage img.region-highlight{position:absolute;inset:0;width:100%;height:100%;box-shadow:none;pointer-events:none}
 .project-actions{flex-wrap:wrap}
 @media(max-width:420px){header.topbar{padding-inline:10px}.topbar .header-end,.topbar .brand{gap:6px}}
 @media(max-width:360px){.topbar .brand-mark{display:none}}

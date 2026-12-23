@@ -1,5 +1,6 @@
 """Verify project files restore editing across separate conversion sessions."""
 import io
+import base64
 import json
 from pathlib import Path
 import sys
@@ -105,6 +106,68 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(name, demo["name"])
         with Image.open(io.BytesIO(original)) as image:
             self.assertEqual(image.size, (demo["width"], demo["height"]))
+
+    def test_merge_selection_toggles_and_batch_restores_from_project(self):
+        baseline = self.preview(self.session, self.source["id"])
+        key = baseline["id"]
+        left, right = {"x": .2, "y": .4}, {"x": .75, "y": .4}
+
+        def toggle(selection, point):
+            return self.session.request("select-regions", {
+                "previewId": key, "selection": selection, "point": point,
+            })
+
+        first = toggle([], left)
+        self.assertEqual(len(first["selection"]), 1)
+        self.assertEqual(toggle(first["selection"], left), {"selection": [], "overlay": None})
+        both = toggle(first["selection"], right)
+        self.assertEqual(len(both["selection"]), 2)
+        overlay = Image.open(io.BytesIO(base64.b64decode(both["overlay"])))
+        preview = Image.open(io.BytesIO(base64.b64decode(baseline["image"])))
+        self.assertEqual(overlay.size, preview.size)
+        for point in (left, right):
+            self.assertGreater(overlay.getpixel((int(point["x"]*overlay.width),
+                                                 int(point["y"]*overlay.height)))[3], 0)
+        self.assertEqual(overlay.getpixel((0, 0))[3], 0)
+
+        merged = self.preview(self.session, self.source["id"], paint={
+            "mode": "merge", "to": "#C22136", "regions": both["selection"],
+        })
+        history = merged["stats"]["recolor"]["edits"]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["regions"], both["selection"])
+        self.assertEqual([m["color"] for m in merged["stats"]["materials"]], ["#F0F0F0", "#C22136"])
+        saved = self.session.request("save-project", {"sourceId": self.source["id"], "project": {
+            "settings": self.settings, "palette": self.rows, "edits": history,
+            "view": dict(self.view, paintMode="merge"),
+        }})
+        fresh = ConversionSession()
+        restored = fresh.open_project(saved.data)
+        self.assertEqual(restored["project"]["edits"], history)
+        self.assertEqual(restored["project"]["view"]["paintMode"], "merge")
+        self.assertEqual(restored["preview"]["image"], merged["image"])
+        self.assertEqual(restored["preview"]["stats"], merged["stats"] | {
+            "recolor": merged["stats"]["recolor"] | {"changed": False},
+        })
+        undone = self.preview(fresh, restored["source"]["id"], region_edits=history[:-1])
+        self.assertEqual(undone["image"], baseline["image"])
+        before = self.session.request("export", {"previewId": merged["id"], "format": "3mf"}).data
+        after = fresh.request("export", {"previewId": restored["preview"]["id"], "format": "3mf"}).data
+        with zipfile.ZipFile(io.BytesIO(before)) as a, zipfile.ZipFile(io.BytesIO(after)) as b:
+            self.assertEqual(a.read("3D/3dmodel.model"), b.read("3D/3dmodel.model"))
+
+    def test_old_project_version_still_opens(self):
+        project = {
+            "format": FORMAT, "version": 1, "imageName": "Vzor.png",
+            "settings": self.settings, "palette": self.rows, "edits": [], "view": self.view,
+        }
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as archive:
+            archive.writestr(MANIFEST, json.dumps(project))
+            archive.writestr(IMAGE, self.original)
+        restored = self.session.open_project(data.getvalue())
+        self.assertEqual(restored["preview"]["settings"], self.settings)
+        self.assertEqual(restored["project"]["palette"], self.rows)
 
     def test_rejects_bad_archive_unsupported_version_and_oversized_manifest(self):
         with self.assertRaisesRegex(UserError, "poškozený"):

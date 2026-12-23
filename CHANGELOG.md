@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- Added highlighted multi-region selection and assignment to one filament as a single undoable edit.
+- Project files preserve applied merges. Projects saved by version 1.5 still open.
+
 ## 1.5.0
 
 - Added self-contained `.c2m` projects with the original image, palette, settings and manual recolouring history.

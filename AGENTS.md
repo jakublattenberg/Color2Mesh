@@ -21,6 +21,8 @@ Color2Mesh převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro 
 
 Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `paint`. Server převede kliknutí z normalizovaných souřadnic výsledného náhledu do rastru před opravou rohů. Klient drží v relaci pořadí zásahů s normalizovaným bodem, očekávaným a cílovým filamentem a režimem. Při přepočtu server přeskočí zásahy, jejichž očekávaný nebo cílový filament už neodpovídá.
 
+`/api/select-regions` vybere nebo odebere jednu souvislou oblast v aktuálním náhledu a vrátí průhlednou vrstvu zvýraznění. Sloučení pracuje s komponentami před přebarvením a tvoří jeden zásah v historii. Projekt ukládá provedená sloučení, výběr před potvrzením patří k aktuálnímu náhledu.
+
 `/api/save-project` ukládá zdrojový obrázek a nastavení projektu do jednoho souboru. `/api/open-project` ověří soubor, znovu vytvoří náhled ze zdroje a přidělí nové identifikátory. Jazyk a motiv patří k místnímu nastavení aplikace.
 
 ## Co zachovat
@@ -36,7 +38,7 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 
 1. **Vyhlazování obrysů (od 1.1).** Volitelně nahrazuje pravoúhlé spoje dvou barev diagonálami mezi středy hran. Náhled a statistiky vycházejí ze stejných rohových úprav jako geometrie. Ověřujte, že nevznikají mezery nebo překryvy a že zůstávají zachované otvory a tenké prvky.
 2. **Ruční přebarvování oblastí (od 1.2).** Přebarvení jedné čtyřsouvislé oblasti nebo všech oblastí stejného filamentu upravuje rastr po čištění ostrůvků. Stejná úprava se promítá do náhledu, statistik a exportu. Při změnách ověřujte výběr se zoomem, při vyhlazování a po změně rozlišení.
-3. **Slučování barevných oblastí.** Rozlišujte ruční sloučení vybraných oblastí, současné sjednocení shodných barev filamentu a automatické čištění ostrůvků. Výsledek přepočítejte ve společném toku náhledu a exportu.
+3. **Slučování barevných oblastí (od 1.6).** Výběr více souvislých oblastí přiřadí všem najednou jeden filament. Ověřujte zvýraznění, jeden krok zpět a shodu obnoveného náhledu a exportu.
 4. **Ukládání a načítání projektů (od 1.5).** Verzovaný formát `.c2m` obnovuje obrázek, nastavení, paletu i ruční úpravy v nové relaci. Při rozšiřování formátu ověřujte otevření starších projektů a shodu obnoveného náhledu a exportu.
 5. **Optimalizace geometrie pro 3D tisk.** Porovnávejte na stejných vstupech čas, paměť, počet trojúhelníků a velikost 3MF. Změny ověřte stávajícími kontrolami sítě a při úpravě exportu také importem v cílovém sliceru.
 

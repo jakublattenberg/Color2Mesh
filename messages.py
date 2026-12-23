@@ -21,6 +21,8 @@ ERRORS = {
     "editMode": "Neplatný režim přebarvení.",
     "editList": "Úpravy oblastí musí být seznam.",
     "editFilament": "Vyberte filament z aktuální palety.",
+    "invalidSelection": "Výběr oblastí musí být seznam.",
+    "selectionChanged": "Oblasti se změnily. Vyberte je znovu.",
     "paletteRange": "Zvolte 1–9 platných barev.",
     "diagonalContacts": "Nepodařilo se vyřešit diagonální kontakty.",
     "outlineVertex": "Neplatný vrchol obrysu: {0}",

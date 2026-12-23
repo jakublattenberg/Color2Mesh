@@ -1,11 +1,12 @@
 """Colour quantization and print-oriented region cleanup."""
 from __future__ import annotations
 import io, re, math
+from functools import cached_property
 import numpy as np
 from messages import UserError
 from PIL import Image, ImageOps
 from scipy import ndimage as ndi
-from geometry import BEVEL_GRID_SCALE, bevel_corners, resolve_corners
+from geometry import BEVEL_GRID_SCALE, bad_corners, bevel_corners, resolve_corners
 
 HEX=re.compile(r'^#[a-fA-F0-9]{6}$')
 MAX_PIXELS=40_000_000
@@ -107,24 +108,25 @@ def settings_checked(s):
         out['smooth'] = s['smooth']
     return out
 
-def beveled_preview(labels, rgb, corners):
+def beveled_preview(labels, rgb, corners, values=None):
     """Sample the same midpoint diagonals used by the mesh, with 2x antialiasing."""
+    values = labels if values is None else values
     h, w = labels.shape
     scale = min(4, 1400/max(w, h))
     out_w, out_h = max(1, round(w*scale)), max(1, round(h*scale))
-    samples = np.empty((2*out_h, 2*out_w), dtype=labels.dtype)
+    samples = np.empty((2*out_h, 2*out_w), dtype=values.dtype)
     padded = np.pad(corners, 1)
     x = (np.arange(2*out_w) + .5)*w/(2*out_w)
     cols, cx = x.astype(int), (x+.5).astype(int)
     for start in range(0, 2*out_h, 128):
         y = (np.arange(start, min(start+128, 2*out_h)) + .5)*h/(2*out_h)
         rows, cy = y.astype(int), (y+.5).astype(int)
-        block = labels[rows[:, None], cols]
+        block = values[rows[:, None], cols]
         quadrant = 1 + 2*(rows >= cy)[:, None] + (cols >= cx)
         distance = np.abs(y-cy)[:, None] + np.abs(x-cx)
         yy, xx = np.nonzero((padded[cy[:, None], cx] == quadrant)
                             & (distance < 1/BEVEL_GRID_SCALE))
-        block[yy, xx] = labels[rows[yy], 2*cx[xx]-1-cols[xx]]
+        block[yy, xx] = values[rows[yy], 2*cx[xx]-1-cols[xx]]
         samples[start:start+len(rows)] = block
     return Image.fromarray(rgb[samples]).resize((out_w, out_h), Image.Resampling.BOX)
 
@@ -152,9 +154,35 @@ def edit_mode(selection):
     return mode
 
 def checked_region_edit(edit):
-    x, y = edit_position(edit)
-    return {"x": x, "y": y, "from": valid_color(edit["from"]),
-            "to": valid_color(edit["to"]), "mode": edit_mode(edit)}
+    if edit["mode"] == "merge":
+        return {"mode": "merge", "to": valid_color(edit["to"]),
+                "regions": checked_selection(edit["regions"])}
+    return {**checked_seed(edit), "to": valid_color(edit["to"]), "mode": edit_mode(edit)}
+
+def checked_seed(region):
+    x, y = edit_position(region)
+    return {"x": x, "y": y, "from": valid_color(region["from"])}
+
+def checked_selection(selection):
+    if not isinstance(selection, list):
+        raise UserError("invalidSelection")
+    return [checked_seed(region) for region in selection]
+
+def seed_cell(labels, region):
+    x, y = edit_position(region)
+    h, w = labels.shape
+    return min(h-1, int(y*h)), min(w-1, int(x*w))
+
+def connected_regions(labels):
+    """Give each 4-connected component its own ID across material colours."""
+    ids = np.empty(labels.shape, dtype=np.int32)
+    offset = 0
+    for color in np.unique(labels):
+        mask = labels == color
+        components, count = ndi.label(mask)
+        np.add(components, offset, out=ids, where=mask)
+        offset += count
+    return ids
 
 def recolor_cells(labels, row, col, target, mode):
     source = labels[row, col]
@@ -167,9 +195,10 @@ def recolor_cells(labels, row, col, target, mode):
     labels[selected] = target
     return True
 
-def pick_cell(labels, x, y, smooth):
+def pick_cell(labels, x, y, smooth, refined=None):
     """Map the visible point back to its editable cell before corner correction."""
-    refined, _ = resolve_corners(labels)
+    if refined is None:
+        refined, _ = resolve_corners(labels)
     h, w = refined.shape
     x, y = x*w, y*h
     col, row = min(w-1, int(x)), min(h-1, int(y))
@@ -187,6 +216,94 @@ def pick_cell(labels, x, y, smooth):
         return (row-2)//scale, (col-2)//scale
     return base_row, base_col
 
+class RegionSelection:
+    """Editable components behind one immutable material preview."""
+
+    def __init__(self, labels, colors, smooth):
+        self.labels = labels
+        self.colors = colors
+        self.smooth = smooth
+
+    @cached_property
+    def components(self):
+        return connected_regions(self.labels)
+
+    @cached_property
+    def refined(self):
+        return resolve_corners(self.labels)[0]
+
+    @cached_property
+    def bevels(self):
+        return bevel_corners(self.refined) if self.smooth else None
+
+    def toggle(self, selection, point):
+        selected = {}
+        for region in checked_selection(selection):
+            cell = seed_cell(self.labels, region)
+            if self.colors[self.labels[cell]] != region["from"]:
+                raise UserError("selectionChanged")
+            selected[self.components[cell]] = region
+        x, y = edit_position(point)
+        row, col = pick_cell(self.labels, x, y, self.smooth, self.refined)
+        component = self.components[row, col]
+        if component in selected:
+            del selected[component]
+        else:
+            h, w = self.labels.shape
+            selected[component] = {"x": (col+.5)/w, "y": (row+.5)/h,
+                                   "from": self.colors[self.labels[row,col]]}
+        return list(selected.values()), self.overlay(selected) if selected else None
+
+    def overlay(self, selected):
+        mask = np.isin(self.components, list(selected))
+        if self.refined.shape != mask.shape:
+            # Match pick_cell: a patched cell uses its upper-left neighbour only
+            # where the patch changed the material of that cell.
+            selection = mask.repeat(3, 0).repeat(3, 1)
+            yy, xx = np.nonzero(bad_corners(self.labels))
+            for dy in (2, 3):
+                for dx in (2, 3):
+                    changed = self.labels[yy+dy//3,xx+dx//3] != self.labels[yy,xx]
+                    selection[3*yy[changed]+dy,3*xx[changed]+dx] = mask[yy[changed],xx[changed]]
+            mask = selection
+        rgba = np.array([[0, 0, 0, 0], [0, 175, 245, 105]], dtype=np.uint8)
+        if self.bevels is not None and self.bevels.any():
+            overlay = beveled_preview(self.refined, rgba, self.bevels, mask.astype(np.uint8))
+        else:
+            overlay = Image.fromarray(rgba[mask.astype(np.uint8)])
+            overlay.thumbnail((1400, 1400), Image.Resampling.NEAREST)
+        pixels = np.array(overlay)
+        visible = pixels[...,3] > 51
+        inside = ndi.binary_erosion(visible)
+        pixels[visible & ~inside] = (5, 28, 44, 230)
+        pixels[inside & ~ndi.binary_erosion(inside)] = (221, 250, 255, 235)
+        return Image.fromarray(pixels)
+
+def merge_regions(labels, colors, edit, *, strict=False):
+    """Apply one batch to a snapshot of the components before recolouring."""
+    target = edit["to"]
+    regions = edit["regions"]
+    if target not in colors:
+        if strict:
+            raise UserError("editFilament")
+        return False, len(regions)
+    cells = []
+    skipped = 0
+    for region in regions:
+        cell = seed_cell(labels, region)
+        if colors[labels[cell]] != region["from"]:
+            skipped += 1
+        elif region["from"] != target:
+            cells.append(cell)
+    if skipped and strict:
+        raise UserError("selectionChanged")
+    if not cells:
+        return False, skipped
+    components = connected_regions(labels)
+    ids = [components[cell] for cell in cells]
+    labels[np.isin(components, ids)] = colors.index(target)
+    return True, skipped
+
 def apply_region_edits(labels, colors, edits, paint, smooth):
     if not isinstance(edits, list):
         raise UserError("editList")
@@ -195,16 +312,25 @@ def apply_region_edits(labels, colors, edits, paint, smooth):
     skipped = 0
     for original in edits:
         edit = checked_region_edit(original)
+        history.append(edit)
+        if edit["mode"] == "merge":
+            _, missed = merge_regions(labels, colors, edit)
+            skipped += missed
+            continue
         x, y = edit["x"], edit["y"]
         row, col = min(h-1, int(y*h)), min(w-1, int(x*w))
         target = edit["to"]
-        history.append(edit)
         if colors[labels[row, col]] != edit["from"] or target not in colors:
             skipped += 1
             continue
         recolor_cells(labels, row, col, colors.index(target), edit["mode"])
     changed = False
-    if paint is not None:
+    if paint is not None and paint["mode"] == "merge":
+        edit = checked_region_edit(paint)
+        changed, _ = merge_regions(labels, colors, edit, strict=True)
+        if changed:
+            history.append(edit)
+    elif paint is not None:
         x, y = edit_position(paint)
         mode = edit_mode(paint)
         target = valid_color(paint["to"])
@@ -218,7 +344,11 @@ def apply_region_edits(labels, colors, edits, paint, smooth):
                             "from": before, "to": target, "mode": mode})
     return {"edits": history, "skipped": skipped, "changed": changed}
 
-def process(im,source_palette,target_palette,s,*,region_edits=None,paint=None):
+def process(im, source_palette, target_palette, s, *, region_edits=None, paint=None):
+    result, _ = preview_data(im, source_palette, target_palette, s, region_edits=region_edits, paint=paint)
+    return result
+
+def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=None):
     s=settings_checked(s)
     src=list(map(valid_color,source_palette));target=list(map(valid_color,target_palette))
     if len(src)!=len(target) or not 1<=len(src)<=9:raise UserError("paletteRange")
@@ -241,6 +371,7 @@ def process(im,source_palette,target_palette,s,*,region_edits=None,paint=None):
     if region_edits is not None or paint is not None:
         recolor = apply_region_edits(labels, unique, [] if region_edits is None else region_edits,
                                      paint, s.get('smooth', False))
+    regions = RegionSelection(labels, unique, s.get("smooth", False))
     labels,corners=resolve_corners(labels)
     active=sorted(np.unique(labels).tolist())
     remap=np.zeros(len(unique),dtype=np.uint8)
@@ -268,4 +399,4 @@ def process(im,source_palette,target_palette,s,*,region_edits=None,paint=None):
     info = {"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}
     if recolor is not None:
         info["recolor"] = recolor
-    return labels,unique,s,full,info
+    return (labels,unique,s,full,info), regions

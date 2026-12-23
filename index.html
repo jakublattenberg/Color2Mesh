@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.5.0</span></div>
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.6.0</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -23,7 +23,10 @@
       <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Náhled" data-i18n-aria-label="preview"><button id="processedTab" class="selected" data-i18n="processed">Výsledek</button><button id="originalTab" data-i18n="original">Originál</button></div><div class="zoom"><button id="zoomOut" aria-label="Zmenšit náhled" data-i18n-aria-label="zoomOut">−</button><button id="zoomFit" title="Přizpůsobit" data-i18n="fit" data-i18n-title="fit">Přizpůsobit</button><button id="zoomIn" aria-label="Zvětšit náhled" data-i18n-aria-label="zoomIn">＋</button></div></div>
       <div class="canvas-area" id="dropArea">
         <div id="empty" class="empty"><div class="upload-mark" aria-hidden="true"><span>↥</span></div><h2 data-i18n="dropImage">Přetáhněte sem obrázek</h2><p data-i18n="formats">PNG, JPG, WEBP, BMP nebo TIFF</p><button class="primary" id="emptyUpload" data-i18n="chooseFile">Vybrat soubor</button></div>
-        <div class="image-stage" id="stage" hidden><img id="previewImage" alt="Náhled obrázku" draggable="false" data-i18n-alt="previewAlt"></div>
+        <div class="image-stage" id="stage" hidden><div class="preview-frame">
+          <img id="previewImage" alt="Náhled obrázku" draggable="false" data-i18n-alt="previewAlt">
+          <img id="regionHighlight" class="region-highlight" alt="" aria-hidden="true" hidden>
+        </div></div>
         <div id="busyOverlay" class="busy" hidden><div class="spinner"></div><span id="busyLabel" data-i18n="working">Zpracovávám…</span></div>
       </div>
       <div class="canvas-footer"><span id="previewInfo" data-i18n="noImage">Není načten žádný obrázek</span><button id="downloadPng" class="link-btn" disabled data-i18n="png">Uložit PNG náhled ↓</button></div>
@@ -45,9 +48,13 @@
       <div class="panel-actions"><button id="addColor" class="small-btn" disabled data-i18n="addColor">＋ Přidat barvu</button><button id="savePalette" class="small-btn" disabled data-i18n="savePalette">Uložit paletu</button></div>
       <button id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-i18n="manualRecolor">Ruční přebarvení</button>
       <div id="paintControls" class="paint-controls" hidden>
-        <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Režim přebarvení</label><select id="paintMode"><option value="region" data-i18n="region">Souvislá oblast</option><option value="color" data-i18n="allColor">Všechny oblasti barvy</option></select></div>
+        <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Režim přebarvení</label><select id="paintMode"><option value="region" data-i18n="region">Souvislá oblast</option><option value="color" data-i18n="allColor">Všechny oblasti barvy</option><option value="merge" data-i18n="mergeMode">Více oblastí</option></select></div>
         <div class="field-row"><label for="paintTarget" data-i18n="targetFilament">Cílový filament</label><select id="paintTarget"></select></div>
         <p id="paintStatus" class="hint" role="status" data-i18n="clickRegion">Klikněte na oblast ve výsledném náhledu.</p>
+        <div id="mergeControls" class="panel-actions" hidden>
+          <button id="applyMerge" class="small-btn" disabled data-i18n="applyMerge">Sloučit výběr</button>
+          <button id="clearSelection" class="small-btn" disabled data-i18n="clearSelection">Zrušit výběr</button>
+        </div>
         <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-i18n="undo">Zpět</button><button id="paintReset" class="small-btn" disabled data-i18n="resetEdits">Zrušit úpravy</button></div>
       </div>
     </section>

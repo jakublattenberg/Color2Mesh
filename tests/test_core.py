@@ -5,10 +5,28 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import numpy as np
 from PIL import Image
 from geometry import resolve_corners,bad_corners,build_meshes,export_3mf
-from palette import process,detect,load_image,settings_checked,png_bytes
+from palette import RegionSelection,process,detect,load_image,settings_checked,png_bytes
 
 PALETTE=['#FFFFFF','#000000','#880203','#FABB8B','#888686','#3478C0','#EBAA22','#20743E','#9D4F8B']
 class Color2MeshTests(unittest.TestCase):
+    def test_selection_overlay_follows_corrected_and_smoothed_edges(self):
+        labels = np.array([[0, 1], [1, 0]], dtype=np.uint8)
+        regions = RegionSelection(labels, PALETTE[:2], False)
+        selected, overlay = regions.toggle([], {"x": .55, "y": .45})
+        self.assertEqual(selected[0]["from"], PALETTE[0])
+        self.assertEqual(overlay.size, (6, 6))
+        self.assertGreater(overlay.getpixel((3, 2))[3], 0)
+        self.assertEqual(overlay.getpixel((4, 4))[3], 0)
+
+        labels = np.zeros((3, 3), dtype=np.uint8)
+        labels[1, 1] = 1
+        regions = RegionSelection(labels, PALETTE[:2], True)
+        selected, overlay = regions.toggle([], {"x": .5, "y": .5})
+        self.assertEqual(selected[0]["from"], PALETTE[1])
+        self.assertEqual(overlay.size, (12, 12))
+        self.assertEqual(overlay.getpixel((4, 4))[3], 0)
+        self.assertGreater(overlay.getpixel((5, 5))[3], 0)
+
     def test_corner_resolution_random(self):
         for count in range(2,10):
             for seed in range(12):
