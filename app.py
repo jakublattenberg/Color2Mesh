@@ -3,17 +3,33 @@ from __future__ import annotations
 import argparse, json, secrets, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote,urlparse
-from conversion import ConversionSession, Download, MAX_PROJECT_UPLOAD, MAX_UPLOAD, VERSION
+from urllib.parse import unquote
+from conversion import ConversionSession, Download, MAX_PROJECT_UPLOAD, MAX_UPLOAD, PUBLIC_VERSION
 from messages import UserError, error_payload
 
 ROOT=Path(getattr(sys,"_MEIPASS",Path(__file__).parent))
 TOKEN=secrets.token_urlsafe(32)
 SESSION=ConversionSession()
 LOCK=threading.RLock()
+MAX_JSON_REQUEST = 4 * 1024 * 1024
+STATIC_FILES = {
+    "/web/style.css": ("web/style.css", "text/css; charset=utf-8"),
+    "/web/client.js": ("web/client.js", "application/javascript; charset=utf-8"),
+    "/web/i18n.js": ("web/i18n.js", "application/javascript; charset=utf-8"),
+    "/web/filament-catalog.js": ("web/filament-catalog.js", "application/javascript; charset=utf-8"),
+    "/web/filament-ui.js": ("web/filament-ui.js", "application/javascript; charset=utf-8"),
+    "/web/color2mesh-logo.jpeg": ("web/color2mesh-logo.jpeg", "image/jpeg"),
+    "/web/data/filaments.json": ("web/data/filaments.json", "application/json; charset=utf-8"),
+    "/web/data/OFDB-LICENSE.txt": ("web/data/OFDB-LICENSE.txt", "text/plain; charset=utf-8"),
+}
+STATIC_FILES["/style.css"] = STATIC_FILES["/web/style.css"]
+STATIC_FILES["/client.js"] = STATIC_FILES["/web/client.js"]
+STATIC_FILES["/favicon.ico"] = STATIC_FILES["/web/color2mesh-logo.jpeg"]
 
 class Handler(BaseHTTPRequestHandler):
-    server_version="Color2Mesh/"+VERSION
+    server_version = "Color2Mesh/" + PUBLIC_VERSION
+    sys_version = ""
+    timeout = 15
     def log_message(self,fmt,*args):pass
     def send_bytes(self,data,content_type,status=200,extra=None):
         self.send_response(status)
@@ -27,32 +43,42 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers();self.wfile.write(data)
     def js(self,obj,status=200): self.send_bytes(json.dumps(obj,ensure_ascii=False).encode('utf-8'),"application/json; charset=utf-8",status)
     def valid_host(self):
-        return self.headers.get("Host") in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}")
+        return self.headers.get_all("Host") in ([f"127.0.0.1:{self.server.server_port}"], [f"localhost:{self.server.server_port}"])
     def do_GET(self):
         if not self.valid_host():self.send_error(403);return
-        path=urlparse(self.path).path
+        path=self.path.partition("?")[0]
         if path=="/":
             content=(ROOT/"index.html").read_text(encoding="utf-8").replace(
                 "<!-- Local app token -->", f'<meta name="app-token" content="{TOKEN}">', 1)
-            self.send_bytes(content.encode(),"text/html; charset=utf-8",extra={"Content-Security-Policy":"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'"})
-        elif path in ("/web/style.css","/web/client.js","/web/i18n.js","/web/filament-catalog.js","/web/filament-ui.js","/style.css","/client.js"):
-            self.send_bytes((ROOT/"web"/path.rsplit("/",1)[1]).read_bytes(),"text/css; charset=utf-8" if path.endswith("css") else "application/javascript; charset=utf-8")
-        elif path in ("/web/data/filaments.json", "/web/data/OFDB-LICENSE.txt"):
-            kind = "application/json" if path.endswith(".json") else "text/plain"
-            self.send_bytes((ROOT/path.lstrip("/")).read_bytes(), kind + "; charset=utf-8")
-        elif path=="/favicon.ico":self.send_bytes(b"","image/x-icon",204)
+            self.send_bytes(content.encode(),"text/html; charset=utf-8",extra={"Content-Security-Policy":"frame-ancestors 'none'"})
+        elif path in STATIC_FILES:
+            asset, content_type = STATIC_FILES[path]
+            self.send_bytes((ROOT/asset).read_bytes(), content_type)
         else:self.send_error(404)
+
+    def read_body(self, path):
+        sizes = self.headers.get_all("Content-Length", ["0"])
+        if self.headers.get("Transfer-Encoding") or len(sizes) != 1 or not sizes[0].isascii() or not sizes[0].isdecimal():
+            raise UserError("requestError")
+        limit, code = {
+            "/api/open-project": (MAX_PROJECT_UPLOAD, "projectTooLarge"),
+            "/api/upload": (MAX_UPLOAD, "uploadTooLarge"),
+        }.get(path, (MAX_JSON_REQUEST, "requestTooLarge"))
+        size = int(sizes[0])
+        if size > limit:
+            raise UserError(code)
+        raw = self.rfile.read(size)
+        if len(raw) != size:
+            raise UserError("requestError")
+        return raw
+
     def do_POST(self):
-        if not self.valid_host() or not secrets.compare_digest(self.headers.get("X-Color2Mesh-Token",""),TOKEN):
+        tokens = self.headers.get_all("X-Color2Mesh-Token", [])
+        if not (self.valid_host() and len(tokens) == 1 and tokens[0].isascii() and secrets.compare_digest(tokens[0],TOKEN)):
             self.js(error_payload(UserError("invalidLocalRequest")),403);return
         try:
-            path=urlparse(self.path).path
-            n=int(self.headers.get("Content-Length","0"))
-            if path=="/api/open-project":
-                if n<0 or n>MAX_PROJECT_UPLOAD:raise UserError("projectTooLarge")
-            elif n<0 or n>MAX_UPLOAD:
-                raise UserError("uploadTooLarge")
-            raw=self.rfile.read(n)
+            path=self.path.partition("?")[0]
+            raw=self.read_body(path)
             with LOCK:
                 if path=="/api/upload":
                     name=unquote(self.headers.get("X-Filename","obrazek"))
@@ -60,6 +86,8 @@ class Handler(BaseHTTPRequestHandler):
                 if path=="/api/open-project":
                     self.js(SESSION.open_project(raw));return
                 obj=json.loads(raw or b"{}")
+                if not isinstance(obj, dict):
+                    raise UserError("requestError")
                 if path=="/api/shutdown":
                     self.js({"ok":True})
                     threading.Thread(target=self.server.shutdown,daemon=True).start();return
@@ -71,7 +99,8 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self.js(error_payload(UserError("unknownOperation")),404)
         except (BrokenPipeError,ConnectionResetError):pass
-        except (ValueError,KeyError,TypeError,OSError) as exc:self.js(error_payload(exc),400)
+        except TimeoutError as exc:self.js(error_payload(exc),408)
+        except (ValueError,KeyError,TypeError,OSError,RecursionError) as exc:self.js(error_payload(exc),400)
         except Exception as exc:
             traceback.print_exc()
             self.js(error_payload(exc,"conversionError"),500)
@@ -88,7 +117,7 @@ def main():
         return
     server.daemon_threads=True
     url=f"http://127.0.0.1:{server.server_port}/"
-    print(f"Color2Mesh {VERSION} | {url}\nPro ukončení zavřete aplikaci tlačítkem Ukončit nebo stiskněte Ctrl+C.",flush=True)
+    print(f"Color2Mesh {PUBLIC_VERSION} | {url}\nPro ukončení zavřete aplikaci tlačítkem Ukončit nebo stiskněte Ctrl+C.",flush=True)
     if not args.no_browser:threading.Timer(.25,lambda:webbrowser.open(url)).start()
     try:server.serve_forever()
     except KeyboardInterrupt:pass

@@ -1,5 +1,5 @@
 """Test localhost HTTP API, requires a running server (default port 8787)."""
-import argparse,io,json,re,zipfile,urllib.request,urllib.parse,xml.etree.ElementTree as ET
+import argparse,io,json,re,zipfile,urllib.error,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -14,6 +14,18 @@ def main():
     base=args.url
     html=urllib.request.urlopen(base).read().decode()
     token=re.search(r'name="app-token" content="([^"]+)"',html).group(1)
+    for data, headers, code, message_key in (
+        (b"{}", {}, 403, "invalidLocalRequest"),
+        (b"[]", {"X-Color2Mesh-Token": token}, 400, "requestError"),
+    ):
+        req=urllib.request.Request(base+"api/demo",data=data,headers=headers)
+        try:
+            urllib.request.urlopen(req,timeout=10).close()
+        except urllib.error.HTTPError as error:
+            assert error.code==code
+            assert json.load(error)["messageKey"]==message_key
+        else:
+            raise AssertionError("Invalid local request accepted")
     def request(endpoint,body,raw=False,binary=False,extra=None):
         data=body if raw else json.dumps(body).encode()
         headers={'X-Color2Mesh-Token':token,'Content-Type':'application/octet-stream' if raw else 'application/json'}

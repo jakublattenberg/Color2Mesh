@@ -16,7 +16,8 @@ from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.10.1"
+VERSION = "1.11.0"
+PUBLIC_VERSION = "1"
 
 
 @dataclass(frozen=True)
@@ -134,6 +135,8 @@ class ConversionSession:
         return {"id": key, "image": encode_png(png), "stats": stats, "settings": settings}
 
     def request(self, operation, obj):
+        if not isinstance(obj, dict):
+            raise UserError("requestError")
         if operation == "demo":
             return self.register(Source(demo(), "Ukazka_Color2Mesh.png"))
         if operation == "palette":

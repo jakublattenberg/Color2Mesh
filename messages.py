@@ -2,6 +2,8 @@
 
 ERRORS = {
     "invalidLocalRequest": "Neplatný lokální požadavek.",
+    "requestError": "Požadavek se nepodařilo zpracovat.",
+    "requestTooLarge": "Požadavek je příliš velký.",
     "unknownOperation": "Neznámá operace.",
     "conversionError": "Převod se nepodařil.",
     "uploadTooLarge": "Soubor je příliš velký (max. 35 MB).",
@@ -20,6 +22,7 @@ ERRORS = {
     "invalidSetting": "Neplatná hodnota: {0}",
     "settingRange": "Hodnota {0} musí být mezi {1} a {2}.",
     "depthTooLarge": "Hloubka probarvení nesmí překročit tloušťku.",
+    "frameSize": "Šířka rámečku musí být menší než polovina kratší strany modelu.",
     "smoothBoolean": "Vyhlazování obrysů musí být zapnuté nebo vypnuté.",
     "autoPitchBoolean": "Automatická velikost pixelu musí být zapnutá nebo vypnutá.",
     "invalidStyle": "Neplatný styl převodu.",
@@ -57,7 +60,6 @@ class UserError(ValueError):
 
 
 def error_payload(error, fallback="requestError"):
-    payload = {"error": str(error), "messageKey": fallback}
     if isinstance(error, UserError):
-        payload.update(messageKey=error.key, messageArgs=error.values)
-    return payload
+        return {"error": str(error), "messageKey": error.key, "messageArgs": error.values}
+    return {"error": ERRORS[fallback], "messageKey": fallback}

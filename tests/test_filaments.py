@@ -61,12 +61,14 @@ class FilamentTests(unittest.TestCase):
         self.assertEqual(data["license"], "MIT")
         self.assertEqual({row["brand"].lower() for row in records}, {
             "anycubic", "aurapol", "bambu lab", "creality", "elegoo", "esun 3d",
-            "fiberlogy", "polymaker", "prusament", "snapmaker", "sunlu",
+            "fiberlogy", "panchroma", "polymaker", "prusament", "snapmaker", "sunlu",
         })
+        self.assertEqual({row["brand"].lower() for row in records if row["material"]=="PETG"},
+                         {row["brand"].lower() for row in records} - {"panchroma"})
         self.assertEqual(len({row["id"] for row in records}), len(records))
         for row in records:
             self.assertEqual(set(row), {"id", "name", "brand", "material", "line", "hex", "finish", "source"})
-            self.assertEqual(row["material"], "PLA")
+            self.assertIn(row["material"], {"PLA","PETG"})
             self.assertRegex(row["hex"], r"^#[0-9A-F]{6}$")
             self.assertTrue(row["source"].startswith("https://api.openfilamentdatabase.org/"))
 

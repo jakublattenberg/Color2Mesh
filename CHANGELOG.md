@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.11.0 · Public version 1
+
+- Applied the supplied turquoise and orange Color2Mesh logo and colours.
+- Added a configurable frame within the model dimensions, a live filament budget and a detection action that uses the limit.
+- Displayed how many shades filament matching changed, and named 3MF parts with the colour and exact HEX value.
+- Added Panchroma PLA and PETG entries for the eleven existing manufacturers.
+
+## 1.10.2 · Public version 1
+
+- Added the Color2Mesh logo and displayed version 1 in the app.
+- Updated the browser image library to the verified Pyodide build of Pillow 13.0.0.
+- Hardened local request validation, archive and image input handling, static resource policy, and 3MF metadata output.
+- Kept export controls reachable when the fixed preview column fills the viewport.
+
 ## 1.10.1
 
 - Expanded the bundled PLA catalog with Anycubic, ELEGOO, Snapmaker, Creality, SUNLU, Polymaker, eSUN and Fiberlogy.

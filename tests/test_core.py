@@ -95,6 +95,38 @@ class Color2MeshTests(unittest.TestCase):
     def test_transparency(self):
         im=Image.new("RGBA",(1,1),(255,0,0,0))
         self.assertEqual(load_image(png_bytes(im)).getpixel((0,0)),(255,255,255))
+        gif=io.BytesIO()
+        im.save(gif,format="GIF")
+        with self.assertRaises(OSError):
+            load_image(gif.getvalue())
+
+    def test_export_uses_valid_xml_for_titles_and_filament_names(self):
+        image=Image.new("RGB",(4,3),"white")
+        labels,colors,settings,png,_=process(image,PALETTE[:1],PALETTE[:1],dict(width=4,height=3,minArea=0))
+        data,_=export_3mf(labels,colors,settings,png,{colors[0]:"Color\x07 & name"},"Title\x0b & name")
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            model=ET.fromstring(archive.read("3D/3dmodel.model"))
+        self.assertEqual(model.find(".//{*}metadata").text,"Title & name")
+        self.assertIn("Color & name",model.find(".//{*}base").get("name"))
+        self.assertIn(colors[0],model.find(".//{*}base").get("name"))
+
+    def test_frame_uses_model_dimensions_and_exports_its_own_color(self):
+        image=Image.new("RGB",(30,24),"white")
+        settings=dict(width=30,height=24,pitch=.5,depth=1,thickness=2,minArea=0,
+                      backColor="#FFFFFF",frameWidth=3,frameColor="#FFA000")
+        labels,colors,checked,png,stats=process(image,["#FFFFFF"],["#FFFFFF"],settings)
+        self.assertEqual(stats["frame"],{"width":[3,3],"color":"#FFA000"})
+        self.assertEqual(colors,["#FFFFFF","#FFA000"])
+        self.assertEqual(Image.open(io.BytesIO(png)).getpixel((0,0)),(255,160,0))
+        data,_=export_3mf(labels,colors,checked,png)
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            model=ET.fromstring(archive.read("3D/3dmodel.model"))
+        self.assertTrue(any("Orange #FFA000" in obj.get("name","") for obj in model.findall(".//{*}object")))
+        for axis,span in (("x",30),("y",24),("z",2)):
+            positions=[float(v.get(axis)) for v in model.findall(".//{*}vertex")]
+            self.assertAlmostEqual(max(positions)-min(positions),span)
+        with self.assertRaises(ValueError):
+            process(image,["#FFFFFF"],["#FFFFFF"],dict(settings,frameWidth=13))
     def test_invalid_settings(self):
         with self.assertRaises(ValueError):settings_checked(dict(thickness=1,depth=2))
         with self.assertRaises(ValueError):settings_checked(dict(smooth="false"))

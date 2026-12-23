@@ -192,6 +192,12 @@ class ProjectTests(unittest.TestCase):
     def test_rejects_bad_archive_unsupported_version_and_oversized_manifest(self):
         with self.assertRaisesRegex(UserError, "poškozený"):
             self.session.open_project(b"not a zip file")
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_BZIP2) as archive:
+            archive.writestr(MANIFEST, json.dumps({"format": FORMAT, "version": 4}))
+            archive.writestr(IMAGE, self.original)
+        with self.assertRaisesRegex(UserError, "poškozený"):
+            self.session.open_project(data.getvalue())
         for manifest, key in (
             (json.dumps({"format": FORMAT, "version": 999}), "projectVersion"),
             (" " * (MAX_MANIFEST + 1), "projectTooLarge"),

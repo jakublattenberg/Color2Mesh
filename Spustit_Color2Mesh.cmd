@@ -20,13 +20,13 @@ if errorlevel 1 goto error
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto error
 :run
-".venv\Scripts\python.exe" -c "import numpy, scipy, PIL, shapely; from shapely import constrained_delaunay_triangles" >nul 2>nul
+".venv\Scripts\python.exe" -c "import numpy, scipy, PIL, shapely; from shapely import constrained_delaunay_triangles; assert int(PIL.__version__.split('.')[0]) >= 13" >nul 2>nul
 if errorlevel 1 goto deps
 ".venv\Scripts\python.exe" app.py
 if errorlevel 1 goto error
 goto end
 :missing
-echo Python 3.10+ was not found. Install Python 3.12 or 3.13 and enable PATH.
+echo Python was not found. Install 64-bit Python 3.14 and enable PATH.
 goto error
 :error
 echo.

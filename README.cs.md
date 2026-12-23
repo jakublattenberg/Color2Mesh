@@ -1,5 +1,7 @@
 # Color2Mesh
 
+<img src="web/color2mesh-logo.jpeg" alt="Logo Color2Mesh" width="72" height="72">
+
 [English documentation](README.md) · [Přehled změn](CHANGELOG.md) · [GitHub Pages a Printables](PUBLISHING.md)
 
 Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FDM tisk.
@@ -11,7 +13,7 @@ GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. První př
 ## Spuštění na Windows
 
 1. Rozbalte celý ZIP do své složky, například `D:\programovani\Color2Mesh`.
-2. Pokud ještě nemáte Python, nainstalujte 64bitový Python 3.12 nebo 3.13 (při instalaci zapněte přidání do PATH).
+2. Pokud ještě nemáte kompatibilní Python, nainstalujte aktuální 64bitový Python 3.14 a přidejte ho do PATH.
 3. Spusťte **Spustit_Color2Mesh.cmd**. Při prvním spuštění vytvoří virtuální prostředí `.venv` a stáhne potřebné Python knihovny. Potřebuje tedy připojení k internetu pouze při instalaci.
 4. Aplikace se otevře v běžném prohlížeči na `http://127.0.0.1:8787/`. Okno příkazového řádku musí zůstat otevřené. Tlačítko **Ukončit** nebo Ctrl+C v příkazovém řádku aplikaci ukončí.
 
@@ -52,7 +54,9 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 4. Tlačítko **Spravovat filamenty a sady** otevře samostatný dialog. Zde přidáte filamenty, zaškrtáte členy sady nebo sadu zkopírujete. Při filtrování knihovny na sadu se nové položky přidají i do ní. Knihovnu lze přenést jako JSON. Uložené barevné palety můžete použít, uložit nebo odebrat v části **Palety a filamenty**.
 5. Nastavte **Maximální počet filamentů** podle tiskárny. Pokud výsledný model limit překročí, náhled na to upozorní. 3MF použije stejné barvy jako náhled.
 
-Přibalený katalog obsahuje aktivní PLA varianty s jedním referenčním HEX od výrobců Anycubic, Aurapol, Bambu Lab, Creality, ELEGOO, eSUN, Fiberlogy, Polymaker, Prusament, Snapmaker a SUNLU. Odstín skutečného výtisku se může od vzorku v katalogu lišit. Aktualizaci přibaleného katalogu provádí správce projektu při přípravě vydání. Nainstalovaná verze pro Windows používá katalog i knihovnu bez připojení.
+Přibalený katalog obsahuje aktivní PLA a PETG varianty s jedním referenčním HEX od výrobců Anycubic, Aurapol, Bambu Lab, Creality, ELEGOO, eSUN, Fiberlogy, Polymaker, Prusament, Snapmaker a SUNLU a také PLA od Panchromy. Aktualizaci katalogu provádí správce projektu při vydání. Katalog a knihovna fungují i bez připojení.
+
+V **Rozměrech modelu** nastavte šířku a barvu rámečku. Nula rámeček vypne. Rámeček leží uvnitř rozměrů modelu a zaokrouhluje se podle pracovní mřížky. Náhled uvádí skutečnou šířku. **Detekovat podle limitu** použije limit pro paletu obrázku. Samostatná barva rámečku nebo podkladu se započítá do celkového počtu filamentů. Díly v 3MF mají v názvu barvu a hodnotu HEX.
 
 Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.cjs`. Pro přidání dalších výrobců předejte příkazu jejich identifikátory v Open Filament Database. Datový soubor uvádí verzi a zdroj. Povrchová úprava vychází z vlastností a názvů výrobků v katalogu. Bez dostupného údaje zůstává pole prázdné. [Dokumentace Open Filament Database](https://openfilamentdatabase.org/docs) · [CIEDE2000](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/)
 

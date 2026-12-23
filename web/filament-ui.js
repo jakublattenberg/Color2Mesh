@@ -259,6 +259,7 @@ const filamentUI = (() => {
   const count = targetColorCount();
   $('matchFilaments').disabled = blocked || !available;
   $('detectColors').disabled = blocked || (!automatic && !available);
+  $('applyFilamentLimit').disabled = $('detectColors').disabled;
   $('resetColoring').disabled = blocked;
   $('filamentMode').disabled = !!busy;
   $('restoreFilamentPalette').disabled = blocked || !state.filamentBaseline;
@@ -373,7 +374,9 @@ const filamentUI = (() => {
    }
    const before = state.preview?.image;
    let preview;
+   let changedColors = 0;
    if (!adapting) {
+    changedColors = new Set(rows.filter((row,index) => row.target !== colors[index]).map(row => row.target)).size;
     preview = replaceTargets(rows.map((row,index) => fixedTargets.has(row.target) ? row :
      assigned(row, records.get(colors[index]))));
    } else {
@@ -397,7 +400,8 @@ const filamentUI = (() => {
    }
    if (adapting && body.count < requested) status('filamentStatus', 'filamentAdaptedToAvailable', requested, body.count);
    else if (state.preview.image === before) status('filamentStatus', 'filamentPreviewSame');
-   else status('filamentStatus', adapting ? 'filamentAdapted' : 'filamentMatched');
+   else if (adapting) status('filamentStatus', 'filamentAdapted');
+   else status('filamentStatus', 'filamentMatchedCount', changedColors);
   } catch (error) {
    if (!state.closing) status('filamentStatus', error);
   } finally {
@@ -542,6 +546,10 @@ const filamentUI = (() => {
   clearFilters();
   status('filamentStatus');
   refreshFilters();
+  if (value === 'catalog' && [...$('filamentMaterials').options].some(option => option.value === 'PLA')) {
+   $('filamentMaterials').value = 'PLA';
+   refreshFilters();
+  }
  }
 
  function restoreSet(id) {
@@ -568,6 +576,10 @@ const filamentUI = (() => {
   $('clearFilamentFilters').onclick = () => {clearFilters(); refreshFilters()};
   $('openFilamentLibrary').onclick = () => $('filamentLibraryDialog').showModal();
   $('detectColors').onclick = () => $('filamentMode').value === 'auto' ? detectPalette($('count').value) : autoAssign('adapt');
+  $('applyFilamentLimit').onclick = () => {
+   $('count').value = String(Math.min(9, Number($('maxFilaments').value) || 9));
+   $('detectColors').click();
+  };
   $('resetColoring').onclick = async () => {
    if (await detectPalette('auto', {reset:true})) status('filamentStatus', 'coloringReset');
   };

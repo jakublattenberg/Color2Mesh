@@ -4,7 +4,7 @@ const filamentCatalog = (() => {
  const source = 'https://github.com/SimplyPrint/open-filament-database';
  const brands = [
   'prusament', 'bambu_lab', 'aurapol', 'anycubic', 'elegoo', 'snapmaker',
-  'creality', 'sunlu', 'polymaker', 'esun_3d', 'fiberlogy'
+  'creality', 'sunlu', 'polymaker', 'esun_3d', 'fiberlogy', 'panchroma'
  ];
  const fields = ['id', 'brand', 'name', 'material', 'line', 'hex', 'finish', 'source'];
  const color = /^#[0-9a-f]{6}$/i;

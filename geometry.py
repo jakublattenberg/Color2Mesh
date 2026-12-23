@@ -2,12 +2,31 @@
 from __future__ import annotations
 import ctypes as C
 from ctypes.util import find_library
-import io, zipfile
+import io, re, zipfile
 from xml.sax.saxutils import quoteattr, escape
 import numpy as np
 from messages import UserError
 
 BEVEL_GRID_SCALE = 2
+INVALID_XML_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+COLOR_NAMES = (
+    ("Black", (16, 16, 16)), ("White", (250, 250, 250)), ("Grey", (127, 127, 127)),
+    ("Red", (205, 32, 45)), ("Orange", (244, 126, 28)), ("Yellow", (241, 212, 45)),
+    ("Green", (56, 141, 57)), ("Lime", (155, 206, 52)), ("Teal", (29, 151, 145)),
+    ("Blue", (39, 93, 204)), ("Navy", (24, 43, 101)), ("Cyan", (56, 196, 224)),
+    ("Violet", (113, 62, 172)), ("Pink", (226, 114, 173)), ("Brown", (121, 71, 45)),
+    ("Beige", (223, 195, 154)),
+)
+
+
+def material_part_name(color, name):
+    channels = bytes.fromhex(color[1:])
+    shade, _ = min(COLOR_NAMES, key=lambda entry: sum(
+        (a-b)**2 for a,b in zip(channels, entry[1])
+    ))
+    description = INVALID_XML_CHARACTERS.sub("", name).strip()
+    label = f"{shade} {color.upper()}"
+    return f"{label} - {description}" if description and description.upper() != color.upper() else label
 
 def cross(a,b,c):
     return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
@@ -271,10 +290,12 @@ def export_3mf(labels,palette,settings,preview,names=None,title="Color2Mesh"):
                                     smooth=settings.get("smooth", False))
     ns='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
     names=names or {}
+    title = INVALID_XML_CHARACTERS.sub("", title) or "Color2Mesh"
     mesh_names=[]
-    for i,(col,m,v,back) in enumerate(meshes):
-        name=names.get(col,col)
-        mesh_names.append(f"{i+1:02d} - {name}"+(" (backing)" if back else ""))
+    frame = settings.get("frameColor") if settings.get("frameWidth") else None
+    for col,_,_,back in meshes:
+        label = material_part_name(col, names.get(col, "Frame" if col == frame else ""))
+        mesh_names.append(label + (" (backing)" if back else ""))
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/></Types>')

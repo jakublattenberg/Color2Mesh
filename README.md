@@ -1,5 +1,7 @@
 # Color2Mesh
 
+<img src="web/color2mesh-logo.jpeg" alt="Color2Mesh logo" width="72" height="72">
+
 [Česká dokumentace](README.cs.md) · [Changelog](CHANGELOG.md) · [GitHub Pages and Printables publishing guide](PUBLISHING.md)
 
 Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. Its English and Czech interface runs in your browser, either from GitHub Pages or through a local Windows launcher. Logos, illustrations and simplified portraits with distinct colours work best.
@@ -21,7 +23,7 @@ GitHub Pages serves the static app directly from the root of `main`. Run a first
 
 ## Run on Windows
 
-1. Install 64-bit Python 3.12 or 3.13 if you do not already have a compatible Python installation.
+1. Install the latest 64-bit Python 3.14 maintenance release if you do not already have a compatible Python installation.
 2. Obtain and extract the source archive, or open your local checkout.
 3. Run `Spustit_Color2Mesh.cmd`. The first run creates `.venv` and installs dependencies, which requires an internet connection.
 4. Open [http://127.0.0.1:8787/](http://127.0.0.1:8787/) if the launcher does not open your browser. Keep the terminal open while you work. Use **Quit** (**Ukončit** in Czech) in the app or press **Ctrl+C** in the terminal.
@@ -29,7 +31,7 @@ GitHub Pages serves the static app directly from the root of `main`. Run a first
 You can also set up and launch Color2Mesh manually from the project directory in PowerShell.
 
 ```powershell
-py -3.13 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
@@ -61,9 +63,11 @@ The Windows server listens only on `127.0.0.1`. The website uses a worker on the
 4. Open **Manage filaments and sets** to add filament, assemble a named set with checkboxes, or copy a set. When the library is filtered to a set, new filaments are also added to that set. Export a JSON backup to transfer the library. Import merges items and sets by ID. Save, apply, or remove colour presets separately in **Palettes and filaments**.
 5. Set **Maximum filament count** for your printer. The preview warns when the exported model exceeds that limit. Older projects with a custom backing use the nearest colour in their palette.
 
-The bundled catalog contains active PLA variants with a single reference HEX from Anycubic, Aurapol, Bambu Lab, Creality, ELEGOO, eSUN, Fiberlogy, Polymaker, Prusament, Snapmaker and SUNLU. Physical print colors can differ from the catalog swatches. The app reads the bundled snapshot. Catalog updates are part of the maintainer's release process. The catalog and library also work with the Windows edition offline once it is installed.
+The bundled catalog contains active PLA and PETG variants with a single reference HEX from Anycubic, Aurapol, Bambu Lab, Creality, ELEGOO, eSUN, Fiberlogy, Polymaker, Prusament, Snapmaker and SUNLU, plus Panchroma PLA. The app reads the bundled snapshot for offline use.
 
-Maintainers can regenerate the bundled snapshot with `node tools/import-filaments.cjs`. Pass extra Open Filament Database brand slugs as arguments to include their eligible PLA variants. The snapshot records the upstream version and data source. Finish labels come from catalog traits and descriptive product names, with an empty finish where unavailable. [Open Filament Database API](https://openfilamentdatabase.org/docs) · [CIEDE2000 reference](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/)
+Maintainers can regenerate the bundled snapshot with `node tools/import-filaments.cjs`, or pass `--snapshot` followed by the official bulk JSON or JSON.gz file. Pass extra brand slugs to include their eligible PLA and PETG variants. The snapshot records the upstream version and data source. [Open Filament Database API](https://openfilamentdatabase.org/docs) · [CIEDE2000 reference](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/)
+
+Set **Frame (mm)** and **Frame colour** in **Model dimensions**. Zero disables the frame. The frame fits within the existing model dimensions and rounds to the working grid. The preview shows the resulting thickness. **Detect using the limit** applies the limit to the image palette. A separate frame or backing counts towards the model's total. The 3MF names each part with a colour name and HEX value.
 
 ## Development and testing
 

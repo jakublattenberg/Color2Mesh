@@ -107,12 +107,13 @@ function busy(flag,msg='working'){if(state.closing)return;$('busyOverlay').hidde
 function cs(v){return String(v).toUpperCase()}
 function num(v){return numberFormat.format(v)}
 function sizeText(s){return [s.width,s.height,s.thickness].map(num).join(' × ')+' mm'}
-const numericSettings=['width','height','thickness','depth','pitch','minArea','nozzle'];
+const numericSettings=['width','height','thickness','depth','pitch','minArea','nozzle','frameWidth'];
 function currentSettings(){
  const s={};
  for(const k of numericSettings)s[k]=Number($(k).value);
  s.backColor=state.backColor||'#0B0B0A';s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
  s.autoPitch=$('autoPitch').checked;s.style=$('style').value;
+ s.frameColor=cs($('frameColor').value);
  if(state.paletteDistance)s.paletteDistance=state.paletteDistance;
  return s;
 }
@@ -120,6 +121,7 @@ function validateSettings(s){
  for(const k of numericSettings)if(!Number.isFinite(s[k])||s[k]<0)throw uiError('invalidNumbers');
  if(s.width<1||s.height<1||s.thickness<.05||s.depth<.05)throw uiError('positiveDimensions');
  if(s.depth>s.thickness)throw uiError('depthTooLarge');
+ if(s.frameWidth*2>=Math.min(s.width,s.height))throw uiError('frameSize');
 }
 function uniqueTargets(){return [...new Set(state.rows.map(r=>cs(r.target)))]}
 function refreshPaintTargets(){
@@ -450,6 +452,13 @@ $('previewImage').onclick=event=>{
  const x=(event.clientX-rect.left-(rect.width-width)/2)/width;
  const y=(event.clientY-rect.top-(rect.height-height)/2)/height;
  if(x<0||x>=1||y<0||y>=1)return;
+ const {settings,stats}=state.preview;
+ if(stats.frame){
+  const [horizontal,vertical]=stats.frame.width;
+  if(Math.min(x,1-x)*settings.width<horizontal||Math.min(y,1-y)*settings.height<vertical){
+   toast('frameEditHint');return;
+  }
+ }
  const mode=$('paintMode').value;
  if(mode==='merge')selectRegion({x,y});
  else if(mode==='pixel')paintPixel(x,y,$('paintTarget').value);
@@ -523,6 +532,12 @@ function renderStats(p){
  const warns=[];
  if(stats.recolor?.skipped)warns.push(t('skippedEdits',stats.recolor.skipped));
  const limit=Number($('maxFilaments').value)||9;
+ const budget=$('filamentBudget');
+ budget.hidden=false;
+ budget.textContent=t('filamentBudget',stats.materials.length,limit);
+ const frame=$('frameFootprint');
+ frame.hidden=!stats.frame;
+ if(stats.frame)frame.textContent=t('frameFootprint',...stats.frame.width);
  if(stats.materials.length>limit){
   const backing=stats.materials.some(material=>material.backingOnly);
   warns.push(t(backing?'filamentBackingLimit':'filamentLimit',stats.materials.length,limit));
@@ -547,7 +562,8 @@ function restoreProject({source,project,preview}){
  filamentUI.setMode(filamentView?.mode||'auto');
  $('maxFilaments').value=String(filamentView?.limit||9);
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
- for(const key of numericSettings)setNumericValue(key,settings[key]);
+ for(const key of numericSettings)setNumericValue(key,settings[key]??0);
+ $('frameColor').value=(settings.frameColor||'#FFA000').toLowerCase();
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
  $('autoPitch').checked=!!settings.autoPitch;$('style').value=settings.style||'original';syncPitch();
  state.backColor=settings.backColor;$('orientation').value=settings.orientation;
@@ -577,6 +593,7 @@ async function loadSource(request,demo=false,project=false){
   renderFileMeta();setColorCount('auto');setAppliedPreset('');
   if($('lockAspect').checked){let w=Number($('width').value)||300;let h=w*result.height/result.width;if(h>2000){h=2000;w=h*result.width/result.height}$('width').value=Math.max(1,w).toFixed(2);$('height').value=Math.max(1,h).toFixed(2)}
   rowsFromPalette(result.palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
+  $('frameFootprint').hidden=true;$('filamentBudget').hidden=true;
   state.loading=false;markDirty();return;
  }catch(e){failed=true;toast(e)}
  finally{
@@ -610,7 +627,7 @@ function dimensionsChanged(id){
 }
 $('width').oninput=()=>dimensionsChanged('width');$('height').oninput=()=>dimensionsChanged('height');$('lockAspect').onchange=()=>{if($('lockAspect').checked)dimensionsChanged('width')};
 $('thickness').oninput=()=>{if(Number($('depth').value)>Number($('thickness').value))$('depth').value=$('thickness').value;markDirty()};
-for(const id of ['depth','orientation','smooth','style'])$(id).addEventListener('change',markDirty);
+for(const id of ['depth','orientation','smooth','style','frameWidth','frameColor'])$(id).addEventListener('change',markDirty);
 function setNumericValue(key,value){
  const field=$(key);
  if(field instanceof HTMLSelectElement){

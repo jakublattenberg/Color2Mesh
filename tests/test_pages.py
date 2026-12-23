@@ -1,4 +1,5 @@
 """Check the branch-root GitHub Pages entry point."""
+import hashlib
 from pathlib import Path
 import re
 import sys
@@ -7,7 +8,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from conversion import VERSION
+from conversion import PUBLIC_VERSION, VERSION
 from messages import ERRORS
 
 
@@ -19,6 +20,7 @@ class PagesBuildTests(unittest.TestCase):
         self.assertIn("web/client.js", assets)
         self.assertIn("web/i18n.js", assets)
         self.assertIn("web/style.css", assets)
+        self.assertIn("web/color2mesh-logo.jpeg", assets)
         for asset in assets:
             path = urlsplit(urljoin(base, asset)).path
             self.assertTrue(path.startswith("/Color2Mesh/"), asset)
@@ -27,9 +29,21 @@ class PagesBuildTests(unittest.TestCase):
 
     def test_static_entry_matches_conversion_version(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn(f'<span class="version">v{VERSION}</span>', index)
+        self.assertIn(f'<span class="version" data-build="{VERSION}">{PUBLIC_VERSION}</span>', index)
+        offline = (ROOT / "offline.js").read_text(encoding="utf-8")
+        self.assertIn(f"'color2mesh-{VERSION}'", offline)
+        self.assertIn("'web/color2mesh-logo.jpeg'", offline)
         self.assertNotIn('name="app-token"', index)
         self.assertIn("<!-- Local app token -->", index)
+
+    def test_browser_pillow_comes_from_the_verified_local_wheel(self):
+        worker = (ROOT / "web/browser-worker.js").read_text(encoding="utf-8")
+        offline = (ROOT / "offline.js").read_text(encoding="utf-8")
+        wheel = "web/vendor/pillow-13.0.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+        self.assertIn(wheel.removeprefix("web/"), worker)
+        self.assertIn(wheel, offline)
+        self.assertEqual(hashlib.sha256((ROOT / wheel).read_bytes()).hexdigest(),
+                         "525cd264da2a0612b969d131b01eb9ca4c679fc47e8004aa34247a4df078775d")
 
     def test_localization_keys_cover_markup_and_backend_errors(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")

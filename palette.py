@@ -11,6 +11,7 @@ from color_distance import ciede2000
 
 HEX=re.compile(r'^#[a-fA-F0-9]{6}$')
 MAX_PIXELS=40_000_000
+IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "BMP", "TIFF")
 Image.MAX_IMAGE_PIXELS=MAX_PIXELS
 def valid_color(x):
     if not isinstance(x,str) or not HEX.fullmatch(x):raise UserError("invalidColor")
@@ -25,7 +26,7 @@ def lab(a):
     f=np.where(xyz>.008856,np.cbrt(xyz),7.787*xyz+16/116)
     return np.stack([116*f[...,1]-16,500*(f[...,0]-f[...,1]),200*(f[...,1]-f[...,2])],axis=-1)
 def load_image(raw,background="#FFFFFF"):
-    with Image.open(io.BytesIO(raw)) as im:
+    with Image.open(io.BytesIO(raw), formats=IMAGE_FORMATS) as im:
         if im.width*im.height>MAX_PIXELS:raise UserError("imageTooLarge")
         im=ImageOps.exif_transpose(im)
         if 'A' in im.getbands() or 'transparency' in im.info:
@@ -125,6 +126,15 @@ def settings_checked(s):
             raise UserError("invalidSetting", "paletteDistance")
         out['paletteDistance'] = s['paletteDistance']
     if out['depth']>out['thickness']:raise UserError("depthTooLarge")
+    if "frameWidth" in s:
+        try:
+            frame = float(s["frameWidth"])
+        except (ValueError, TypeError) as exc:
+            raise UserError("invalidSetting", "frameWidth") from exc
+        if not math.isfinite(frame) or frame < 0 or frame * 2 >= min(out["width"], out["height"]):
+            raise UserError("frameSize")
+        out["frameWidth"] = frame
+        out["frameColor"] = valid_color(s.get("frameColor", "#FFA000"))
     out['backColor']=valid_color(s.get('backColor','#0B0B0A'))
     out['orientation']='up' if s.get('orientation')=='up' else 'down'
     if 'smooth' in s:
@@ -422,12 +432,20 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     if len(src)!=len(target) or not 1<=len(src)<=9:raise UserError("paletteRange")
     width,height=s['width'],s['height']
     # Preserve the physical aspect, never upsample past the source's native resolution.
-    w=max(1,min(im.width,int(round(width/s['pitch']))))
-    h=max(1,min(im.height,int(round(height/s['pitch']))))
+    frame=s.get("frameWidth", 0)
+    if frame:
+        w=max(3,round(width/s['pitch']))
+        h=max(3,round(height/s['pitch']))
+    else:
+        w=max(1,min(im.width,int(round(width/s['pitch']))))
+        h=max(1,min(im.height,int(round(height/s['pitch']))))
     scale=min(1,1400/max(w,h))
-    w=max(1,round(w*scale));h=max(1,round(h*scale))
+    minimum=3 if frame else 1
+    w=max(minimum,round(w*scale));h=max(minimum,round(h*scale))
+    fx=min((w-1)//2,max(1,round(frame*w/width))) if frame else 0
+    fy=min((h-1)//2,max(1,round(frame*h/height))) if frame else 0
     style = s.get('style', 'original')
-    r=style_raster(im, (w,h), style)
+    r=style_raster(im, (w-2*fx,h-2*fy), style)
     labels=closest(np.asarray(r),src,s.get('paletteDistance'))
     # Source colour classification and target filament colors are independent.
     unique=list(dict.fromkeys(target))
@@ -438,10 +456,19 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     pixel_area=width*height/(w*h)
     min_pixels=max(1,math.ceil(s['minArea']/pixel_area))
     labels,removed=cleanup(labels,min_pixels)
+    if frame:
+        frame_color=s["frameColor"]
+        if frame_color not in unique:
+            unique.append(frame_color)
+        frame_index=unique.index(frame_color)
+        labels=np.pad(labels, ((fy,fy),(fx,fx)), constant_values=frame_index)
     recolor = None
     if region_edits is not None or paint is not None:
         recolor = apply_region_edits(labels, unique, [] if region_edits is None else region_edits,
                                      paint, s.get('smooth', False))
+        if frame:
+            labels[:fy,:]=labels[-fy:,:]=frame_index
+            labels[:,:fx]=labels[:,-fx:]=frame_index
     regions = RegionSelection(labels, unique, s.get("smooth", False))
     labels,corners=resolve_corners(labels)
     active=sorted(np.unique(labels).tolist())
@@ -468,6 +495,8 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     if base>0 and s['backColor'] not in unique:
         stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True,"backingOnly":True})
     info = {"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}
+    if frame:
+        info["frame"] = {"width": [fx*width/w, fy*height/h], "color": frame_color}
     if recolor is not None:
         info["recolor"] = recolor
     return (labels,unique,s,full,info), regions

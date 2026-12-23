@@ -1,4 +1,5 @@
 const runtimeUrl = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
+const pillowWheel = new URL('vendor/pillow-13.0.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl', import.meta.url).href;
 const uploadPath = '/tmp/color2mesh-upload';
 const downloadPath = '/tmp/color2mesh-download';
 let runtime;
@@ -7,7 +8,7 @@ let queue = Promise.resolve();
 async function initialize() {
  const {loadPyodide} = await import(runtimeUrl);
  const pyodide = await loadPyodide();
- await pyodide.loadPackage(['numpy', 'scipy', 'pillow', 'shapely']);
+ await pyodide.loadPackage(['numpy', 'scipy', pillowWheel, 'shapely']);
  const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', '../project.py',
                   '../filaments.py', '../color_distance.py', 'browser-api.py'];
  pyodide.FS.mkdir('/color2mesh');

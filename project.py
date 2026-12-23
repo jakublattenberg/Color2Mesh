@@ -157,7 +157,10 @@ def open_project(raw):
             if sorted(archive.namelist()) != sorted((MANIFEST, IMAGE)):
                 raise UserError("invalidProject")
             for name, limit in ((MANIFEST, MAX_MANIFEST), (IMAGE, MAX_UPLOAD)):
-                if archive.getinfo(name).file_size > limit:
+                member = archive.getinfo(name)
+                if member.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) or member.flag_bits & 1:
+                    raise UserError("invalidProject")
+                if member.file_size > limit:
                     raise UserError("projectTooLarge")
             manifest = json.loads(archive.read(MANIFEST).decode("utf-8"))
             if not isinstance(manifest, dict) or manifest.get("format") != FORMAT:

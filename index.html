@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="cs" data-theme="dark">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Convert images into multicolor 3MF models for 3D printing. Match real filament colours and refine the result in your browser.">
   <!-- Local app token -->
   <title>Color2Mesh</title>
-  <link rel="icon" href="data:,"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/client.js"></script>
+  <link rel="icon" type="image/jpeg" href="web/color2mesh-logo.jpeg"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/client.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.10.1</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.jpeg" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.11.0">1</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -37,6 +40,7 @@
       <div class="summary-title"><h2 data-i18n="resultModel">Výsledný model</h2><span id="validity" class="muted" data-i18n="waitingImage">Čeká na obrázek</span></div>
       <div class="metrics"><div><span data-i18n="dimensions">Rozměry</span><strong id="metricSize">300 × 300 × 2 mm</strong></div><div><span data-i18n="materials">Materiály</span><strong id="metricColors">—</strong></div><div><span data-i18n="volume">Objem modelu</span><strong id="metricVolume">—</strong></div><div><span data-i18n="resolution">Rozlišení</span><strong id="metricGrid">—</strong></div></div>
       <div id="materialList" class="material-list" hidden></div>
+      <p id="filamentBudget" class="muted" role="status" hidden></p>
       <div id="warning" class="warning" hidden></div>
       <div class="export-row"><p id="exportStatus" class="muted" data-i18n="exportHint">Export vytvoří jeden sestavený model s pojmenovanými díly.</p><button id="export" class="primary export" disabled data-i18n="export3mf">Exportovat 3MF ↓</button></div>
     </section>
@@ -50,6 +54,9 @@
         <button id="detectColors" class="primary" disabled data-i18n="detectColors">Detekovat barvy</button>
         <button id="resetColoring" class="small-btn" disabled data-i18n="resetColoring" data-i18n-title="resetColoringHint">Obnovit automatické obarvení</button>
       </div>
+      <div class="field-row"><label for="maxFilaments" data-i18n="maxFilaments">Maximální počet filamentů</label><input id="maxFilaments" type="number" min="2" max="10" value="9"></div>
+      <button id="applyFilamentLimit" class="small-btn" disabled data-i18n="applyFilamentLimit">Detekovat podle limitu</button>
+      <p class="hint" data-i18n="filamentLimitHint">Limit upozorní na počet filamentů v modelu. Detekce podle limitu upraví počet barev obrázku.</p>
       <button id="openFilamentLibrary" class="small-btn" aria-haspopup="dialog" data-i18n="openFilamentLibrary">Spravovat filamenty a sady</button>
       <p id="filamentStatus" class="hint" role="status" hidden></p>
       <details id="filamentPanel" class="filament-panel">
@@ -69,9 +76,9 @@
           <div class="panel-actions">
             <button class="small-btn" id="matchFilaments" data-i18n="matchFilaments">Napárovat na filamenty</button>
           </div>
+          <p class="hint" data-i18n="filamentMatchHint">Vybere nové odstíny pro stávající plochy.</p>
           <p id="filamentCapacity" class="hint" hidden></p>
         </div>
-        <label><span data-i18n="maxFilaments">Maximální počet filamentů</span><input id="maxFilaments" type="number" min="2" max="10" value="9"></label>
         <button class="small-btn" id="restoreFilamentPalette" disabled data-i18n="restoreFilamentPalette">Obnovit původní paletu</button>
         <div id="filamentMatches"></div>
         <div class="panel-actions">
@@ -112,6 +119,11 @@
       <div class="section-line"></div>
       <label for="backChoice" data-i18n="backColor">Barva zadní strany</label><div class="back-color"><i class="chip-color" id="backSwatch" aria-hidden="true"></i><select id="backChoice" disabled><option value="" data-i18n="backingNoPalette">Nejprve načtěte obrázek</option></select><code id="backHex">—</code></div>
       <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Probarvení: 1 mm</span><span id="backLabel">Podklad: 1 mm</span></div></div>
+      <div class="two-fields frame-fields">
+        <label><span data-i18n="frameWidth">Rámeček (mm)</span><input id="frameWidth" type="number" min="0" step="0.1" value="0"></label>
+        <label><span data-i18n="frameColor">Barva rámečku</span><input id="frameColor" type="color" value="#ffa000"></label>
+      </div>
+      <p id="frameFootprint" class="hint" hidden></p>
       <div class="field-row"><label for="orientation" data-i18n="orientation">Orientace</label><select id="orientation"><option value="down" data-i18n="down">Obrazem dolů</option><option value="up" data-i18n="up">Obrazem nahoru</option></select></div>
     </section>
     <section class="panel">
