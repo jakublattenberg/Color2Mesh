@@ -1,8 +1,12 @@
 # Color2Mesh
 
-[English documentation](README.md) · [Přehled změn](CHANGELOG.md)
+[English documentation](README.md) · [Přehled změn](CHANGELOG.md) · [GitHub Pages a Printables](PUBLISHING.md)
 
 Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FDM tisk.
+
+## Spuštění v prohlížeči
+
+Webová sestava pro GitHub Pages spouští převod přímo v prohlížeči. Při načtení převodu potřebuje přístup k internetu kvůli prostředí Pyodide a jeho knihovnám. Obrázky i modely se zpracovávají v zařízení uživatele. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages a Printables](PUBLISHING.md).
 
 ## Spuštění na Windows
 
@@ -37,7 +41,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 
 ## Technické detaily
 
-- Vše běží pouze na adrese 127.0.0.1; žádný obrázek se neposílá na internet. Zdrojové obrázky a náhledy se během relace drží v paměti. Průhlednost PNG se složí na bílé pozadí.
+- Server ve verzi pro Windows naslouchá pouze na adrese 127.0.0.1. Webová verze převádí obrázky v prohlížeči bez nahrávání na server. Zdrojové obrázky a náhledy se během relace drží v paměti. Průhlednost PNG se složí na bílé pozadí.
 - Geometrie respektuje rastr materiálových oblastí. Diagonálně se dotýkající plochy se opraví lokálními rohovými záplatami, nikoli překrývajícími se tělesy.
 - Každá plocha je triangulována s respektováním obrysů i otvorů. Před exportem se kontroluje uzavřenost sítě, orientace všech hran, nulové plochy trojúhelníků a shoda objemu. Model se uloží ve standardním 3MF Core s barevnými materiály a jednou sestavou.
 - Převod není AI stylizace a nepřekresluje obličeje. Nejlépe fungují už zjednodušené obrázky s plochými barvami.
@@ -48,6 +52,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 ## Soubory a další vývoj
 
 - `app.py` – lokální HTTP rozhraní
+- `conversion.py` – společné převodní operace obou režimů
 - `palette.py` – detekce palety, přiřazení, čištění a ruční přebarvování ploch
 - `geometry.py` – obrysy, triangulace, validace a export 3MF
 - `web/` – GUI (HTML, CSS, JavaScript)

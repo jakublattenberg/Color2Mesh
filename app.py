@@ -1,46 +1,15 @@
 """Color2Mesh: private loopback-only browser application."""
 from __future__ import annotations
-import argparse, base64, json, os, re, secrets, sys, threading, traceback, uuid, webbrowser
-from collections import OrderedDict
+import argparse, json, secrets, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote,urlparse,quote
-from PIL import Image,ImageDraw
-from palette import load_image, original_preview, detect, process, png_bytes
-from geometry import export_3mf
+from urllib.parse import unquote,urlparse
+from conversion import ConversionSession, Download, MAX_UPLOAD, MAX_UPLOAD_ERROR, VERSION
 
-VERSION="1.2.0"
 ROOT=Path(getattr(sys,"_MEIPASS",Path(__file__).parent))
 TOKEN=secrets.token_urlsafe(32)
-SOURCES=OrderedDict()
-PREVIEWS=OrderedDict()
+SESSION=ConversionSession()
 LOCK=threading.RLock()
-MAX_UPLOAD=35*1024*1024
-def b64(b):return base64.b64encode(b).decode('ascii')
-def add(cache,key,value,maxsize):
-    cache[key]=value
-    while len(cache)>maxsize:cache.popitem(last=False)
-def get(cache,key):
-    if key not in cache:raise ValueError("Obrázek nebo náhled už není dostupný. Vytvořte nový náhled.")
-    return cache[key]
-def demo():
-    # An original flat sample designed to exercise holes, thin lines and several colors.
-    im=Image.new('RGB',(800,600),'#F3EEE2');d=ImageDraw.Draw(im)
-    d.rounded_rectangle((36,36,764,564),radius=55,fill='#133B3B')
-    d.ellipse((288,84,512,308),fill='#E3AE45');d.ellipse((328,124,472,268),fill='#133B3B')
-    d.polygon([(76,506),(280,220),(442,506)],fill='#D8DED3')
-    d.polygon([(292,506),(520,170),(724,506)],fill='#E66F59')
-    d.polygon([(520,170),(465,252),(550,252)],fill='#F3EEE2')
-    d.polygon([(76,506),(280,220),(236,344),(309,329),(442,506)],fill='#D8DED3')
-    d.line([(86,527),(714,527)],fill='#E3AE45',width=10)
-    return im
-
-def register(im,name):
-    key=uuid.uuid4().hex
-    add(SOURCES,key,(im,name),3)
-    colors=detect(im)
-    return {"id":key,"name":name,"width":im.width,"height":im.height,"original":b64(original_preview(im)),
-            "palette":colors,"version":VERSION}
 
 class Handler(BaseHTTPRequestHandler):
     server_version="Color2Mesh/"+VERSION
@@ -74,42 +43,23 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path=urlparse(self.path).path
             n=int(self.headers.get("Content-Length","0"))
-            if n<0 or n>MAX_UPLOAD:raise ValueError("Soubor je příliš velký (max. 35 MB).")
+            if n<0 or n>MAX_UPLOAD:raise ValueError(MAX_UPLOAD_ERROR)
             raw=self.rfile.read(n)
             with LOCK:
                 if path=="/api/upload":
-                    name=Path(unquote(self.headers.get("X-Filename","obrazek"))).name[:180]
-                    im=load_image(raw)
-                    self.js(register(im,name));return
+                    name=unquote(self.headers.get("X-Filename","obrazek"))
+                    self.js(SESSION.upload(raw,name));return
                 obj=json.loads(raw or b"{}")
-                if path=="/api/demo":
-                    self.js(register(demo(),"Ukazka_Color2Mesh.png"));return
-                if path=="/api/palette":
-                    im,_=get(SOURCES,obj.get('sourceId'))
-                    n=obj.get("count")
-                    if n is not None and (not isinstance(n,int) or not 2<=n<=9):raise ValueError("Počet barev musí být 2–9.")
-                    self.js({"palette":detect(im,n)});return
-                if path=="/api/preview":
-                    im,name=get(SOURCES,obj.get("sourceId"))
-                    result=process(im,obj["sourcePalette"],obj["targetPalette"],obj["settings"],
-                                   region_edits=obj.get("regionEdits"),paint=obj.get("paint"))
-                    labels,colors,s,png,stats=result
-                    pid=uuid.uuid4().hex
-                    names={str(k).upper():str(v)[:70] for k,v in obj.get("names",{}).items()}
-                    add(PREVIEWS,pid,(labels,colors,s,png,stats,names,Path(name).stem),3)
-                    self.js({"id":pid,"image":b64(png),"stats":stats,"settings":s});return
-                if path=="/api/export":
-                    labels,colors,s,png,stats,names,title=get(PREVIEWS,obj.get('previewId'))
-                    if obj.get("format")=="png":
-                        self.send_bytes(png,"image/png");return
-                    data,materials=export_3mf(labels,colors,s,png,names,title)
-                    self.send_bytes(data,"application/vnd.ms-package.3dmanufacturing-3dmodel+xml",
-                                    extra={"X-Mesh-Triangles":str(sum(m["triangles"] for m in materials)),"X-Mesh-Materials":str(len(materials))})
-                    return
                 if path=="/api/shutdown":
                     self.js({"ok":True})
                     threading.Thread(target=self.server.shutdown,daemon=True).start();return
-                self.js({"error":"Neznámá operace."},404)
+                result=SESSION.request(path[5:],obj) if path.startswith("/api/") else None
+                if isinstance(result, Download):
+                    self.send_bytes(result.data,result.content_type,extra=result.headers)
+                elif result is not None:
+                    self.js(result)
+                else:
+                    self.js({"error":"Neznámá operace."},404)
         except (ValueError,KeyError,TypeError,OSError) as exc:self.js({"error":str(exc)},400)
         except (BrokenPipeError,ConnectionResetError):pass
         except Exception as exc:

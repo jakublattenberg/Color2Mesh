@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
-- Added an English README and retained the Czech documentation.
-- Expanded Git ignore rules for local environments, caches, builds, private inputs, model exports and credentials.
+- Added a browser-only edition for GitHub Pages using the same conversion engine as the Windows launcher.
+- Added a manual Pages deployment workflow and build-time support for the Printables ownership meta tag.
+- Added an English README, retained the Czech documentation and expanded Git ignore rules for private inputs and local artifacts.
 
 ## 1.2.0
 

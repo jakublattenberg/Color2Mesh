@@ -1,8 +1,8 @@
 # Color2Mesh
 
-[Česká dokumentace](README.cs.md) · [Changelog](CHANGELOG.md)
+[Česká dokumentace](README.cs.md) · [Changelog](CHANGELOG.md) · [GitHub Pages and Printables publishing guide](PUBLISHING.md)
 
-Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. It runs locally on Windows and uses a Czech-language interface in your browser. Logos, illustrations and simplified portraits with distinct colours work best.
+Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. Its Czech-language interface runs in your browser, either from GitHub Pages or through a local Windows launcher. Logos, illustrations and simplified portraits with distinct colours work best.
 
 ## What it does
 
@@ -11,6 +11,10 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 - Recolours one connected region or every region of the same colour by clicking the processed preview. Undo a single edit or reset all manual edits.
 - Offers detail presets, small-island cleanup and optional contour smoothing. You can set the final dimensions, thickness, colour depth, backing and print orientation.
 - Exports a PNG preview and a 3MF assembly with named material parts. The exporter checks meshes for closure, consistent orientation, degenerate triangles and volume.
+
+## Run from a website
+
+The GitHub Pages build runs the Python conversion engine in a browser worker. It needs an internet connection to load Pyodide and its numerical and imaging packages. Images and models are processed on your device. See the [publishing guide](PUBLISHING.md) to preview the static build locally or deploy it when you are ready.
 
 ## Run on Windows
 
@@ -40,23 +44,26 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 3. Set the physical dimensions and colour depth. A depth equal to the full thickness produces a model without a backing layer. Choose **Úroveň detailu** to adjust the raster resolution and small-island threshold together.
 4. Click **Exportovat 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
 
-Processing stays in the local application server, which listens only on `127.0.0.1`. Source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
+The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
 
 ## Development and testing
 
 | Path | Purpose |
 | --- | --- |
 | `app.py` | Local HTTP server and API |
+| `conversion.py` | Shared conversion session for Windows and the browser |
 | `palette.py` | Image loading, colour classification and region edits |
 | `geometry.py` | Contours, mesh validation and 3MF packaging |
 | `web/` | Browser interface in HTML, CSS and JavaScript |
 | `tests/` | Unit tests and an end-to-end HTTP smoke test |
+| `scripts/build_pages.py` | Static GitHub Pages build |
 
 Run the unit tests from the project directory. The JavaScript syntax check uses Node.js.
 
 ```powershell
-.\.venv\Scripts\python.exe -B tests\test_core.py
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests
 node --check web\client.js
+node --check web\browser-worker.js
 ```
 
 For an end-to-end test, start the server in one terminal.

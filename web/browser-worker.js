@@ -1,0 +1,66 @@
+const runtimeUrl = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
+const uploadPath = '/tmp/color2mesh-upload';
+const downloadPath = '/tmp/color2mesh-download';
+let runtime;
+let queue = Promise.resolve();
+
+async function initialize() {
+ const {loadPyodide} = await import(runtimeUrl);
+ const pyodide = await loadPyodide();
+ await pyodide.loadPackage(['numpy', 'scipy', 'pillow', 'shapely']);
+ const modules = ['conversion.py', 'palette.py', 'geometry.py', 'browser-api.py'];
+ pyodide.FS.mkdir('/color2mesh');
+ await Promise.all(modules.map(async name => {
+  const response = await fetch(new URL('python/'+name, import.meta.url));
+  if (!response.ok) throw Error('Nelze načíst '+name);
+  pyodide.FS.writeFile('/color2mesh/'+name, new Uint8Array(await response.arrayBuffer()));
+ }));
+ pyodide.runPython(`
+import sys
+from pathlib import Path
+sys.path.insert(0, "/color2mesh")
+from shapely import constrained_delaunay_triangles
+exec(Path("/color2mesh/browser-api.py").read_text(encoding="utf-8"))
+`);
+ return {
+  fs: pyodide.FS,
+  convert: pyodide.globals.get('handle_request'),
+  maxUpload: pyodide.globals.get('MAX_UPLOAD'),
+  uploadError: pyodide.globals.get('MAX_UPLOAD_ERROR')
+ };
+}
+
+async function handle({id, operation, body, filename}) {
+ try {
+  runtime ??= initialize().catch(error => {
+   runtime = null;
+   throw Error('Převod v prohlížeči se nepodařilo načíst. '+error.message);
+  });
+  const {fs, convert, maxUpload, uploadError} = await runtime;
+  try {
+   if (operation === 'upload') {
+    if ((body instanceof Blob ? body.size : body.byteLength) > maxUpload) throw Error(uploadError);
+    const bytes = body instanceof Blob ? await body.arrayBuffer() : body;
+    fs.writeFile(uploadPath, new Uint8Array(bytes));
+   }
+   const payload = operation === 'upload' ? '{}' : JSON.stringify(body);
+   const response = JSON.parse(convert(operation, payload, filename));
+   if (response.contentType) {
+    const bytes = fs.readFile(downloadPath);
+    self.postMessage({id, ...response, bytes}, [bytes.buffer]);
+   } else {
+    self.postMessage({id, ...response});
+   }
+  } finally {
+   for (const path of [uploadPath, downloadPath]) {
+    if (fs.analyzePath(path).exists) fs.unlink(path);
+   }
+  }
+ } catch (error) {
+  self.postMessage({id, error: error.message});
+ }
+}
+
+self.onmessage = ({data}) => {
+ queue = queue.then(() => handle(data));
+};

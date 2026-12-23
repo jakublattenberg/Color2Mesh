@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const token=document.querySelector('meta[name=app-token]').content;
-const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,exporting:false,loading:false,custom:[],edits:[],painting:false};
+const token=document.querySelector('meta[name=app-token]')?.content;
+const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
 const builtin={
  portrait:[{color:'#FCFCFB',name:'White'},{color:'#0B0B0A',name:'Black'},{color:'#880203',name:'Blood Red'},{color:'#FABB8B',name:'Skin'},{color:'#888686',name:'Grey'}],
  mono:[{color:'#FFFFFF',name:'Bílá'},{color:'#000000',name:'Černá'}]
@@ -12,15 +12,52 @@ function storeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 function setTheme(theme){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='dark'?'☼':'☾';storeSet('c2m-theme',theme)}
 setTheme(storeGet('c2m-theme','dark')==='light'?'light':'dark');
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
+function toast(message){if(state.closing)return;$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
+let browserWorker, nextRequest=0;
+const pendingRequests=new Map();
+function stopBrowserWorker(message){
+ browserWorker?.terminate();
+ browserWorker=null;
+ for(const {reject} of pendingRequests.values())reject(Error(message));
+ pendingRequests.clear();
+}
+async function browserApi(operation,body,extra){
+ if(operation==='shutdown'){
+  stopBrowserWorker('Color2Mesh byl ukončen.');
+  return {ok:true};
+ }
+ if(!browserWorker){
+  browserWorker=new Worker(new URL('browser-worker.js',location.href),{type:'module'});
+  browserWorker.onmessage=({data})=>{
+   const pending=pendingRequests.get(data.id);
+   if(!pending)return;
+   pendingRequests.delete(data.id);
+   if(data.error)pending.reject(Error(data.error));
+   else if(data.bytes)pending.resolve({
+    blob:new Blob([data.bytes],{type:data.contentType}),
+    triangles:data.headers['X-Mesh-Triangles'],materials:data.headers['X-Mesh-Materials']
+   });
+   else pending.resolve(data.result);
+  };
+  browserWorker.onerror=()=>stopBrowserWorker('Převod v prohlížeči se nepodařilo spustit.');
+ }
+ const id=++nextRequest;
+ const filename=decodeURIComponent(extra['X-Filename']||'obrazek');
+ return new Promise((resolve,reject)=>{
+  pendingRequests.set(id,{resolve,reject});
+  try{browserWorker.postMessage({id,operation,body,filename})}
+  catch(error){pendingRequests.delete(id);reject(error)}
+ });
+}
 async function api(path,body={},binary=false,extra={}){
+ if(!token)return browserApi(path,body,extra);
  const isRaw=body instanceof Blob||body instanceof ArrayBuffer;
  const response=await fetch('/api/'+path,{method:'POST',headers:{'X-Color2Mesh-Token':token,'Content-Type':isRaw?'application/octet-stream':'application/json',...extra},body:isRaw?body:JSON.stringify(body)});
  if(!response.ok){let msg;try{msg=(await response.json()).error}catch{msg=response.statusText}throw Error(msg||'Chyba požadavku')}
  if(binary)return {blob:await response.blob(),triangles:response.headers.get('X-Mesh-Triangles'),materials:response.headers.get('X-Mesh-Materials')};
  return await response.json();
 }
-function busy(flag,msg='Zpracovávám…'){$('busyOverlay').hidden=!flag;$('busyLabel').textContent=msg}
+function busy(flag,msg='Zpracovávám…'){if(state.closing)return;$('busyOverlay').hidden=!flag;$('busyLabel').textContent=msg}
 function cs(v){return String(v).toUpperCase()}
 function num(v){return new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2}).format(v)}
 function sizeText(s){return [s.width,s.height,s.thickness].map(num).join(' × ')+' mm'}
@@ -107,7 +144,7 @@ $('count').onchange=async()=>{
  const requested=$('count').value;const sourceId=state.source.id;busy(true,'Detekuji barvy…');
  try{
   const result=await api('palette',{sourceId,count:requested==='auto'?null:Number(requested)});
-  if(sourceId!==state.source?.id||requested!==$('count').value)return;
+  if(state.closing||sourceId!==state.source?.id||requested!==$('count').value)return;
   $('preset').value='';rowsFromPalette(result.palette);markDirty();
  }catch(e){toast(e.message)}finally{busy(false)}
 };
@@ -170,6 +207,7 @@ $('previewImage').onclick=event=>{
  if(x>=0&&x<1&&y>=0&&y<1)updatePreview({x,y,to:$('paintTarget').value,mode:$('paintMode').value});
 };
 function syncControls(){
+ if(state.closing)return;
  const available=!!state.source, busyWithEdit=state.exporting||state.painting;
  const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading;
  $('export').disabled=!ready;$('downloadPng').disabled=!ready;$('refresh').disabled=!available||busyWithEdit;
@@ -179,13 +217,14 @@ function syncControls(){
  syncPaintControls();
 }
 function markDirty(){
+ if(state.closing)return;
  state.dirty=true;state.rev++;syncControls();renderDiagram();
  clearTimeout(state.timer);if(!state.source||state.exporting||state.painting)return;
  state.timer=setTimeout(updatePreview,300);
 }
 async function updatePreview(paint=null){
  clearTimeout(state.timer);
- if(!state.source||state.exporting||state.loading||state.painting)return;
+ if(state.closing||!state.source||state.exporting||state.loading||state.painting)return;
  const rev=state.rev;const sourceId=state.source.id;const settings=currentSettings();
  try{validateSettings(settings)}catch(e){$('exportStatus').textContent=e.message;busy(false);syncControls();return}
  if(state.rows.length<1)return;
@@ -197,12 +236,12 @@ async function updatePreview(paint=null){
   if(state.edits.length||paint)request.regionEdits=state.edits;
   if(paint)request.paint=paint;
   const result=await api('preview',request);
-  if(sourceId!==state.source?.id)return;
+  if(state.closing||sourceId!==state.source?.id)return;
   if(paint)state.edits=result.stats.recolor.edits;
   if(rev!==state.rev)return;
   state.preview=result;state.dirty=false;showImage();renderStats(result);
   if(paint&&!result.stats.recolor.changed)toast('Oblast už má vybraný filament.');
- }catch(e){if(rev===state.rev){toast(e.message);$('exportStatus').textContent=e.message}}
+ }catch(e){if(!state.closing&&rev===state.rev){toast(e.message);$('exportStatus').textContent=e.message}}
  finally{
   if(paint)state.painting=false;
   if(rev===state.rev){busy(false);syncControls()}
@@ -228,9 +267,11 @@ function renderStats(p){
  $('exportStatus').textContent='Náhled odpovídá materiálům. 3MF bude při exportu zkontrolován.';
 }
 async function loadSource(request){
- if(state.loading||state.exporting||state.painting)return;state.loading=true;state.rev++;clearTimeout(state.timer);busy(true,'Načítám obrázek…');syncControls();
+ if(state.closing||state.loading||state.exporting||state.painting)return;state.loading=true;state.rev++;clearTimeout(state.timer);
+ busy(true,!token&&!browserWorker?'Spouštím převod v prohlížeči…':'Načítám obrázek…');syncControls();
  try{
   const result=await request();
+  if(state.closing)return;
   state.source=result;state.preview=null;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
@@ -281,20 +322,30 @@ $('refresh').onclick=()=>{state.rev++;state.dirty=true;syncControls();updatePrev
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function exportName(ext,settings){let s=state.source.name.replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_');return s+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
 async function save(format){
- if(!state.preview||state.dirty||state.exporting||state.painting)return;
+ if(state.closing||!state.preview||state.dirty||state.exporting||state.painting)return;
  const filename=exportName(format,state.preview.settings);state.exporting=true;syncControls();busy(true,format==='3mf'?'Vytvářím a kontroluji 3D geometrii…':'Ukládám náhled…');
  try{
   const result=await api('export',{previewId:state.preview.id,format},true);
+  if(state.closing)return;
   downloadBlob(result.blob,filename);
   if(format==='3mf'){$('validity').textContent='Geometrie ověřena';$('exportStatus').textContent='3MF vytvořen: '+result.materials+' dílů, '+Number(result.triangles).toLocaleString('cs-CZ')+' trojúhelníků.'}
   toast(format==='3mf'?'3MF vytvořen a předán prohlížeči ke stažení.':'PNG předán prohlížeči ke stažení.');
- }catch(e){toast(e.message);$('exportStatus').textContent=e.message}
- finally{state.exporting=false;busy(false);syncControls();if(state.dirty)markDirty();else if(format==='3mf'&&$('exportStatus').textContent.startsWith('3MF vytvořen'))$('validity').textContent='Geometrie ověřena'}
+ }catch(e){if(!state.closing){toast(e.message);$('exportStatus').textContent=e.message}}
+ finally{
+  state.exporting=false;
+  if(!state.closing){
+   busy(false);syncControls();
+   if(state.dirty)markDirty();
+   else if(format==='3mf'&&$('exportStatus').textContent.startsWith('3MF vytvořen'))$('validity').textContent='Geometrie ověřena';
+  }
+ }
 }
 $('export').onclick=()=>save('3mf');$('downloadPng').onclick=()=>save('png');
 $('quit').onclick=async()=>{
- if(!confirm('Ukončit Color2Mesh?'))return;
- await api('shutdown',{});
+ if(state.closing||!confirm('Ukončit Color2Mesh?'))return;
+ state.closing=true;
+ try{await api('shutdown',{})}
+ catch(error){state.closing=false;toast(error.message);return}
  clearTimeout(state.timer);
  clearTimeout(toast.timer);
  state.rev++;

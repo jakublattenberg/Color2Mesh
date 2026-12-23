@@ -1,15 +1,17 @@
 # Color2Mesh – pravidla pro další vývoj
 
-Color2Mesh je lokální aplikace pro Windows. Převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro FDM tisk. Příkazy spouštějte ze složky `Color2Mesh`, kde je `app.py`. Uživatelský postup je česky v `README.cs.md` a anglicky v `README.md`. Výsledky původního ověření verze 1.0 jsou v `TEST_RESULTS.md`.
+Color2Mesh převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro FDM tisk. Funguje s lokálním serverem na Windows i jako statická webová aplikace. Příkazy spouštějte ze složky `Color2Mesh`, kde je `app.py`. Uživatelský postup je česky v `README.cs.md` a anglicky v `README.md`. Výsledky původního ověření verze 1.0 jsou v `TEST_RESULTS.md`.
 
 ## Architektura a tok dat
 
 | Soubor | Odpovědnost |
 | --- | --- |
-| `app.py` | Lokální HTTP server na `127.0.0.1`, statické soubory a JSON/binární API. Ověřuje hlavičku Host a u požadavků POST token vložený do HTML. Zdrojové obrázky a výsledky náhledu drží v oddělených paměťových úložištích, každé má kapacitu tří položek. Přístup k API je uvnitř společného zámku. |
+| `app.py` | Lokální HTTP server na `127.0.0.1`, statické soubory a JSON/binární API. Ověřuje hlavičku Host a u požadavků POST token vložený do HTML. Přístup k API je uvnitř společného zámku. |
+| `conversion.py` | Společné převodní operace serveru a webového workeru. Zdrojové obrázky a výsledky náhledu drží v oddělených paměťových úložištích, každé má kapacitu tří položek. |
 | `palette.py` | Načítá obrázky přes Pillow, aplikuje orientaci EXIF a skládá průhlednost na bílou. Rozpoznává paletu, přiřazuje pixely podle vzdálenosti v prostoru Lab, aplikuje cílové barvy, čistí malé čtyřsouvislé oblasti, aplikuje ruční přebarvení a opravuje diagonální dotyky voláním `geometry.resolve_corners`. Vrací rastr indexů materiálů, barvy, ověřená nastavení, PNG a statistiky. |
 | `geometry.py` | Z materiálového rastru sestaví obrysy s otvory, trianguluje je pomocí Shapely 2.1+ a GEOS, vytvoří uzavřenou síť každého materiálu a zapíše 3MF Core. Obsahuje i náhradní triangulaci přes GEOS C API pro Linux. |
 | `web/index.html`, `web/style.css`, `web/client.js` | České rozhraní bez frameworku. Klient spravuje vstup, paletu, rozměry, náhled a stahování. Motiv a vlastní palety ukládá do `localStorage` pro danou adresu a port. |
+| `web/browser-worker.js`, `web/browser-api.py`, `scripts/build_pages.py` | Statická sestava pro GitHub Pages načítá Pyodide ve workeru a předává převody společným operacím. Nasazení je ruční. |
 | `tests/test_core.py`, `tests/api_smoke.py` | Testy jádra přes `unittest` a integrační ověření přes spuštěný HTTP server. |
 | `Spustit_Color2Mesh.cmd`, `Vytvorit_EXE.cmd` | Spuštění na Windows s existujícím nebo novým `.venv` a volitelné sestavení přes PyInstaller. Závislosti aplikace jsou v `requirements.txt`. |
 
@@ -20,8 +22,8 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 ## Co zachovat
 
 - Úpravy dělejte v příslušné vrstvě a v rozsahu konkrétního požadavku. Zachovejte výchozí hodnoty, stávající pracovní postup a vzhled včetně světlého a tmavého motivu. Uživatelské rozhraní udržujte v češtině, návody v obou jazykových verzích a textové soubory v UTF-8.
-- Změny ukládejte do Gitu po ucelených a ověřených krocích. Uživatelské verze číslujte v `app.py` a označujte odpovídajícím tagem ve tvaru `vMAJOR.MINOR.PATCH`. Nové zpětně kompatibilní funkce zvyšují číslo MINOR a opravy v rámci vydání číslo PATCH.
-- Zachovejte lokální provoz a kontrolu Host a tokenu. Dodržujte omezení vstupu 35 MB a 40 Mpx, limit 1400 px na delší straně před opravou rohů a limit milionu hran mezi materiály. Změnu limitů odůvodněte měřením nebo konkrétním požadavkem.
+- Změny ukládejte do Gitu po ucelených a ověřených krocích. Uživatelské verze číslujte v `conversion.py` a označujte odpovídajícím tagem ve tvaru `vMAJOR.MINOR.PATCH`. Nové zpětně kompatibilní funkce zvyšují číslo MINOR a opravy v rámci vydání číslo PATCH.
+- V obou režimech zpracovávejte obrázky na zařízení uživatele a zachovejte kontrolu Host a tokenu pro lokální HTTP server. Dodržujte omezení vstupu 35 MB a 40 Mpx, limit 1400 px na delší straně před opravou rohů a limit milionu hran mezi materiály. Změnu limitů odůvodněte měřením nebo konkrétním požadavkem.
 - Zdrojová barva určuje přiřazení pixelů a cílová barva představuje filament. Stejné cílové barvy sdílejí jeden materiál. Automatická detekce a zpracování podporují i jednobarevný vstup. Samostatný podklad může přidat až desátý materiál. Při shodné barvě podkladu a filamentu vzniká společná síť. Plná hloubka probarvení znamená model bez podkladu.
 - Náhled, statistiky materiálů a 3MF odvozujte ze stejného zpracovaného stavu. Export pracuje s rastrem, který může být po opravě diagonálních dotyků jemnější než PNG. Chování zachovejte i při rychlé změně nastavení.
 - Při změnách geometrie zachovejte otvory, společná rozhraní materiálů, přesné rozměry v milimetrech a orientaci bez zrcadlení. Síť každého dílu musí být uzavřená, se souhlasnou orientací ploch a bez degenerovaných trojúhelníků. Ověřujte objem jednotlivých materiálů i celého modelu. Export má jednu sestavu s pojmenovanými materiálovými díly.
@@ -39,8 +41,9 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 Použijte existující `.venv`. Test jádra ani kontrola syntaxe JavaScriptu nepotřebují běžící server.
 
 ```powershell
-.\.venv\Scripts\python.exe -B tests\test_core.py
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests
 node --check web\client.js
+node --check web\browser-worker.js
 ```
 
 Spusťte testovací server v samostatném terminálu. Pokud je port obsazený, zvolte jiný nebo použijte `--port 0` a převezměte adresu z výpisu.
