@@ -262,7 +262,6 @@ const filamentUI = (() => {
   const canPreserve = !automatic && !!state.source &&
    ($('count').value === 'auto' || count === uniqueTargets().length);
   $('preserveRegionsOption').hidden = !canPreserve;
-  if (!canPreserve) $('preserveRegions').checked = false;
   $('preserveRegions').disabled = blocked;
   $('detectColors').disabled = blocked || (!automatic && !available);
   $('count').disabled = blocked;
@@ -271,7 +270,7 @@ const filamentUI = (() => {
   $('restoreFilamentPalette').disabled = blocked || !state.filamentBaseline;
   if (!state.source) status('filamentCapacity', 'filamentSourceNeeded');
   else if (!available) status('filamentCapacity', 'filamentNoCandidates');
-  else if ($('preserveRegions').checked) {
+  else if (canPreserve && $('preserveRegions').checked) {
    if (matched > matchSlots) status('filamentCapacity', 'filamentMatchShortage', matched, matchSlots);
    else status('filamentCapacity');
   }
@@ -585,7 +584,7 @@ const filamentUI = (() => {
   $('clearFilamentFilters').onclick = () => {clearFilters(); refreshFilters()};
   $('openFilamentLibrary').onclick = () => $('filamentLibraryDialog').showModal();
   $('detectColors').onclick = () => $('filamentMode').value === 'auto' ? detectPalette($('count').value) :
-   autoAssign($('preserveRegions').checked ? 'match' : 'adapt');
+   autoAssign(!$('preserveRegionsOption').hidden && $('preserveRegions').checked ? 'match' : 'adapt');
   $('preserveRegions').onchange = sync;
   $('resetColoring').onclick = async () => {
    if (await detectPalette('auto', {reset:true})) status('filamentStatus', 'coloringReset');

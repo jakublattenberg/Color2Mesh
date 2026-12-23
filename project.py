@@ -84,6 +84,10 @@ def checked_view(view):
         if mode not in DETECTION_MODES:
             raise UserError("invalidProject")
         result["detectionMode"] = mode
+    if "preserveRegions" in view:
+        if not isinstance(view["preserveRegions"], bool):
+            raise UserError("invalidProject")
+        result["preserveRegions"] = view["preserveRegions"]
     if type(result["zoom"]) not in (int, float) or not .5 <= result["zoom"] <= 32:
         raise UserError("invalidProject")
     if result["paintTarget"] != "":

@@ -1,11 +1,11 @@
-# GitHub Pages a Printables Apps
+# Publikování na GitHub Pages
 
 ## První veřejné vydání
 
-V rozhraní se vydání jmenuje **Color2Mesh 1**. Sestavení má číslo `1.13.2`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
+V rozhraní se vydání jmenuje **Color2Mesh 1**. Sestavení má číslo `1.14.0`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
 
 - Pro zveřejnění jako open source potvrďte licenci kódu. Podmínky přibaleného katalogu a Pillow platí samostatně. [Licence repozitáře na GitHubu](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
-- Pro náhledy na Printables použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.png`](web/color2mesh-logo.png).
+- Pro náhledy v GitHub repozitáři použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.png`](web/color2mesh-logo.png).
 - Do popisu lze použít tento anglický text.
 
   > Convert illustrations and flat artwork into multicolor 3MF models for 3D printing. Match colors to real filaments, fine-tune regions or individual pixels, and save an editable project. Image conversion runs locally in the browser.
@@ -30,14 +30,13 @@ V kořeni projektu spusťte místní statický server.
 
 Otevřete [místní webovou verzi](http://127.0.0.1:8788/). Vyzkoušejte vestavěný obrázek, vlastní soubor a stažení PNG a 3MF. První převod načte knihovny z internetu a service worker je uloží pro další práci bez připojení. Při každém vydání aktualizujte verzi mezipaměti v `offline.js`.
 
-Pro kontrolu projektové adresy spusťte statický server o složku výš a otevřete stránku pod cestou `/Color2Mesh/`. Po prvním převodu obnovte stránku bez internetu a ověřte, že znovu vytvoří náhled i 3MF.
+Pro kontrolu projektové adresy použijte export verzovaných souborů do dočasné složky `Color2Mesh`. Statický server spusťte nad touto složkou a otevřete cestu `/Color2Mesh/`. Po prvním převodu obnovte stránku bez internetu a ověřte, že znovu vytvoří náhled i 3MF.
+
+## Obsah veřejného repozitáře
+
+Přehled verzovaných cest vypíše `git ls-tree -r --name-only HEAD`. Patří sem zdrojový kód, dokumentace, testy, skripty pro Windows, přibalený katalog s licencí, knihovna Pillow, logo a vestavěná ukázka. Osobní fotografie, soubory projektů, modely, zálohy filamentů, virtuální prostředí a přihlašovací údaje patří mimo repozitář.
 
 ## Až bude schválené zveřejnění
 
 1. V repozitáři na GitHubu vyberte **Settings → Pages → Deploy from a branch → main → / (root)**. GitHub Pages použije `index.html` z kořene repozitáře. Soubor `.nojekyll` zajišťuje obsluhu statických souborů přímo z větve. Po aktivaci se další změny nahrané do `main` nasazují automaticky. Adresu uvidíte v nastavení Pages, u projektového webu obvykle ve tvaru `https://<vlastník>.github.io/<repozitář>/`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Statické soubory a .nojekyll](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site#static-site-generators)
    Po nasazení zopakujte rychlý převod a stažení 3MF z veřejné HTTPS adresy.
-2. Na Printables použijte **Add app**. Vyplňte název, adresu funkční webové aplikace, popis, kategorii a cenu. Přidejte náhledové obrázky. Přímý odkaz na stažení ani odkaz na obchod s aplikacemi pro pole **App URL** použít nelze. Přihlášku zadává autor nástroje. [Zpráva o spuštění Printables Apps](https://3dprinting.com/news/printables-apps-launches-as-a-new-home-for-browser-based-3d-printing-tools/)
-3. V Printables zvolte ověření pomocí HTML meta tagu. Vložte tag `printables:app` s hodnotou od Printables do části `<head>` v kořenovém `index.html`. Po nahrání této změny do `main` počkejte na nasazení aktualizované stránky.
-4. V Printables spusťte **Verify** a poté odešlete přihlášku ke schválení. Ověřovací tag ponechte na veřejné stránce. Podle popisu služby se ověření kontroluje průběžně. [Podmínky ověřování Printables Apps](https://3druck.com/en/programs/printables-launches-app-catalog-for-web-tools-related-to-3d-printing-38167727/)
-
-Oficiální [oznámení Printables](https://www.printables.com/article/introducing-apps-a-new-home-for-3d-printing-tools-0dByyy5) při kontrole vracelo HTTP 403. Kroky k přihlášce vycházejí ze zveřejněných popisů této funkce.

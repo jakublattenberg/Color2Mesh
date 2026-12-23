@@ -3,7 +3,7 @@
 // Each pair contains the Czech and English text.
 const translations = {
  filamentTools: ['Katalog a párování filamentů', 'Filament catalog and matching'],
- palettesAndFilaments: ['Palety a filamenty', 'Palettes and filaments'],
+ palettes: ['Palety', 'Palettes'],
  currentPalette: ['Aktuální paleta', 'Current palette'],
  applyPalette: ['Použít paletu', 'Apply palette'],
  deletePalette: ['Smazat uloženou paletu', 'Delete saved palette'],

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs" data-theme="dark">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Convert images into multicolor 3MF models for 3D printing. Match real filament colours and refine the result in your browser.">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.13.2">1</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.14.0">1</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -23,7 +23,7 @@
       <input id="projectInput" type="file" accept=".c2m" hidden>
     </div>
     <div class="canvas-card">
-      <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Náhled" data-i18n-aria-label="preview"><button id="processedTab" class="selected" data-i18n="processed">Výsledek</button><button id="originalTab" data-i18n="original">Originál</button></div><div class="zoom"><button id="zoomOut" aria-label="Zmenšit náhled" data-i18n-aria-label="zoomOut">−</button><button id="zoomFit" title="Přizpůsobit" data-i18n="fit" data-i18n-title="fit">Přizpůsobit</button><button id="zoomIn" aria-label="Zvětšit náhled" data-i18n-aria-label="zoomIn">＋</button></div></div>
+      <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Náhled" data-i18n-aria-label="preview"><button id="processedTab" class="selected" aria-pressed="true" data-i18n="processed">Výsledek</button><button id="originalTab" aria-pressed="false" data-i18n="original">Originál</button></div><div class="zoom"><button id="zoomOut" aria-label="Zmenšit náhled" data-i18n-aria-label="zoomOut">−</button><button id="zoomFit" title="Přizpůsobit" data-i18n="fit" data-i18n-title="fit">Přizpůsobit</button><button id="zoomIn" aria-label="Zvětšit náhled" data-i18n-aria-label="zoomIn">＋</button></div></div>
       <div class="canvas-area" id="dropArea">
         <div id="empty" class="empty"><div class="upload-mark" aria-hidden="true"><span>↥</span></div><h2 data-i18n="dropImage">Přetáhněte sem obrázek</h2><p data-i18n="formats">PNG, JPG, WEBP, BMP nebo TIFF</p><button class="primary" id="emptyUpload" data-i18n="chooseFile">Vybrat soubor</button></div>
         <div class="image-stage" id="stage" hidden><div class="preview-frame">
@@ -37,8 +37,8 @@
       <div class="canvas-footer"><span id="previewInfo" data-i18n="noImage">Není načten žádný obrázek</span><button id="downloadPng" class="link-btn" disabled data-i18n="png">Uložit PNG náhled ↓</button></div>
     </div>
     <section class="summary-card">
-      <div class="summary-title"><h2 data-i18n="resultModel">Výsledný model</h2><span id="validity" class="muted" data-i18n="waitingImage">Čeká na obrázek</span></div>
-      <div class="metrics"><div><span data-i18n="dimensions">Rozměry</span><strong id="metricSize">300 × 300 × 2 mm</strong></div><div><span data-i18n="materials">Materiály</span><strong id="metricColors">—</strong></div><div><span data-i18n="volume">Objem modelu</span><strong id="metricVolume">—</strong></div><div><span data-i18n="resolution">Rozlišení</span><strong id="metricGrid">—</strong></div></div>
+      <div class="summary-title"><h2 data-i18n="resultModel">Výsledný model</h2><span id="validity" class="muted" role="status" data-i18n="waitingImage">Čeká na obrázek</span></div>
+      <div class="metrics"><div><span data-i18n="dimensions">Rozměry</span><strong id="metricSize">200 × 200 × 1 mm</strong></div><div><span data-i18n="materials">Materiály</span><strong id="metricColors">—</strong></div><div><span data-i18n="volume">Objem modelu</span><strong id="metricVolume">—</strong></div><div><span data-i18n="resolution">Rozlišení</span><strong id="metricGrid">—</strong></div></div>
       <div id="materialList" class="material-list" hidden></div>
       <p id="filamentBudget" class="muted" role="status" hidden></p>
       <div id="warning" class="warning" hidden></div>
@@ -62,7 +62,7 @@
         <p id="detectionHelp" class="hint"></p>
       </div>
       <div class="field-row"><label for="count" data-i18n="colorCount">Počet barev</label><select id="count"><option value="auto" selected data-i18n="auto">Automaticky</option><option value="2">2 barvy</option><option value="3">3 barvy</option><option value="4">4 barvy</option><option value="5">5 barev</option><option value="6">6 barev</option><option value="7">7 barev</option><option value="8">8 barev</option><option value="9">9 barev</option></select></div>
-      <label id="preserveRegionsOption" class="check" hidden><input id="preserveRegions" type="checkbox"> <span data-i18n="preserveRegions">Zachovat stávající oblasti a přebarvení</span></label>
+      <label id="preserveRegionsOption" class="check" hidden><input id="preserveRegions" type="checkbox" checked> <span data-i18n="preserveRegions">Zachovat stávající oblasti a přebarvení</span></label>
       <div class="panel-actions palette-actions">
         <button id="detectColors" class="primary" disabled data-i18n="applyColoring">Použít obarvení</button>
         <button id="resetColoring" class="small-btn" disabled data-i18n="resetColoring" data-i18n-title="resetColoringHint">Obnovit automatické obarvení</button>
@@ -113,18 +113,18 @@
       </div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2 data-i18n="palettesAndFilaments">Palety a filamenty</h2></div>
+      <div class="panel-head"><h2 data-i18n="palettes">Palety</h2></div>
       <div class="field-row"><label for="preset" data-i18n="palette">Paleta barev</label><select id="preset"><option value="" data-i18n="currentPalette">Aktuální paleta</option><option value="portrait" data-i18n="portrait">Portrét – 5 barev</option><option value="mono" data-i18n="mono">Černá a bílá</option></select></div>
       <div class="panel-actions palette-actions"><button id="applyPalette" class="small-btn" disabled data-i18n="applyPalette">Použít paletu</button><button id="savePalette" class="small-btn" disabled data-i18n="savePalette">Uložit paletu</button><button id="deletePalette" class="small-btn" disabled data-i18n="deletePalette">Smazat uloženou paletu</button></div>
     </section>
     <section class="panel">
       <div class="panel-head"><h2 data-i18n="modelDimensions">Rozměry modelu</h2><span class="muted">mm</span></div>
-      <div class="two-fields"><label><span data-i18n="width">Šířka</span> <input id="width" type="number" value="300" min="1" max="2000" step="1"></label><label><span data-i18n="height">Výška</span> <input id="height" type="number" value="300" min="1" max="2000" step="1"></label></div>
+      <div class="two-fields"><label><span data-i18n="width">Šířka</span> <input id="width" type="number" value="200" min="1" max="2000" step="0.01"></label><label><span data-i18n="height">Výška</span> <input id="height" type="number" value="200" min="1" max="2000" step="0.01"></label></div>
       <label class="check"><input id="lockAspect" type="checkbox" checked> <span data-i18n="lockAspect">Zachovat poměr stran</span></label>
-      <div class="two-fields"><label><span data-i18n="thickness">Tloušťka</span> <input id="thickness" type="number" value="2" min="0.05" max="100" step="0.1"></label><label><span data-i18n="depth">Hloubka probarvení</span> <input id="depth" type="number" value="1" min="0.05" max="100" step="0.1"></label></div>
+      <div class="two-fields"><label><span data-i18n="thickness">Tloušťka</span> <input id="thickness" type="number" value="1" min="0.05" max="100" step="0.05"></label><label><span data-i18n="depth">Hloubka probarvení</span> <input id="depth" type="number" value="0.6" min="0.05" max="100" step="0.05"></label></div>
       <div class="section-line"></div>
       <label for="backChoice" data-i18n="backColor">Barva zadní strany</label><div class="back-color"><i class="chip-color" id="backSwatch" aria-hidden="true"></i><select id="backChoice" disabled><option value="" data-i18n="backingNoPalette">Nejprve načtěte obrázek</option></select><code id="backHex">—</code></div>
-      <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Probarvení: 1 mm</span><span id="backLabel">Podklad: 1 mm</span></div></div>
+      <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Probarvení: 0,6 mm</span><span id="backLabel">Podklad: 0,4 mm</span></div></div>
       <div class="two-fields frame-fields">
         <label><span data-i18n="frameWidth">Rámeček (mm)</span><input id="frameWidth" type="number" min="0" step="0.1" value="0"></label>
         <label><span data-i18n="frameColor">Barva rámečku</span><select id="frameColor" disabled><option value="" data-i18n="backingNoPalette">Nejprve načtěte obrázek</option></select></label>

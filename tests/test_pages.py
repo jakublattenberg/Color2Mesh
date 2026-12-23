@@ -35,6 +35,10 @@ class PagesBuildTests(unittest.TestCase):
         self.assertIn("'web/color2mesh-logo.png'", offline)
         self.assertNotIn('name="app-token"', index)
         self.assertIn("<!-- Local app token -->", index)
+        csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', index).group(1)
+        self.assertIn("style-src 'self'", csp)
+        self.assertIn("frame-src 'none'", csp)
+        self.assertNotIn("'unsafe-inline'", csp)
 
     def test_browser_pillow_comes_from_the_verified_local_wheel(self):
         worker = (ROOT / "web/browser-worker.js").read_text(encoding="utf-8")

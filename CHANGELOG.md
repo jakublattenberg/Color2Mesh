@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.0 · Public version 1
+
+- Set the longest side of newly loaded images to 200 mm and the initial thickness and colour depth to 1 mm and 0.6 mm.
+- Enabled region-preserving filament matching by default and simplified the Palettes panel.
+- Aligned controls, improved keyboard and screen-reader feedback, and tightened the web content policy for the GitHub Pages release.
+
 ## 1.13.2 · Public version 1
 
 - Added spacing between the colour detection selector and its help text.

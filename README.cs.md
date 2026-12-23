@@ -2,15 +2,17 @@
 
 <img src="web/color2mesh-logo.png" alt="Logo Color2Mesh" width="72" height="72">
 
-[English documentation](README.md) · [Přehled změn](CHANGELOG.md) · [GitHub Pages a Printables](PUBLISHING.md)
+[English documentation](README.md) · [Přehled změn](CHANGELOG.md) · [GitHub Pages](PUBLISHING.md)
 
 Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FDM tisk.
+
+Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 1 mm a hloubka probarvení 0,6 mm.
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
 ## Spuštění v prohlížeči
 
-GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. První převod spusťte online, aby si prohlížeč pro další práci bez internetu uložil aplikaci, Pyodide a potřebné knihovny. Mezipaměť i knihovna filamentů patří k profilu prohlížeče a použité adrese. Obrázky i modely se zpracovávají ve vašem zařízení. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages a Printables](PUBLISHING.md).
+GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. První převod spusťte online, aby si prohlížeč pro další práci bez internetu uložil aplikaci, Pyodide a potřebné knihovny. Mezipaměť i knihovna filamentů patří k profilu prohlížeče a použité adrese. Obrázky i modely se zpracovávají ve vašem zařízení. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages](PUBLISHING.md).
 
 ## Spuštění na Windows
 
@@ -63,8 +65,8 @@ Projekt ukládá vybranou metodu. **Obnovit automatické obarvení** vrátí re�
 
 1. V první části nastavení zvolte zdroj barev **Automaticky**, **Podle výrobce** nebo **Podle vlastní palety** a nastavte počet barev. Vlastní zdroj může být celá knihovna, pojmenovaná sada nebo uložená paleta. Filtr výrobců zužuje materiály a oba výběry pak zužují nabídku produktových řad. Prázdný výběr zahrnuje všechny dostupné hodnoty.
 2. Tlačítko **Použít obarvení** zredukuje originál na zvolený počet barev bez ditheringu. Pokud zdroj filamentů nabízí méně různých odstínů, použije dostupný počet.
-3. Chcete-li zachovat rozdělení ploch i ruční přebarvení, ponechte současný nebo automatický počet barev, zaškrtněte **Zachovat stávající oblasti a přebarvení** a stiskněte **Použít obarvení**. Párování používá CIEDE2000 a pro různé skupiny materiálů vybírá různé HEX odstíny. Rozbalením řádku otevřete porovnání barev, odchylku ΔE₀₀ a alternativy. Barvu můžete uzamknout proti přepočítání. **Obnovit původní paletu** vrátí i ruční úpravy z doby před přepočtem. **Obnovit automatické obarvení** nastaví automatický zdroj a počet barev a odstraní zámky i ruční přebarvení.
-4. Tlačítko **Spravovat filamenty a sady** otevře samostatný dialog. Zde přidáte filamenty, zaškrtáte členy sady nebo sadu zkopírujete. Při filtrování knihovny na sadu se nové položky přidají i do ní. Knihovnu lze přenést jako JSON. Uložené barevné palety můžete použít, uložit nebo odebrat v části **Palety a filamenty**.
+3. Volba **Zachovat stávající oblasti a přebarvení** je výchozí, pokud počet barev odpovídá aktuální paletě nebo je nastavený automaticky. Tlačítko **Použít obarvení** v tomto režimu spáruje odstíny pomocí CIEDE2000 a pro různé skupiny materiálů vybírá různé HEX odstíny. Rozbalením řádku otevřete porovnání barev, odchylku ΔE₀₀ a alternativy. Barvu můžete uzamknout proti přepočítání. **Obnovit původní paletu** vrátí i ruční úpravy z doby před přepočtem. **Obnovit automatické obarvení** nastaví automatický zdroj a počet barev a odstraní zámky i ruční přebarvení.
+4. Tlačítko **Spravovat filamenty a sady** otevře samostatný dialog. Zde přidáte filamenty, zaškrtáte členy sady nebo sadu zkopírujete. Při filtrování knihovny na sadu se nové položky přidají i do ní. Knihovnu lze přenést jako JSON. Uložené barevné palety můžete použít, uložit nebo odebrat v části **Palety**.
 5. Při výběru konkrétního počtu barev náhled ukáže, kolik filamentů model vůči této hodnotě skutečně využívá.
 
 Přibalený katalog obsahuje aktivní PLA a PETG varianty s jedním referenčním HEX od výrobců Anycubic, Aurapol, Bambu Lab, Creality, ELEGOO, eSUN, Fiberlogy, Polymaker, Prusament, Snapmaker a SUNLU a také PLA od Panchromy. Aktualizaci katalogu provádí správce projektu při vydání. Katalog a knihovna fungují i bez připojení.

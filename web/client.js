@@ -322,7 +322,11 @@ function showImage(){
  const data=state.mode==='original'||!state.preview?state.source.original:pixels?pixelView.image:state.preview.image;
  const img=$('previewImage');const src='data:image/png;base64,'+data;if(img.src!==src)img.src=src;else fitImage();
  img.classList.toggle('pixel-preview',pixels);
- $('processedTab').classList.toggle('selected',state.mode==='processed');$('originalTab').classList.toggle('selected',state.mode==='original');
+ for(const [mode,id] of [['processed','processedTab'],['original','originalTab']]){
+  const active=state.mode===mode;
+  $(id).classList.toggle('selected',active);
+  $(id).setAttribute('aria-pressed',String(active));
+ }
  syncPaintControls();
 }
 function fitImage(){
@@ -479,13 +483,15 @@ function syncControls(){
  const available=!!state.source, busyWithEdit=state.exporting||state.painting;
  const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading&&!state.detecting;
  const pending=pixelRefreshPending();
+ $('originalTab').disabled=$('processedTab').disabled=!available;
  $('export').disabled=!ready||pending;$('downloadPng').disabled=!ready||pending;
  $('refresh').disabled=!available||busyWithEdit||state.loading||!!state.detecting;
  $('saveProject').disabled=!ready;$('openProject').disabled=busyWithEdit||state.loading;
  $('count').disabled=!available||busyWithEdit||state.loading;$('preset').disabled=busyWithEdit||state.loading||!!state.detecting;
  $('applyPalette').disabled=!available||!$('preset').value||$('preset').disabled;
  $('sample').disabled=busyWithEdit||state.loading;$('upload').disabled=busyWithEdit||state.loading;
- $('validity').textContent=t(pending?'pixelRefresh':ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
+ const validity=t(pending?'pixelRefresh':ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
+ if($('validity').textContent!==validity)$('validity').textContent=validity;
  syncPaintControls();
  filamentUI.sync();
 }
@@ -576,7 +582,7 @@ function restoreProject({source,project,preview}){
  $('detectionMode').value=view.detectionMode||'balanced';
  renderDetectionHelp();
  filamentUI.setMode(filamentView?.mode||'auto');
- $('preserveRegions').checked=false;
+ $('preserveRegions').checked=view.preserveRegions??true;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]??0);
  state.frameColor=preview.settings.frameColor;
@@ -608,11 +614,12 @@ async function loadSource(request,demo=false,project=false){
   if(state.closing)return;
   resetSelection();clearPixelDraft();
   state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
-  $('preserveRegions').checked=false;
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
   renderFileMeta();setColorCount('auto');setAppliedPreset('');
-  if($('lockAspect').checked){let w=Number($('width').value)||300;let h=w*result.height/result.width;if(h>2000){h=2000;w=h*result.width/result.height}$('width').value=Math.max(1,w).toFixed(2);$('height').value=Math.max(1,h).toFixed(2)}
+  const scale=Number($('width').defaultValue)/Math.max(result.width,result.height);
+  $('width').value=Math.max(1,result.width*scale).toFixed(2);
+  $('height').value=Math.max(1,result.height*scale).toFixed(2);
   rowsFromPalette(palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
   $('frameFootprint').hidden=true;$('filamentBudget').hidden=true;
   state.loading=false;markDirty();return;
@@ -714,7 +721,8 @@ function projectState(){
  return {settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),
  filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,setId:$('filamentSet').value,limit:Number(count)||9},view:{
   demo:state.source.demo,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
-  autoIsland:$('autoIsland').checked,count,detectionMode:$('detectionMode').value,preset:preset.startsWith('custom:')?'':preset,
+  autoIsland:$('autoIsland').checked,count,detectionMode:$('detectionMode').value,preserveRegions:$('preserveRegions').checked,
+  preset:preset.startsWith('custom:')?'':preset,
   detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,
   paintMode:$('paintMode').value,paintTarget:$('paintTarget').value
  }};

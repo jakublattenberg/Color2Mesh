@@ -2,9 +2,11 @@
 
 <img src="web/color2mesh-logo.png" alt="Color2Mesh logo" width="72" height="72">
 
-[Česká dokumentace](README.cs.md) · [Changelog](CHANGELOG.md) · [GitHub Pages and Printables publishing guide](PUBLISHING.md)
+[Česká dokumentace](README.cs.md) · [Changelog](CHANGELOG.md) · [GitHub Pages publishing guide](PUBLISHING.md)
 
 Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. Its English and Czech interface runs in your browser, either from GitHub Pages or through a local Windows launcher. Logos, illustrations and simplified portraits with distinct colours work best.
+
+New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
 ## What it does
 
@@ -70,8 +72,8 @@ The project saves the selected method. **Restore automatic colouring** returns t
 
 1. At the top of settings, choose **Automatically**, **From manufacturers**, or **From my palette**, and set the colour count. The last option accepts your filament library, a named set or a saved colour palette. Manufacturer filters narrow the material and product-line choices, and material selections narrow the product-line choices again. An empty filter includes all available values.
 2. Select **Apply colouring** to reduce the original image to the selected count without dithering. When a filament source offers fewer distinct shades, the app uses the available count.
-3. To keep the current layout and manual recolouring, retain the current colour count or choose **Automatically** for the count, then check **Keep existing regions and recolouring** and select **Apply colouring**. Matching minimizes CIEDE2000 difference and assigns a distinct HEX to each material group. Expand a row to compare swatches, check ΔE₀₀, and choose an alternative. Lock any row you want to keep across recalculations. **Restore original palette** brings back the palette and manual edits from before adaptation. **Restore automatic colouring** resets the source, count, colour locks, and manual recolouring.
-4. Open **Manage filaments and sets** to add filament, assemble a named set with checkboxes, or copy a set. When the library is filtered to a set, new filaments are also added to that set. Export a JSON backup to transfer the library. Import merges items and sets by ID. Save, apply, or remove colour presets separately in **Palettes and filaments**.
+3. To keep the current layout and manual recolouring, retain the current colour count or choose **Automatically** for the count, then leave the default **Keep existing regions and recolouring** enabled and select **Apply colouring**. Matching minimizes CIEDE2000 difference and assigns a distinct HEX to each material group. Expand a row to compare swatches, check ΔE₀₀, and choose an alternative. Lock any row you want to keep across recalculations. **Restore original palette** brings back the palette and manual edits from before adaptation. **Restore automatic colouring** resets the source, count, colour locks, and manual recolouring.
+4. Open **Manage filaments and sets** to add filament, assemble a named set with checkboxes, or copy a set. When the library is filtered to a set, new filaments are also added to that set. Export a JSON backup to transfer the library. Import merges items and sets by ID. Save, apply, or remove colour presets separately in **Palettes**.
 5. When you select a numeric count, the preview shows how many filaments the model uses against that setting.
 
 The bundled catalog contains active PLA and PETG variants with a single reference HEX from Anycubic, Aurapol, Bambu Lab, Creality, ELEGOO, eSUN, Fiberlogy, Polymaker, Prusament, Snapmaker and SUNLU, plus Panchroma PLA. The app reads the bundled snapshot for offline use.
