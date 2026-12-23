@@ -121,7 +121,8 @@ function fitImage(){
  $('zoomFit').textContent=state.zoom===1?'Přizpůsobit':Math.round(state.zoom*100)+' %';
 }
 $('previewImage').onload=fitImage;
-new ResizeObserver(fitImage).observe($('dropArea'));
+const previewResizeObserver=new ResizeObserver(fitImage);
+previewResizeObserver.observe($('dropArea'));
 $('zoomIn').onclick=()=>{state.zoom=Math.min(6,state.zoom*1.35);fitImage()};
 $('zoomOut').onclick=()=>{state.zoom=Math.max(.5,state.zoom/1.35);fitImage()};
 $('zoomFit').onclick=()=>{state.zoom=1;fitImage()};
@@ -225,5 +226,13 @@ async function save(format){
  finally{state.exporting=false;busy(false);syncControls();if(state.dirty)markDirty();else if(format==='3mf'&&$('exportStatus').textContent.startsWith('3MF vytvořen'))$('validity').textContent='Geometrie ověřena'}
 }
 $('export').onclick=()=>save('3mf');$('downloadPng').onclick=()=>save('png');
-$('quit').onclick=async()=>{if(!confirm('Ukončit Color2Mesh?'))return;await api('shutdown',{});document.body.replaceChildren(Object.assign(document.createElement('div'),{textContent:'Color2Mesh byl ukončen. Tuto kartu můžete zavřít.'}));document.body.style.padding='30px'};
+$('quit').onclick=async()=>{
+ if(!confirm('Ukončit Color2Mesh?'))return;
+ await api('shutdown',{});
+ clearTimeout(state.timer);
+ state.rev++;
+ previewResizeObserver.disconnect();
+ document.body.replaceChildren(Object.assign(document.createElement('div'),{textContent:'Color2Mesh byl ukončen. Tuto kartu můžete zavřít.'}));
+ document.body.style.padding='30px';
+};
 paletteRows();syncControls();
