@@ -48,7 +48,7 @@ Color2Mesh-filaments*.json
 *.jpg
 *.jpeg
 *.webp
-!/web/color2mesh-logo.jpeg
+!/web/color2mesh-logo.png
 *.bmp
 *.tif
 *.tiff

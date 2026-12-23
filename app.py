@@ -18,13 +18,13 @@ STATIC_FILES = {
     "/web/i18n.js": ("web/i18n.js", "application/javascript; charset=utf-8"),
     "/web/filament-catalog.js": ("web/filament-catalog.js", "application/javascript; charset=utf-8"),
     "/web/filament-ui.js": ("web/filament-ui.js", "application/javascript; charset=utf-8"),
-    "/web/color2mesh-logo.jpeg": ("web/color2mesh-logo.jpeg", "image/jpeg"),
+    "/web/color2mesh-logo.png": ("web/color2mesh-logo.png", "image/png"),
     "/web/data/filaments.json": ("web/data/filaments.json", "application/json; charset=utf-8"),
     "/web/data/OFDB-LICENSE.txt": ("web/data/OFDB-LICENSE.txt", "text/plain; charset=utf-8"),
 }
 STATIC_FILES["/style.css"] = STATIC_FILES["/web/style.css"]
 STATIC_FILES["/client.js"] = STATIC_FILES["/web/client.js"]
-STATIC_FILES["/favicon.ico"] = STATIC_FILES["/web/color2mesh-logo.jpeg"]
+STATIC_FILES["/favicon.ico"] = STATIC_FILES["/web/color2mesh-logo.png"]
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "Color2Mesh/" + PUBLIC_VERSION

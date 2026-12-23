@@ -20,7 +20,7 @@ class PagesBuildTests(unittest.TestCase):
         self.assertIn("web/client.js", assets)
         self.assertIn("web/i18n.js", assets)
         self.assertIn("web/style.css", assets)
-        self.assertIn("web/color2mesh-logo.jpeg", assets)
+        self.assertIn("web/color2mesh-logo.png", assets)
         for asset in assets:
             path = urlsplit(urljoin(base, asset)).path
             self.assertTrue(path.startswith("/Color2Mesh/"), asset)
@@ -32,7 +32,7 @@ class PagesBuildTests(unittest.TestCase):
         self.assertIn(f'<span class="version" data-build="{VERSION}">{PUBLIC_VERSION}</span>', index)
         offline = (ROOT / "offline.js").read_text(encoding="utf-8")
         self.assertIn(f"'color2mesh-{VERSION}'", offline)
-        self.assertIn("'web/color2mesh-logo.jpeg'", offline)
+        self.assertIn("'web/color2mesh-logo.png'", offline)
         self.assertNotIn('name="app-token"', index)
         self.assertIn("<!-- Local app token -->", index)
 

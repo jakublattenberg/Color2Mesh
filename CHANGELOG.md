@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 · Public version 1
+
+- Switched the app logo, favicon, offline cache and Windows icon source to the supplied PNG.
+
 ## 1.11.0 · Public version 1
 
 - Applied the supplied turquoise and orange Color2Mesh logo and colours.

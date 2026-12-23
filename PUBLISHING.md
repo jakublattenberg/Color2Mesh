@@ -2,10 +2,10 @@
 
 ## První veřejné vydání
 
-V rozhraní se vydání jmenuje **Color2Mesh 1**. Sestavení má číslo `1.11.0`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
+V rozhraní se vydání jmenuje **Color2Mesh 1**. Sestavení má číslo `1.11.1`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
 
 - Pro zveřejnění jako open source potvrďte licenci kódu. Podmínky přibaleného katalogu a Pillow platí samostatně. [Licence repozitáře na GitHubu](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
-- Pro náhledy na Printables použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.jpeg`](web/color2mesh-logo.jpeg).
+- Pro náhledy na Printables použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.png`](web/color2mesh-logo.png).
 - Do popisu lze použít tento anglický text.
 
   > Convert illustrations and flat artwork into multicolor 3MF models for 3D printing. Match colors to real filaments, fine-tune regions or individual pixels, and save an editable project. Image conversion runs locally in the browser.

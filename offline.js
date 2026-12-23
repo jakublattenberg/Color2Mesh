@@ -1,13 +1,13 @@
 "use strict";
 
-const cacheName = 'color2mesh-1.11.0';
+const cacheName = 'color2mesh-1.11.1';
 const runtime = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
 const base = self.registration.scope;
 const cachePrefix = 'color2mesh-' + base + '-';
 const versionedCache = cachePrefix + cacheName;
 const appFiles = [
  './', 'index.html', 'web/style.css', 'web/i18n.js', 'web/client.js', 'web/filament-catalog.js',
- 'web/filament-ui.js', 'web/color2mesh-logo.jpeg', 'web/data/filaments.json', 'web/data/OFDB-LICENSE.txt', 'web/browser-worker.js',
+ 'web/filament-ui.js', 'web/color2mesh-logo.png', 'web/data/filaments.json', 'web/data/OFDB-LICENSE.txt', 'web/browser-worker.js',
  'web/browser-api.py', 'conversion.py', 'palette.py', 'geometry.py', 'messages.py', 'project.py',
  'color_distance.py', 'filaments.py',
  'web/vendor/pillow-13.0.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl'

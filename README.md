@@ -1,6 +1,6 @@
 # Color2Mesh
 
-<img src="web/color2mesh-logo.jpeg" alt="Color2Mesh logo" width="72" height="72">
+<img src="web/color2mesh-logo.png" alt="Color2Mesh logo" width="72" height="72">
 
 [Česká dokumentace](README.cs.md) · [Changelog](CHANGELOG.md) · [GitHub Pages and Printables publishing guide](PUBLISHING.md)
 
