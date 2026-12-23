@@ -15,7 +15,7 @@ from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 
 
 @dataclass(frozen=True)
@@ -151,6 +151,9 @@ class ConversionSession:
             preview = cached(self.previews, obj.get("previewId"))
             selection, overlay = preview.regions.toggle(obj.get("selection", []), obj["point"])
             return {"selection": selection, "overlay": encode_png(png_bytes(overlay)) if overlay else None}
+        if operation == "pixel-preview":
+            preview = cached(self.previews, obj.get("previewId"))
+            return {"image": encode_png(preview.regions.pixel_preview)}
         if operation == "export":
             preview = cached(self.previews, obj.get("previewId"))
             if obj.get("format") == "png":

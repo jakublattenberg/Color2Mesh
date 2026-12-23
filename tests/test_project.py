@@ -169,6 +169,26 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(restored["preview"]["settings"], self.settings)
         self.assertEqual(restored["project"]["palette"], self.rows)
 
+    def test_pixel_edit_and_style_restore_with_automatic_pitch(self):
+        settings = dict(self.settings, style="geometric", autoPitch=True)
+        self.settings = settings
+        edited = self.preview(self.session, self.source["id"], paint={
+            "x": .5, "y": .4, "to": "#C22136", "mode": "pixel",
+        })
+        self.assertEqual(edited["settings"]["pitch"], settings["nozzle"])
+        edits = edited["stats"]["recolor"]["edits"]
+        self.assertEqual(len(edits), 1)
+        saved = self.session.request("save-project", {"sourceId": self.source["id"], "project": {
+            "settings": edited["settings"], "palette": self.rows, "edits": edits,
+            "view": dict(self.view, paintMode="pixel", zoom=12),
+        }})
+        restored = ConversionSession().open_project(saved.data)
+        self.assertEqual(restored["project"]["view"]["zoom"], 12)
+        self.assertEqual(restored["project"]["view"]["paintMode"], "pixel")
+        self.assertEqual(restored["project"]["edits"], edits)
+        self.assertEqual(restored["preview"]["settings"], edited["settings"])
+        self.assertEqual(restored["preview"]["image"], edited["image"])
+
     def test_rejects_bad_archive_unsupported_version_and_oversized_manifest(self):
         with self.assertRaisesRegex(UserError, "poškozený"):
             self.session.open_project(b"not a zip file")

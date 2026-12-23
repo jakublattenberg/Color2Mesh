@@ -9,6 +9,40 @@ from palette import RegionSelection,process,detect,load_image,settings_checked,p
 
 PALETTE=['#FFFFFF','#000000','#880203','#FABB8B','#888686','#3478C0','#EBAA22','#20743E','#9D4F8B']
 class Color2MeshTests(unittest.TestCase):
+    def test_pixel_edit_changes_one_cell_after_cleanup(self):
+        image = Image.new("RGB", (8, 6), "white")
+        options = dict(width=8, height=6, pitch=1, minArea=50, depth=1, thickness=1)
+        paint = dict(x=.38, y=.42, to=PALETTE[1], mode="pixel")
+        labels, colors, settings, png, stats = process(image, PALETTE[:2], PALETTE[:2], options, paint=paint)
+        self.assertEqual(labels[2, 3], 1)
+        self.assertEqual(np.count_nonzero(labels), 1)
+        self.assertEqual(stats["recolor"]["edits"][0]["grid"], [8, 6])
+        _, exported = export_3mf(labels, colors, settings, png)
+        self.assertEqual(exported[1]["volume"], 1.)
+        edits = stats["recolor"]["edits"]
+        replay = process(image, PALETTE[:2], PALETTE[:2], options, region_edits=edits)
+        self.assertEqual(replay[3], png)
+        resized = process(image, PALETTE[:2], PALETTE[:2], dict(options, pitch=2), region_edits=edits)
+        self.assertEqual(resized[1], PALETTE[:1])
+        self.assertEqual(resized[4]["recolor"]["skipped"], 1)
+
+    def test_style_options_change_the_raster_without_changing_the_grid(self):
+        gray = np.random.default_rng(42).integers(90, 150, (16, 18), dtype=np.uint8)
+        image = Image.fromarray(gray).convert("RGB")
+        options = dict(width=18, height=16, minArea=0)
+        original = process(image, PALETTE[:2], PALETTE[:2], options)
+        for style in ("geometric", "detailed"):
+            result = process(image, PALETTE[:2], PALETTE[:2], dict(options, style=style))
+            self.assertEqual(result[4]["grid"], original[4]["grid"])
+            self.assertNotEqual(result[3], original[3])
+        with self.assertRaises(ValueError):
+            settings_checked({"style": "unknown"})
+
+    def test_automatic_pitch_follows_nozzle_and_manual_pitch_is_preserved(self):
+        for nozzle in (.2, .3, .4, .6, .8):
+            self.assertEqual(settings_checked(dict(nozzle=nozzle, autoPitch=True, pitch=.15))["pitch"], nozzle)
+        self.assertEqual(settings_checked(dict(nozzle=.3, autoPitch=False, pitch=.15))["pitch"], .15)
+
     def test_selection_overlay_follows_corrected_and_smoothed_edges(self):
         labels = np.array([[0, 1], [1, 0]], dtype=np.uint8)
         regions = RegionSelection(labels, PALETTE[:2], False)

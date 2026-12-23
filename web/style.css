@@ -4,6 +4,8 @@
 .image-stage img.paintable{cursor:crosshair}
 .preview-frame{position:relative;flex-shrink:0}
 .image-stage img.region-highlight{position:absolute;inset:0;width:100%;height:100%;box-shadow:none;pointer-events:none}
+.image-stage img.pixel-preview{image-rendering:pixelated}
+.pixel-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,#ffffff95 1px,#0007 1px,#0007 2px,transparent 2px),linear-gradient(to bottom,#ffffff95 1px,#0007 1px,#0007 2px,transparent 2px);background-size:var(--pixel-width) var(--pixel-height)}
 .project-actions{flex-wrap:wrap}
 @media(max-width:420px){header.topbar{padding-inline:10px}.topbar .header-end,.topbar .brand{gap:6px}}
 @media(max-width:360px){.topbar .brand-mark{display:none}}

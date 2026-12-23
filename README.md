@@ -10,8 +10,9 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 - Separates source colours, which classify pixels, from filament colours, which appear in the model. You can name filaments and save reusable palettes in your browser.
 - Recolours one connected region or every region of the same colour by clicking the processed preview. Undo a single edit or reset all manual edits.
 - Highlights multiple selected regions and assigns them one filament in a single undoable edit.
+- Edits individual cells of the working grid at high zoom. A saved pixel edit is reapplied on the same grid when its original filament still matches.
 - Saves and opens a self-contained `.c2m` project with the original image, palette, model settings and manual recolouring.
-- Offers detail presets, small-island cleanup and optional contour smoothing. You can set the final dimensions, thickness, colour depth, backing and print orientation.
+- Offers Standard, Geometric and Detailed conversion styles. Geometric consolidates colours in triangular patches, while Detailed enhances local contrast before palette mapping. Detail presets, small-island cleanup and optional contour smoothing have independent controls.
 - Exports a PNG preview and a 3MF assembly with named material parts. The exporter checks meshes for closure, consistent orientation, degenerate triangles and volume.
 
 ## Run from a website
@@ -47,6 +48,8 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
 
 Use **Save project** to keep working on the model later. **Open project** restores the original image, palette, settings, preview view and edit history, including applied merges. The project file contains the source image itself. Treat it like the image when sharing.
+
+The default requested pixel size matches the nozzle diameter. For example, a 0.30 mm nozzle gives a 0.30 mm pixel size. Uncheck **Match pixel size to nozzle** to use a manual value. Use **Single pixel → Zoom to pixels** for fine corrections.
 
 The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Unsaved source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
 

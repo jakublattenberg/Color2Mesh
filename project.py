@@ -11,7 +11,7 @@ MAX_UPLOAD = 35 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
 MAX_PROJECT_UPLOAD = MAX_UPLOAD + MAX_MANIFEST + 4096
 FORMAT = "Color2Mesh"
-VERSION = 2
+VERSION = 3
 MANIFEST = "project.json"
 IMAGE = "source-image"
 PALETTE_LABELS = {"white", "black", "bloodRed", "skin", "grey", "colorName"}
@@ -22,7 +22,7 @@ VIEW_DEFAULTS = {
 }
 VIEW_CHOICES = {
     "mode": ("processed", "original"),
-    "paintMode": ("region", "color", "merge"),
+    "paintMode": ("region", "color", "merge", "pixel"),
     "count": ("auto", *(str(n) for n in range(2, 10))),
     "preset": ("", "portrait", "mono"),
     "detailPreset": ("", "fine", "balanced", "simple"),
@@ -64,7 +64,7 @@ def checked_view(view):
     for key, choices in VIEW_CHOICES.items():
         if result[key] not in choices:
             raise UserError("invalidProject")
-    if type(result["zoom"]) not in (int, float) or not .5 <= result["zoom"] <= 6:
+    if type(result["zoom"]) not in (int, float) or not .5 <= result["zoom"] <= 32:
         raise UserError("invalidProject")
     if result["paintTarget"] != "":
         result["paintTarget"] = valid_color(result["paintTarget"])
@@ -116,7 +116,7 @@ def open_project(raw):
             manifest = json.loads(archive.read(MANIFEST).decode("utf-8"))
             if not isinstance(manifest, dict) or manifest.get("format") != FORMAT:
                 raise UserError("invalidProject")
-            if type(manifest.get("version")) is not int or manifest["version"] not in (1, VERSION):
+            if type(manifest.get("version")) is not int or not 1 <= manifest["version"] <= VERSION:
                 raise UserError("projectVersion")
             name = manifest["imageName"]
             if not isinstance(name, str) or not name.strip():

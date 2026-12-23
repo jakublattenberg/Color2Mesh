@@ -4,7 +4,7 @@ import io, re, math
 from functools import cached_property
 import numpy as np
 from messages import UserError
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage as ndi
 from geometry import BEVEL_GRID_SCALE, bad_corners, bevel_corners, resolve_corners
 
@@ -94,11 +94,24 @@ def cleanup(labels,min_pixels):
 
 def settings_checked(s):
     out={}
+    auto_pitch = s.get('autoPitch', False)
+    if not isinstance(auto_pitch, bool):
+        raise UserError("autoPitchBoolean")
     for k,lo,hi,default in [('width',1,2000,300),('height',1,2000,300),('thickness',.05,100,2),('depth',.05,100,1),('pitch',.05,5,.3),('minArea',0,100,0.5),('nozzle',.1,2,.4)]:
+        if k == 'pitch' and auto_pitch:
+            continue
         try:v=float(s.get(k,default))
         except (ValueError,TypeError):raise UserError("invalidSetting", k)
         if not math.isfinite(v) or not lo<=v<=hi:raise UserError("settingRange", k, lo, hi)
         out[k]=v
+    if auto_pitch:
+        out['pitch'] = out['nozzle']
+    if 'autoPitch' in s:
+        out['autoPitch'] = auto_pitch
+    if 'style' in s:
+        if s['style'] not in ('original', 'geometric', 'detailed'):
+            raise UserError("invalidStyle")
+        out['style'] = s['style']
     if out['depth']>out['thickness']:raise UserError("depthTooLarge")
     out['backColor']=valid_color(s.get('backColor','#0B0B0A'))
     out['orientation']='up' if s.get('orientation')=='up' else 'down'
@@ -107,6 +120,27 @@ def settings_checked(s):
             raise UserError("smoothBoolean")
         out['smooth'] = s['smooth']
     return out
+
+def style_raster(im, size, style):
+    if style == 'geometric':
+        return im.resize(size, Image.Resampling.BOX)
+    if style == 'detailed':
+        return im.resize(size, Image.Resampling.LANCZOS).filter(
+            ImageFilter.UnsharpMask(radius=1, percent=120, threshold=3))
+    return im.resize(size, Image.Resampling.NEAREST)
+
+def geometric_regions(labels, color_count):
+    """Assign the dominant filament to alternating triangular raster patches."""
+    h, w = labels.shape
+    y, x = np.indices(labels.shape, sparse=True, dtype=np.int32)
+    blocks = (y//4)*((w+3)//4) + x//4
+    alternate = ((y//4+x//4) % 2).astype(bool)
+    alternate_diagonal = x % 4 + y % 4 >= 3
+    main_diagonal = x % 4 > y % 4
+    triangles = 2*blocks + np.where(alternate, alternate_diagonal, main_diagonal)
+    votes = np.bincount((triangles*color_count + labels).ravel(),
+                        minlength=2*((h+3)//4)*((w+3)//4)*color_count)
+    return votes.reshape(-1, color_count).argmax(axis=1).astype(labels.dtype)[triangles]
 
 def beveled_preview(labels, rgb, corners, values=None):
     """Sample the same midpoint diagonals used by the mesh, with 2x antialiasing."""
@@ -149,7 +183,7 @@ def edit_position(selection):
 
 def edit_mode(selection):
     mode = selection["mode"]
-    if mode not in ("region", "color"):
+    if mode not in ("region", "color", "pixel"):
         raise UserError("editMode")
     return mode
 
@@ -157,7 +191,16 @@ def checked_region_edit(edit):
     if edit["mode"] == "merge":
         return {"mode": "merge", "to": valid_color(edit["to"]),
                 "regions": checked_selection(edit["regions"])}
-    return {**checked_seed(edit), "to": valid_color(edit["to"]), "mode": edit_mode(edit)}
+    mode = edit_mode(edit)
+    result = {**checked_seed(edit), "to": valid_color(edit["to"]), "mode": mode}
+    if mode == "pixel":
+        grid = edit.get("grid")
+        if not isinstance(grid, (list, tuple)) or len(grid) != 2 or any(
+            type(size) is not int or not 1 <= size <= 1400 for size in grid
+        ):
+            raise UserError("invalidPixelGrid")
+        result["grid"] = list(grid)
+    return result
 
 def checked_seed(region):
     x, y = edit_position(region)
@@ -188,6 +231,9 @@ def recolor_cells(labels, row, col, target, mode):
     source = labels[row, col]
     if source == target:
         return False
+    if mode == "pixel":
+        labels[row, col] = target
+        return True
     selected = labels == source
     if mode == "region":
         components, _ = ndi.label(selected)
@@ -235,6 +281,11 @@ class RegionSelection:
     @cached_property
     def bevels(self):
         return bevel_corners(self.refined) if self.smooth else None
+
+    @cached_property
+    def pixel_preview(self):
+        rgb = np.asarray([rgb_tuple(color) for color in self.colors], np.uint8)
+        return png_bytes(Image.fromarray(rgb[self.labels]))
 
     def toggle(self, selection, point):
         selected = {}
@@ -317,6 +368,9 @@ def apply_region_edits(labels, colors, edits, paint, smooth):
             _, missed = merge_regions(labels, colors, edit)
             skipped += missed
             continue
+        if edit["mode"] == "pixel" and edit["grid"] != [w, h]:
+            skipped += 1
+            continue
         x, y = edit["x"], edit["y"]
         row, col = min(h-1, int(y*h)), min(w-1, int(x*w))
         target = edit["to"]
@@ -336,12 +390,14 @@ def apply_region_edits(labels, colors, edits, paint, smooth):
         target = valid_color(paint["to"])
         if target not in colors:
             raise UserError("editFilament")
-        row, col = pick_cell(labels, x, y, smooth)
+        row, col = seed_cell(labels, paint) if mode == "pixel" else pick_cell(labels, x, y, smooth)
         before = colors[labels[row, col]]
         changed = recolor_cells(labels, row, col, colors.index(target), mode)
         if changed:
-            history.append({"x": (col+.5)/w, "y": (row+.5)/h,
-                            "from": before, "to": target, "mode": mode})
+            edit = {"x": (col+.5)/w, "y": (row+.5)/h, "from": before, "to": target, "mode": mode}
+            if mode == "pixel":
+                edit["grid"] = [w, h]
+            history.append(edit)
     return {"edits": history, "skipped": skipped, "changed": changed}
 
 def process(im, source_palette, target_palette, s, *, region_edits=None, paint=None):
@@ -358,12 +414,15 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     h=max(1,min(im.height,int(round(height/s['pitch']))))
     scale=min(1,1400/max(w,h))
     w=max(1,round(w*scale));h=max(1,round(h*scale))
-    r=im.resize((w,h),Image.Resampling.NEAREST)
+    style = s.get('style', 'original')
+    r=style_raster(im, (w,h), style)
     labels=closest(np.asarray(r),src)
     # Source colour classification and target filament colors are independent.
     unique=list(dict.fromkeys(target))
     mapping=np.array([unique.index(c) for c in target],np.uint8)
     labels=mapping[labels]
+    if style == 'geometric':
+        labels = geometric_regions(labels, len(unique))
     pixel_area=width*height/(w*h)
     min_pixels=max(1,math.ceil(s['minArea']/pixel_area))
     labels,removed=cleanup(labels,min_pixels)

@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.6.0</span></div>
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.7.0</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -26,6 +26,7 @@
         <div class="image-stage" id="stage" hidden><div class="preview-frame">
           <img id="previewImage" alt="Náhled obrázku" draggable="false" data-i18n-alt="previewAlt">
           <img id="regionHighlight" class="region-highlight" alt="" aria-hidden="true" hidden>
+          <div id="pixelGrid" class="pixel-grid" aria-hidden="true" hidden></div>
         </div></div>
         <div id="busyOverlay" class="busy" hidden><div class="spinner"></div><span id="busyLabel" data-i18n="working">Zpracovávám…</span></div>
       </div>
@@ -48,13 +49,14 @@
       <div class="panel-actions"><button id="addColor" class="small-btn" disabled data-i18n="addColor">＋ Přidat barvu</button><button id="savePalette" class="small-btn" disabled data-i18n="savePalette">Uložit paletu</button></div>
       <button id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-i18n="manualRecolor">Ruční přebarvení</button>
       <div id="paintControls" class="paint-controls" hidden>
-        <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Režim přebarvení</label><select id="paintMode"><option value="region" data-i18n="region">Souvislá oblast</option><option value="color" data-i18n="allColor">Všechny oblasti barvy</option><option value="merge" data-i18n="mergeMode">Více oblastí</option></select></div>
+        <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Režim přebarvení</label><select id="paintMode"><option value="region" data-i18n="region">Souvislá oblast</option><option value="color" data-i18n="allColor">Všechny oblasti barvy</option><option value="merge" data-i18n="mergeMode">Více oblastí</option><option value="pixel" data-i18n="pixelMode">Jeden pixel</option></select></div>
         <div class="field-row"><label for="paintTarget" data-i18n="targetFilament">Cílový filament</label><select id="paintTarget"></select></div>
         <p id="paintStatus" class="hint" role="status" data-i18n="clickRegion">Klikněte na oblast ve výsledném náhledu.</p>
         <div id="mergeControls" class="panel-actions" hidden>
           <button id="applyMerge" class="small-btn" disabled data-i18n="applyMerge">Sloučit výběr</button>
           <button id="clearSelection" class="small-btn" disabled data-i18n="clearSelection">Zrušit výběr</button>
         </div>
+        <button id="zoomPixels" class="small-btn" data-i18n="zoomPixels" hidden>Přiblížit na pixely</button>
         <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-i18n="undo">Zpět</button><button id="paintReset" class="small-btn" disabled data-i18n="resetEdits">Zrušit úpravy</button></div>
       </div>
     </section>
@@ -70,9 +72,11 @@
     </section>
     <section class="panel">
       <div class="panel-head"><h2 data-i18n="printDetails">Detaily a tisk</h2></div>
+      <div class="field-row"><label for="style" data-i18n="conversionStyle">Styl převodu</label><select id="style"><option value="original" data-i18n="styleOriginal">Standardní</option><option value="geometric" data-i18n="styleGeometric">Geometrický</option><option value="detailed" data-i18n="styleDetailed">Detailní</option></select></div>
       <div class="field-row"><label for="detailPreset" data-i18n="detailPreset">Úroveň detailu</label><select id="detailPreset"><option value="" data-i18n="custom">Vlastní</option><option value="fine" data-i18n="fine">Jemná</option><option value="balanced" data-i18n="balanced">Vyvážená</option><option value="simple" data-i18n="simple">Zjednodušená</option></select></div>
-      <div class="field-row"><label for="nozzle" data-i18n="nozzle">Průměr trysky (mm)</label><select id="nozzle"><option value="0.2">0,2</option><option value="0.4" selected>0,4</option><option value="0.6">0,6</option><option value="0.8">0,8</option></select></div>
-      <div class="field-row"><label for="pitch" data-i18n="pitch">Velikost pixelu (mm)</label><select id="pitch"><option value="0.15">0,15 – jemná</option><option value="0.25">0,25 – vysoká</option><option value="0.3" selected>0,30 – běžná</option><option value="0.4">0,40</option><option value="0.6">0,60 – rychlá</option><option value="1">1,00</option></select></div>
+      <div class="field-row"><label for="nozzle" data-i18n="nozzle">Průměr trysky (mm)</label><select id="nozzle"><option value="0.2">0,2</option><option value="0.3">0,3</option><option value="0.4" selected>0,4</option><option value="0.6">0,6</option><option value="0.8">0,8</option></select></div>
+      <div class="field-row"><label for="pitch" data-i18n="pitch">Velikost pixelu (mm)</label><select id="pitch" disabled><option value="0.15">0,15</option><option value="0.2">0,20</option><option value="0.25">0,25</option><option value="0.3">0,30</option><option value="0.4" selected>0,40</option><option value="0.6">0,60</option><option value="0.8">0,80</option><option value="1">1,00</option></select></div>
+      <label class="check"><input id="autoPitch" type="checkbox" checked> <span data-i18n="autoPitch">Velikost pixelu podle trysky</span></label>
       <div class="field-row"><label for="minArea" data-i18n="minArea">Min. ostrůvek (mm²)</label><input id="minArea" type="number" value="0.5" min="0" max="100" step="0.1"></div>
       <label class="check"><input id="autoIsland" type="checkbox" checked> <span data-i18n="autoIsland">Odvodit minimum z trysky</span></label><p class="hint" data-i18n="islandHint">Menší ostrůvky se sloučí se sousední barvou. Nula zachová všechny části.</p>
       <label class="check"><input id="smooth" type="checkbox"> <span data-i18n="smooth">Vyhladit obrysy</span></label>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Added single-pixel recolouring with a visible editing grid and zoom shortcut.
+- Added Geometric and Detailed conversion styles alongside the standard conversion.
+- The default pixel-size setting follows the nozzle diameter, with a manual override.
+
 ## 1.6.0
 
 - Added highlighted multi-region selection and assignment to one filament as a single undoable edit.

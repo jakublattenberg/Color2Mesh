@@ -21,6 +21,8 @@ Color2Mesh převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro 
 
 Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `paint`. Server převede kliknutí z normalizovaných souřadnic výsledného náhledu do rastru před opravou rohů. Klient drží v relaci pořadí zásahů s normalizovaným bodem, očekávaným a cílovým filamentem a režimem. Při přepočtu server přeskočí zásahy, jejichž očekávaný nebo cílový filament už neodpovídá.
 
+`/api/pixel-preview` vrací pracovní rastr před opravou rohů a vyhlazením. U pixelového zásahu se ukládají rozměry mřížky a původní filament. `autoPitch` odvozuje cílovou velikost pixelu z `nozzle`. Volitelný `style` ovlivňuje přípravu oblastí před čištěním ostrůvků a ručními zásahy.
+
 `/api/select-regions` vybere nebo odebere jednu souvislou oblast v aktuálním náhledu a vrátí průhlednou vrstvu zvýraznění. Sloučení pracuje s komponentami před přebarvením a tvoří jeden zásah v historii. Projekt ukládá provedená sloučení, výběr před potvrzením patří k aktuálnímu náhledu.
 
 `/api/save-project` ukládá zdrojový obrázek a nastavení projektu do jednoho souboru. `/api/open-project` ověří soubor, znovu vytvoří náhled ze zdroje a přidělí nové identifikátory. Jazyk a motiv patří k místnímu nastavení aplikace.

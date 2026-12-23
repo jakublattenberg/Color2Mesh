@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name=app-token]')?.content;
 const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,verified:false,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
 let regionSelection={regions:[],overlay:null}, selecting=false;
+let pixelView, pixelRequest;
 const builtin={
  portrait:[{color:'#FCFCFB',label:'white'},{color:'#0B0B0A',label:'black'},{color:'#880203',label:'bloodRed'},{color:'#FABB8B',label:'skin'},{color:'#888686',label:'grey'}],
  mono:[{color:'#FFFFFF',label:'white'},{color:'#000000',label:'black'}]
@@ -96,7 +97,8 @@ const numericSettings=['width','height','thickness','depth','pitch','minArea','n
 function currentSettings(){
  const s={};
  for(const k of numericSettings)s[k]=Number($(k).value);
- s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;s.smooth=$('smooth').checked;return s;
+ s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
+ s.autoPitch=$('autoPitch').checked;s.style=$('style').value;return s;
 }
 function validateSettings(s){
  for(const k of numericSettings)if(!Number.isFinite(s[k])||s[k]<0)throw uiError('invalidNumbers');
@@ -180,11 +182,26 @@ $('count').onchange=async()=>{
   $('preset').value='';rowsFromPalette(result.palette);markDirty();
  }catch(e){toast(e)}finally{busy(false)}
 };
+function pixelEditing(){
+ return state.mode==='processed'&&!!state.preview&&!state.dirty&&!$('paintControls').hidden&&$('paintMode').value==='pixel';
+}
+async function loadPixelPreview(id){
+ if(pixelRequest===id)return;
+ pixelRequest=id;
+ try{
+  const {image}=await api('pixel-preview',{previewId:id});
+  if(!state.closing&&state.preview?.id===id){pixelView={id,image};showImage()}
+ }catch(error){if(pixelEditing()&&state.preview?.id===id)toast(error)}
+ finally{if(pixelRequest===id)pixelRequest=null}
+}
 function showImage(){
  if(!state.source){$('empty').hidden=false;$('stage').hidden=true;return}
  $('empty').hidden=true;$('stage').hidden=false;
- const data=state.mode==='original'||!state.preview?state.source.original:state.preview.image;
+ const pixels=pixelEditing()&&pixelView?.id===state.preview.id;
+ if(pixelEditing()&&!pixels)loadPixelPreview(state.preview.id);
+ const data=state.mode==='original'||!state.preview?state.source.original:pixels?pixelView.image:state.preview.image;
  const img=$('previewImage');const src='data:image/png;base64,'+data;if(img.src!==src)img.src=src;else fitImage();
+ img.classList.toggle('pixel-preview',pixels);
  $('processedTab').classList.toggle('selected',state.mode==='processed');$('originalTab').classList.toggle('selected',state.mode==='original');
  syncPaintControls();
 }
@@ -197,48 +214,72 @@ function fitImage(){
  img.style.width=Math.round(width)+'px';img.style.height=Math.round(height)+'px';
  const stage=$('stage');stage.style.width=Math.max(area.clientWidth,width+40)+'px';stage.style.height=Math.max(area.clientHeight,height+40)+'px';
  $('zoomFit').textContent=state.zoom===1?t('fit'):num(Math.round(state.zoom*100))+' %';
+ syncPixelGrid();
 }
 $('previewImage').onload=fitImage;
 const previewResizeObserver=new ResizeObserver(fitImage);
 previewResizeObserver.observe($('dropArea'));
-$('zoomIn').onclick=()=>{state.zoom=Math.min(6,state.zoom*1.35);fitImage()};
+$('zoomIn').onclick=()=>{state.zoom=Math.min(32,state.zoom*1.35);fitImage()};
 $('zoomOut').onclick=()=>{state.zoom=Math.max(.5,state.zoom/1.35);fitImage()};
 $('zoomFit').onclick=()=>{state.zoom=1;fitImage()};
 $('processedTab').onclick=()=>{state.mode='processed';showImage()};
 $('originalTab').onclick=()=>{state.mode='original';showImage()};
 function canPaint(){
  return !$('paintControls').hidden&&state.mode==='processed'&&!!$('paintTarget').value&&
-        !!state.preview&&!state.dirty&&!state.exporting&&!state.loading&&!state.painting&&!selecting;
+        !!state.preview&&!state.dirty&&!state.exporting&&!state.loading&&!state.painting&&!selecting&&
+        ($('paintMode').value!=='pixel'||pixelView?.id===state.preview.id);
 }
 function resetSelection(){regionSelection={regions:[],overlay:null}}
+function syncPixelGrid(){
+ const grid=$('pixelGrid'),img=$('previewImage');
+ if(!pixelEditing()||pixelView?.id!==state.preview.id||!img.complete){grid.hidden=true;return}
+ const [cols,rows]=state.preview.stats.grid;
+ const width=img.clientWidth/cols,height=img.clientHeight/rows;
+ grid.hidden=Math.min(width,height)<5;
+ grid.style.setProperty('--pixel-width',width+'px');
+ grid.style.setProperty('--pixel-height',height+'px');
+}
 function syncPaintControls(){
  const idle=!state.loading&&!state.exporting&&!state.painting;
  const merge=$('paintMode').value==='merge';
+ const pixel=$('paintMode').value==='pixel';
  const count=regionSelection.regions.length;
  $('paintToggle').disabled=!state.source||!idle;
  $('paintUndo').disabled=$('paintReset').disabled=!state.edits.length||!idle;
  $('mergeControls').hidden=!merge;
  $('applyMerge').disabled=!count||!canPaint();
  $('clearSelection').disabled=!count&&!selecting;
+ $('zoomPixels').hidden=!pixel;
+ $('zoomPixels').disabled=!pixelEditing()||pixelView?.id!==state.preview?.id;
  $('previewImage').classList.toggle('paintable',canPaint());
  $('paintStatus').textContent=state.mode==='original'?t('switchResult')
-  :merge?(count?t('selectedRegions',count):t('mergeHint')):t('clickRegion');
+  :merge?(count?t('selectedRegions',count):t('mergeHint')):t(pixel?'pixelHint':'clickRegion');
  const highlight=$('regionHighlight');
  highlight.hidden=!merge||state.mode!=='processed'||state.dirty||$('paintControls').hidden||!regionSelection.overlay;
  if(regionSelection.overlay){
   const src='data:image/png;base64,'+regionSelection.overlay;
   if(highlight.src!==src)highlight.src=src;
  }else highlight.removeAttribute('src');
+ syncPixelGrid();
 }
 $('paintToggle').onclick=()=>{
  const controls=$('paintControls');
  controls.hidden=!controls.hidden;
  $('paintToggle').setAttribute('aria-expanded',String(!controls.hidden));
- if(!controls.hidden){state.mode='processed';showImage()}
+ if(!controls.hidden)state.mode='processed';
  else resetSelection();
- syncPaintControls();
+ showImage();
 };
-$('paintMode').onchange=()=>{resetSelection();syncPaintControls()};
+$('paintMode').onchange=()=>{resetSelection();showImage()};
+$('zoomPixels').onclick=()=>{
+ const area=$('dropArea'),[w,h]=state.preview.stats.grid;
+ const fit=Math.min(Math.max(20,area.clientWidth-40)/w,Math.max(20,area.clientHeight-40)/h);
+ if(fit*state.zoom>=8)return;
+ state.zoom=Math.min(32,Math.max(1,8/fit));
+ fitImage();
+ area.scrollLeft=(area.scrollWidth-area.clientWidth)/2;
+ area.scrollTop=(area.scrollHeight-area.clientHeight)/2;
+};
 $('clearSelection').onclick=()=>{resetSelection();syncPaintControls()};
 $('applyMerge').onclick=()=>{
  if(canPaint()&&regionSelection.regions.length){
@@ -345,19 +386,9 @@ function restoreProject({source,project,preview}){
  resetSelection();
  state.source={...source,demo:view.demo};state.rows=palette;state.edits=edits;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
- for(const key of numericSettings){
-  const field=$(key);
-  if(field instanceof HTMLSelectElement){
-   for(const option of field.querySelectorAll('[data-project-option]'))option.remove();
-   if(![...field.options].some(option=>Number(option.value)===settings[key])){
-    const option=new Option(num(settings[key]),settings[key]);
-    option.dataset.projectOption='';
-    field.add(option);
-   }
-  }
-  field.value=settings[key];
- }
+ for(const key of numericSettings)setNumericValue(key,settings[key]);
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
+ $('autoPitch').checked=!!settings.autoPitch;$('style').value=settings.style||'original';syncPitch();
  $('backColor').value=settings.backColor.toLowerCase();$('orientation').value=settings.orientation;
  for(const key of ['count','preset','detailPreset','paintMode'])$(key).value=view[key];
  $('paintControls').hidden=!view.paintOpen;$('paintToggle').setAttribute('aria-expanded',String(view.paintOpen));
@@ -412,18 +443,36 @@ function dimensionsChanged(id){
 }
 $('width').oninput=()=>dimensionsChanged('width');$('height').oninput=()=>dimensionsChanged('height');$('lockAspect').onchange=()=>{if($('lockAspect').checked)dimensionsChanged('width')};
 $('thickness').oninput=()=>{if(Number($('depth').value)>Number($('thickness').value))$('depth').value=$('thickness').value;markDirty()};
-for(const id of ['depth','orientation','smooth'])$(id).addEventListener('change',markDirty);
+for(const id of ['depth','orientation','smooth','style'])$(id).addEventListener('change',markDirty);
+function setNumericValue(key,value){
+ const field=$(key);
+ if(field instanceof HTMLSelectElement){
+  for(const option of field.querySelectorAll('[data-extra-option]'))option.remove();
+  if(![...field.options].some(option=>Number(option.value)===value)){
+   const option=new Option(num(value),value);
+   option.dataset.extraOption='';
+   field.add(option);
+  }
+ }
+ field.value=value;
+}
+function syncPitch(){
+ const automatic=$('autoPitch').checked;
+ $('pitch').disabled=automatic;
+ if(automatic)setNumericValue('pitch',Number($('nozzle').value));
+}
+$('autoPitch').onchange=()=>{$('detailPreset').value='';syncPitch();markDirty()};
 const detailPresets={fine:['0.25','0.1'],balanced:['0.3','0.5'],simple:['0.6','1.5']};
 $('detailPreset').onchange=()=>{
  const detail=detailPresets[$('detailPreset').value];
  if(!detail)return;
  [$('pitch').value,$('minArea').value]=detail;
- $('autoIsland').checked=false;
+ $('autoIsland').checked=false;$('autoPitch').checked=false;syncPitch();
  markDirty();
 };
 $('pitch').onchange=()=>{$('detailPreset').value='';markDirty()};
 function setIsland(){if($('autoIsland').checked){$('minArea').value=(3*Number($('nozzle').value)**2).toFixed(2);$('detailPreset').value=''}markDirty()}
-$('nozzle').onchange=setIsland;
+$('nozzle').onchange=()=>{syncPitch();setIsland()};
 $('autoIsland').onchange=setIsland;
 $('minArea').oninput=()=>{$('autoIsland').checked=false;$('detailPreset').value='';markDirty()};
 $('backColor').onchange=()=>{refreshBackChoices();markDirty()};
@@ -494,12 +543,8 @@ function setLanguage(value){
  }
  for(const option of $('count').options)if(option.value!=='auto')option.textContent=plural('colors',Number(option.value));
  for(const option of $('nozzle').options)option.textContent=num(Number(option.value));
- const pitchFormat=new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2});
- const pitchLabels={'0.15':'pitchFine','0.25':'pitchHigh','0.3':'pitchNormal','0.6':'pitchFast'};
- for(const option of $('pitch').options){
-  const label=pitchLabels[option.value];
-  option.textContent=pitchFormat.format(Number(option.value))+(label?' – '+t(label):'');
- }
+ const pitchFormat=new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:3});
+ for(const option of $('pitch').options)option.textContent=pitchFormat.format(Number(option.value));
  if(state.preview)renderStats(state.preview);
  renderFileMeta();
  paletteRows();
