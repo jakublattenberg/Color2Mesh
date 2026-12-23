@@ -2,6 +2,7 @@
 
 // Each pair contains the Czech and English text.
 const translations = {
+ authorCredit: ['Vytvořil Jakub Lattenberg prostřednictvím ChatGPT Codex.', 'Created by Jakub Lattenberg using ChatGPT Codex.'],
  filamentTools: ['Katalog a párování filamentů', 'Filament catalog and matching'],
  palettes: ['Palety', 'Palettes'],
  currentPalette: ['Aktuální paleta', 'Current palette'],

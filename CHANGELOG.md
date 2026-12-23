@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.1 · Public version v1.0
+
+- Updated the header version label and added the author credit to the footer.
+
 ## 1.14.0 · Public version 1
 
 - Set the longest side of newly loaded images to 200 mm and the initial thickness and colour depth to 1 mm and 0.6 mm.
