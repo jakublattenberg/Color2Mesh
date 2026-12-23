@@ -2,7 +2,7 @@
 
 ## První veřejné vydání
 
-V rozhraní se vydání jmenuje **Color2Mesh 1**. Sestavení má číslo `1.11.2`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
+V rozhraní se vydání jmenuje **Color2Mesh 1**. Sestavení má číslo `1.12.0`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
 
 - Pro zveřejnění jako open source potvrďte licenci kódu. Podmínky přibaleného katalogu a Pillow platí samostatně. [Licence repozitáře na GitHubu](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
 - Pro náhledy na Printables použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.png`](web/color2mesh-logo.png).

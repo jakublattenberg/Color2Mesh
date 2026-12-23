@@ -254,17 +254,25 @@ const filamentUI = (() => {
   const busy = working || state.loading || state.detecting || state.painting || state.exporting;
   const blocked = busy || !state.source;
   const automatic = $('filamentMode').value === 'auto';
-  const {records, maxColors} = assignmentOptions();
+  const {records, maxColors, matched, matchSlots} = assignmentOptions();
   const available = records.size > 0;
   const count = targetColorCount();
-  $('matchFilaments').disabled = blocked || !available;
+  const canPreserve = !automatic && !!state.source &&
+   ($('count').value === 'auto' || count === uniqueTargets().length);
+  $('preserveRegionsOption').hidden = !canPreserve;
+  if (!canPreserve) $('preserveRegions').checked = false;
+  $('preserveRegions').disabled = blocked;
   $('detectColors').disabled = blocked || (!automatic && !available);
-  $('applyFilamentLimit').disabled = $('detectColors').disabled;
+  $('count').disabled = blocked;
   $('resetColoring').disabled = blocked;
   $('filamentMode').disabled = !!busy;
   $('restoreFilamentPalette').disabled = blocked || !state.filamentBaseline;
   if (!state.source) status('filamentCapacity', 'filamentSourceNeeded');
   else if (!available) status('filamentCapacity', 'filamentNoCandidates');
+  else if ($('preserveRegions').checked) {
+   if (matched > matchSlots) status('filamentCapacity', 'filamentMatchShortage', matched, matchSlots);
+   else status('filamentCapacity');
+  }
   else if (maxColors < 2) status('filamentCapacity', 'filamentAdaptNeedsTwo');
   else if (maxColors < count) status('filamentCapacity', 'filamentCapacityHint', count, maxColors);
   else status('filamentCapacity');
@@ -307,7 +315,7 @@ const filamentUI = (() => {
  function replaceTargets(rows) {
   baseline();
   const mapping = new Map(state.rows.map((row,i) => [row.target, rows[i].target]));
-  state.backColor = mapping.get(state.backColor) || state.backColor;
+  for (const key of Object.keys(paletteColorFields)) state[key] = mapping.get(state[key]) || state[key];
   return updateRows(rows, remapEdits(editsForPreview(), mapping));
  }
 
@@ -333,10 +341,6 @@ const filamentUI = (() => {
   const {records, locked, fixedTargets, matched, matchSlots, maxColors} = assignmentOptions();
   const requested = targetColorCount();
   const adapting = action === 'adapt';
-  if (!adapting && $('count').value !== state.activeCount) {
-   status('filamentStatus', 'filamentCountNeedsDetection');
-   return;
-  }
   if (!adapting && !matched) {
    status('filamentStatus', 'filamentAllLocked');
    return;
@@ -368,7 +372,7 @@ const filamentUI = (() => {
    const {colors} = await api('filaments', body);
    if (state.closing) return;
    if (state.rev !== revision || state.detecting || selection !== candidates().map(item => item.id).join('\n') ||
-       (adapting && requested !== targetColorCount())) {
+       requested !== targetColorCount()) {
     status('filamentStatus', 'filamentSettingsChanged');
     return;
    }
@@ -376,6 +380,7 @@ const filamentUI = (() => {
    let preview;
    let changedColors = 0;
    if (!adapting) {
+    setColorCount($('count').value);
     changedColors = new Set(rows.filter((row,index) => row.target !== colors[index]).map(row => row.target)).size;
     preview = replaceTargets(rows.map((row,index) => fixedTargets.has(row.target) ? row :
      assigned(row, records.get(colors[index]))));
@@ -390,7 +395,7 @@ const filamentUI = (() => {
      if (row.locked) updated.push(row);
      else if (remaining.length) updated.push(remaining.shift());
     }
-    setColorCount(body.count < requested ? String(body.count) : $('count').value);
+    setColorCount($('count').value);
     preview = updateRows([...updated, ...remaining], []);
    }
    setAppliedPreset('');
@@ -430,8 +435,10 @@ const filamentUI = (() => {
   const previous = state.filamentBaseline;
   if (!previous) return;
   const edits = originalEdits(previous);
-  const backingRow=state.rows.find(row=>row.target===state.backColor);
-  state.backColor=previous.palette.find(row=>row.source===backingRow?.source)?.target||state.backColor;
+  for (const key of Object.keys(paletteColorFields)) {
+   const row = state.rows.find(row=>row.target===state[key]);
+   state[key] = previous.palette.find(previousRow=>previousRow.source===row?.source)?.target || state[key];
+  }
   if ($('count').value !== 'auto' && previous.palette.length >= 2) setColorCount(String(previous.palette.length));
   state.filamentBaseline = null;
   state.paletteDistance = previous.distance;
@@ -575,21 +582,13 @@ const filamentUI = (() => {
   for (const id of Object.keys(facets)) $(id).onchange = refreshFilters;
   $('clearFilamentFilters').onclick = () => {clearFilters(); refreshFilters()};
   $('openFilamentLibrary').onclick = () => $('filamentLibraryDialog').showModal();
-  $('detectColors').onclick = () => $('filamentMode').value === 'auto' ? detectPalette($('count').value) : autoAssign('adapt');
-  $('applyFilamentLimit').onclick = () => {
-   $('count').value = String(Math.min(9, Number($('maxFilaments').value) || 9));
-   $('detectColors').click();
-  };
+  $('detectColors').onclick = () => $('filamentMode').value === 'auto' ? detectPalette($('count').value) :
+   autoAssign($('preserveRegions').checked ? 'match' : 'adapt');
+  $('preserveRegions').onchange = sync;
   $('resetColoring').onclick = async () => {
    if (await detectPalette('auto', {reset:true})) status('filamentStatus', 'coloringReset');
   };
-  $('maxFilaments').onchange = () => {
-   $('maxFilaments').value = Number.isInteger($('maxFilaments').valueAsNumber) && $('maxFilaments').checkValidity() ?
-    $('maxFilaments').value : '9';
-   if (state.preview) renderStats(state.preview);
-  };
   $('filamentPanel').ontoggle = renderMatches;
-  $('matchFilaments').onclick = () => autoAssign('match');
   $('restoreFilamentPalette').onclick = restorePalette;
   $('catalogSearch').oninput = $('librarySearch').oninput = $('librarySetFilter').onchange = refreshLibrary;
   $('catalogFilament').onchange = () => {$('addCatalogFilament').disabled = !$('catalogFilament').value};

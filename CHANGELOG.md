@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0 · Public version 1
+
+- Unified colour reduction and filament matching under one colour count and one action.
+- Limited the frame colour to the active palette and mapped older custom frame colours to the nearest palette entry.
+- Updated the built-in mountain illustration.
+
 ## 1.11.2 · Public version 1
 
 - Replaced the built-in example with the supplied geometric mountain illustration.

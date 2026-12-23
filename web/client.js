@@ -113,7 +113,7 @@ function currentSettings(){
  for(const k of numericSettings)s[k]=Number($(k).value);
  s.backColor=state.backColor||'#0B0B0A';s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
  s.autoPitch=$('autoPitch').checked;s.style=$('style').value;
- s.frameColor=cs($('frameColor').value);
+ s.frameColor=state.frameColor||'#FFA000';
  if(state.paletteDistance)s.paletteDistance=state.paletteDistance;
  return s;
 }
@@ -132,25 +132,30 @@ function refreshPaintTargets(){
  }));
  if([...select.options].some(option=>option.value===selected))select.value=selected;
 }
-function refreshBackChoices(){
- const choice=$('backChoice'), colors=uniqueTargets();
- if(!colors.length){
-  choice.replaceChildren(new Option(t('backingNoPalette'),''));
-  choice.disabled=true;
-  return;
- }
- const current=state.backColor||'#0B0B0A';
- if(!colors.includes(current)){
-  const channels=[1,3,5].map(i=>parseInt(current.slice(i,i+2),16));
-  const distance=color=>channels.reduce((sum,value,i)=>sum+(value-parseInt(color.slice(2*i+1,2*i+3),16))**2,0);
-  state.backColor=colors.reduce((best,color)=>distance(color)<distance(best)?color:best);
- }else state.backColor=current;
- choice.replaceChildren(...colors.map(color=>{
+const paletteColorFields={backColor:'backChoice',frameColor:'frameColor'};
+function refreshPaletteChoices(){
+ const colors=uniqueTargets();
+ const options=colors.map(color=>{
   const row=state.rows.find(r=>cs(r.target)===color);
-  return new Option(rowName(row)||color,color);
- }));
- choice.disabled=false;
- choice.value=state.backColor;
+  return [rowName(row)||color,color];
+ });
+ for(const [key,id] of Object.entries(paletteColorFields)){
+  const choice=$(id);
+  if(!colors.length){
+   choice.replaceChildren(new Option(t('backingNoPalette'),''));
+   choice.disabled=true;
+   continue;
+  }
+  const current=state[key]||(key==='backColor'?'#0B0B0A':'#FFA000');
+  if(!colors.includes(current)){
+   const channels=[1,3,5].map(i=>parseInt(current.slice(i,i+2),16));
+   const distance=color=>channels.reduce((sum,value,i)=>sum+(value-parseInt(color.slice(2*i+1,2*i+3),16))**2,0);
+   state[key]=colors.reduce((best,color)=>distance(color)<distance(best)?color:best);
+  }else state[key]=current;
+  choice.replaceChildren(...options.map(([label,color])=>new Option(label,color)));
+  choice.disabled=false;
+  choice.value=state[key];
+ }
 }
 function renderDiagram(){
  const s=currentSettings(),base=Math.max(0,s.thickness-s.depth);const f=Math.max(.02,Math.min(1,s.depth/Math.max(.05,s.thickness)));
@@ -171,19 +176,21 @@ function paletteRows(){
   target.addEventListener('change',()=>{
    const previous=row.target;
    row.target=cs(target.value);delete row.filament;
-   if(state.backColor===previous&&!uniqueTargets().includes(previous))state.backColor=row.target;
+   if(!uniqueTargets().includes(previous)){
+    for(const key of Object.keys(paletteColorFields))if(state[key]===previous)state[key]=row.target;
+   }
    $('paletteCount').textContent=plural('colors',uniqueTargets().length);
-   refreshBackChoices();refreshPaintTargets();filamentUI.renderMatches();markDirty();
+   refreshPaletteChoices();refreshPaintTargets();filamentUI.renderMatches();markDirty();
   });
   const name=document.createElement('input');name.type='text';name.value=rowName(row);name.maxLength=70;name.placeholder=t('name');name.setAttribute('aria-label',t('filamentName',i+1));
-  name.addEventListener('input',()=>{row.name=name.value;refreshBackChoices();refreshPaintTargets();markDirty()});
+  name.addEventListener('input',()=>{row.name=name.value;refreshPaletteChoices();refreshPaintTargets();markDirty()});
   const del=document.createElement('button');del.className='remove';del.textContent='×';del.title=t('remove');del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length<=2;
   del.onclick=()=>{state.rows.splice(i,1);setColorCount('auto');setAppliedPreset('');paletteRows();markDirty()};
   div.append(src,target,name,del);root.append(div);
  });
  if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent=t('paletteEmpty');root.append(p)}
  $('paletteCount').textContent=plural('colors',uniqueTargets().length);$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
- refreshBackChoices();refreshPaintTargets();renderDiagram();filamentUI.renderMatches();
+ refreshPaletteChoices();refreshPaintTargets();renderDiagram();filamentUI.renderMatches();
 }
 function resetFilamentPalette(){state.paletteDistance=null;state.filamentBaseline=null}
 function setColorCount(value){$('count').value=value;state.activeCount=value}
@@ -255,11 +262,7 @@ $('addColor').onclick=()=>{
  const candidate=['#FFFFFF','#000000','#FBBB8B','#880203','#888686','#3366AA','#DD9444','#225533','#AA3388'].find(c=>!state.rows.some(r=>r.source===c))||'#404040';
  state.rows.push({source:candidate,target:candidate,label:'colorName',number:state.rows.length+1});setAppliedPreset('');setColorCount('auto');paletteRows();markDirty();
 };
-$('count').onchange=()=>{
- const requested=$('count').value;
- if($('filamentMode').value==='auto')detectPalette(requested);
- else filamentUI.sync();
-};
+$('count').onchange=()=>filamentUI.sync();
 async function detectPalette(requested,{reset=false}={}){
  if(!state.source)return;
  const count=requested==='auto'?null:Number(requested);
@@ -531,14 +534,14 @@ function renderStats(p){
  }
  const warns=[];
  if(stats.recolor?.skipped)warns.push(t('skippedEdits',stats.recolor.skipped));
- const limit=Number($('maxFilaments').value)||9;
+ const limit=Number(state.activeCount);
  const budget=$('filamentBudget');
- budget.hidden=false;
- budget.textContent=t('filamentBudget',stats.materials.length,limit);
+ budget.hidden=!limit;
+ if(limit)budget.textContent=t('filamentBudget',stats.materials.length,limit);
  const frame=$('frameFootprint');
  frame.hidden=!stats.frame;
  if(stats.frame)frame.textContent=t('frameFootprint',...stats.frame.width);
- if(stats.materials.length>limit){
+ if(limit&&stats.materials.length>limit){
   const backing=stats.materials.some(material=>material.backingOnly);
   warns.push(t(backing?'filamentBackingLimit':'filamentLimit',stats.materials.length,limit));
  }
@@ -560,10 +563,10 @@ function restoreProject({source,project,preview}){
  state.paletteDistance=settings.paletteDistance;state.filamentBaseline=project.filamentBaseline||null;
  const filamentView=project.filamentView;
  filamentUI.setMode(filamentView?.mode||'auto');
- $('maxFilaments').value=String(filamentView?.limit||9);
+ $('preserveRegions').checked=false;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]??0);
- $('frameColor').value=(settings.frameColor||'#FFA000').toLowerCase();
+ state.frameColor=preview.settings.frameColor;
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
  $('autoPitch').checked=!!settings.autoPitch;$('style').value=settings.style||'original';syncPitch();
  state.backColor=settings.backColor;$('orientation').value=settings.orientation;
@@ -588,6 +591,7 @@ async function loadSource(request,demo=false,project=false){
   if(project){restoreProject(result);return}
   resetSelection();clearPixelDraft();
   state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
+  $('preserveRegions').checked=false;
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
   renderFileMeta();setColorCount('auto');setAppliedPreset('');
@@ -627,7 +631,7 @@ function dimensionsChanged(id){
 }
 $('width').oninput=()=>dimensionsChanged('width');$('height').oninput=()=>dimensionsChanged('height');$('lockAspect').onchange=()=>{if($('lockAspect').checked)dimensionsChanged('width')};
 $('thickness').oninput=()=>{if(Number($('depth').value)>Number($('thickness').value))$('depth').value=$('thickness').value;markDirty()};
-for(const id of ['depth','orientation','smooth','style','frameWidth','frameColor'])$(id).addEventListener('change',markDirty);
+for(const id of ['depth','orientation','smooth','style','frameWidth'])$(id).addEventListener('change',markDirty);
 function setNumericValue(key,value){
  const field=$(key);
  if(field instanceof HTMLSelectElement){
@@ -659,7 +663,7 @@ function setIsland(){if($('autoIsland').checked){$('minArea').value=(3*Number($(
 $('nozzle').onchange=()=>{syncPitch();setIsland()};
 $('autoIsland').onchange=setIsland;
 $('minArea').oninput=()=>{$('autoIsland').checked=false;$('detailPreset').value='';markDirty()};
-$('backChoice').onchange=()=>{state.backColor=$('backChoice').value;markDirty()};
+for(const [key,id] of Object.entries(paletteColorFields))$(id).onchange=()=>{state[key]=$(id).value;markDirty()};
 $('refresh').onclick=$('refreshPixels').onclick=()=>{resetSelection();state.rev++;state.dirty=true;syncControls();updatePreview(null,true)};
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function sourceStem(){return sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_')||'Color2Mesh'}
@@ -689,12 +693,11 @@ async function save(format){
 }
 function projectState(){
  const preset=state.appliedPreset||'';
+ const count=state.activeCount||'auto';
  return {settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),
- filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,setId:$('filamentSet').value,
-  limit:$('maxFilaments').checkValidity()&&$('maxFilaments').value ?
-   Number($('maxFilaments').value) : 9},view:{
+ filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,setId:$('filamentSet').value,limit:Number(count)||9},view:{
   demo:state.source.demo,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
-  autoIsland:$('autoIsland').checked,count:$('count').value,preset:preset.startsWith('custom:')?'':preset,
+  autoIsland:$('autoIsland').checked,count,preset:preset.startsWith('custom:')?'':preset,
   detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,
   paintMode:$('paintMode').value,paintTarget:$('paintTarget').value
  }};

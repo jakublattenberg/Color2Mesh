@@ -459,7 +459,9 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     if frame:
         frame_color=s["frameColor"]
         if frame_color not in unique:
-            unique.append(frame_color)
+            rgb=rgb_tuple(frame_color)
+            frame_color=min(unique,key=lambda color:sum((a-b)**2 for a,b in zip(rgb,rgb_tuple(color))))
+            s["frameColor"]=frame_color
         frame_index=unique.index(frame_color)
         labels=np.pad(labels, ((fy,fy),(fx,fx)), constant_values=frame_index)
     recolor = None

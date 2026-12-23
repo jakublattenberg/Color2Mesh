@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.11.2">1</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.12.0">1</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -50,13 +50,11 @@
       <div class="panel-head"><h2 id="detectionHeading" data-i18n="detectionHeading">Detekce barev</h2></div>
       <div class="field-row"><label for="filamentMode" data-i18n="filamentMode">Zdroj barev</label><select id="filamentMode"><option value="auto" data-i18n="auto">Automaticky</option><option value="catalog" data-i18n="detectFromMaker">Podle výrobce</option><option value="library" data-i18n="detectFromOwnPalette">Podle vlastní palety</option></select></div>
       <div class="field-row"><label for="count" data-i18n="colorCount">Počet barev</label><select id="count"><option value="auto" selected data-i18n="auto">Automaticky</option><option value="2">2 barvy</option><option value="3">3 barvy</option><option value="4">4 barvy</option><option value="5">5 barev</option><option value="6">6 barev</option><option value="7">7 barev</option><option value="8">8 barev</option><option value="9">9 barev</option></select></div>
+      <label id="preserveRegionsOption" class="check" hidden><input id="preserveRegions" type="checkbox"> <span data-i18n="preserveRegions">Zachovat stávající oblasti a přebarvení</span></label>
       <div class="panel-actions palette-actions">
-        <button id="detectColors" class="primary" disabled data-i18n="detectColors">Detekovat barvy</button>
+        <button id="detectColors" class="primary" disabled data-i18n="applyColoring">Použít obarvení</button>
         <button id="resetColoring" class="small-btn" disabled data-i18n="resetColoring" data-i18n-title="resetColoringHint">Obnovit automatické obarvení</button>
       </div>
-      <div class="field-row"><label for="maxFilaments" data-i18n="maxFilaments">Maximální počet filamentů</label><input id="maxFilaments" type="number" min="2" max="10" value="9"></div>
-      <button id="applyFilamentLimit" class="small-btn" disabled data-i18n="applyFilamentLimit">Detekovat podle limitu</button>
-      <p class="hint" data-i18n="filamentLimitHint">Limit upozorní na počet filamentů v modelu. Detekce podle limitu upraví počet barev obrázku.</p>
       <button id="openFilamentLibrary" class="small-btn" aria-haspopup="dialog" data-i18n="openFilamentLibrary">Spravovat filamenty a sady</button>
       <p id="filamentStatus" class="hint" role="status" hidden></p>
       <details id="filamentPanel" class="filament-panel">
@@ -73,10 +71,6 @@
             <button type="button" class="small-btn" id="clearFilamentFilters" data-i18n="clearFilamentFilters">Vymazat filtry</button>
           </details>
           <p class="hint" id="filamentAvailability" role="status"></p>
-          <div class="panel-actions">
-            <button class="small-btn" id="matchFilaments" data-i18n="matchFilaments">Napárovat na filamenty</button>
-          </div>
-          <p class="hint" data-i18n="filamentMatchHint">Vybere nové odstíny pro stávající plochy.</p>
           <p id="filamentCapacity" class="hint" hidden></p>
         </div>
         <button class="small-btn" id="restoreFilamentPalette" disabled data-i18n="restoreFilamentPalette">Obnovit původní paletu</button>
@@ -121,7 +115,7 @@
       <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Probarvení: 1 mm</span><span id="backLabel">Podklad: 1 mm</span></div></div>
       <div class="two-fields frame-fields">
         <label><span data-i18n="frameWidth">Rámeček (mm)</span><input id="frameWidth" type="number" min="0" step="0.1" value="0"></label>
-        <label><span data-i18n="frameColor">Barva rámečku</span><input id="frameColor" type="color" value="#ffa000"></label>
+        <label><span data-i18n="frameColor">Barva rámečku</span><select id="frameColor" disabled><option value="" data-i18n="backingNoPalette">Nejprve načtěte obrázek</option></select></label>
       </div>
       <p id="frameFootprint" class="hint" hidden></p>
       <div class="field-row"><label for="orientation" data-i18n="orientation">Orientace</label><select id="orientation"><option value="down" data-i18n="down">Obrazem dolů</option><option value="up" data-i18n="up">Obrazem nahoru</option></select></div>

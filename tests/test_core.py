@@ -110,11 +110,12 @@ class Color2MeshTests(unittest.TestCase):
         self.assertIn("Color & name",model.find(".//{*}base").get("name"))
         self.assertIn(colors[0],model.find(".//{*}base").get("name"))
 
-    def test_frame_uses_model_dimensions_and_exports_its_own_color(self):
+    def test_frame_uses_model_dimensions_and_a_palette_color(self):
         image=Image.new("RGB",(30,24),"white")
         settings=dict(width=30,height=24,pitch=.5,depth=1,thickness=2,minArea=0,
                       backColor="#FFFFFF",frameWidth=3,frameColor="#FFA000")
-        labels,colors,checked,png,stats=process(image,["#FFFFFF"],["#FFFFFF"],settings)
+        palette=["#FFFFFF","#FFA000"]
+        labels,colors,checked,png,stats=process(image,palette,palette,settings)
         self.assertEqual(stats["frame"],{"width":[3,3],"color":"#FFA000"})
         self.assertEqual(colors,["#FFFFFF","#FFA000"])
         self.assertEqual(Image.open(io.BytesIO(png)).getpixel((0,0)),(255,160,0))
@@ -127,6 +128,10 @@ class Color2MeshTests(unittest.TestCase):
             self.assertAlmostEqual(max(positions)-min(positions),span)
         with self.assertRaises(ValueError):
             process(image,["#FFFFFF"],["#FFFFFF"],dict(settings,frameWidth=13))
+        _,colors,checked,_,stats=process(image,palette,palette,dict(settings,frameColor="#FF9900"))
+        self.assertEqual(colors,palette)
+        self.assertEqual(checked["frameColor"],"#FFA000")
+        self.assertEqual(stats["frame"]["color"],"#FFA000")
     def test_invalid_settings(self):
         with self.assertRaises(ValueError):settings_checked(dict(thickness=1,depth=2))
         with self.assertRaises(ValueError):settings_checked(dict(smooth="false"))
