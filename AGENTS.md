@@ -1,6 +1,6 @@
 # Color2Mesh – pravidla pro další vývoj
 
-Color2Mesh je lokální aplikace pro Windows. Převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro FDM tisk. Příkazy spouštějte ze složky `Color2Mesh`, kde je `app.py`. Uživatelský postup popisuje `README.md`. Výsledky původního ověření verze 1.0 jsou v `TEST_RESULTS.md`.
+Color2Mesh je lokální aplikace pro Windows. Převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro FDM tisk. Příkazy spouštějte ze složky `Color2Mesh`, kde je `app.py`. Uživatelský postup je česky v `README.cs.md` a anglicky v `README.md`. Výsledky původního ověření verze 1.0 jsou v `TEST_RESULTS.md`.
 
 ## Architektura a tok dat
 
@@ -19,7 +19,7 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 
 ## Co zachovat
 
-- Úpravy dělejte v příslušné vrstvě a v rozsahu konkrétního požadavku. Zachovejte výchozí hodnoty, stávající pracovní postup a vzhled včetně světlého a tmavého motivu. Uživatelské texty a dokumentaci pište česky a ukládejte v UTF-8.
+- Úpravy dělejte v příslušné vrstvě a v rozsahu konkrétního požadavku. Zachovejte výchozí hodnoty, stávající pracovní postup a vzhled včetně světlého a tmavého motivu. Uživatelské rozhraní udržujte v češtině, návody v obou jazykových verzích a textové soubory v UTF-8.
 - Změny ukládejte do Gitu po ucelených a ověřených krocích. Uživatelské verze číslujte v `app.py` a označujte odpovídajícím tagem ve tvaru `vMAJOR.MINOR.PATCH`. Nové zpětně kompatibilní funkce zvyšují číslo MINOR a opravy v rámci vydání číslo PATCH.
 - Zachovejte lokální provoz a kontrolu Host a tokenu. Dodržujte omezení vstupu 35 MB a 40 Mpx, limit 1400 px na delší straně před opravou rohů a limit milionu hran mezi materiály. Změnu limitů odůvodněte měřením nebo konkrétním požadavkem.
 - Zdrojová barva určuje přiřazení pixelů a cílová barva představuje filament. Stejné cílové barvy sdílejí jeden materiál. Automatická detekce a zpracování podporují i jednobarevný vstup. Samostatný podklad může přidat až desátý materiál. Při shodné barvě podkladu a filamentu vzniká společná síť. Plná hloubka probarvení znamená model bez podkladu.
