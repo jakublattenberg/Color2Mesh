@@ -102,4 +102,4 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 
 ## Licence
 
-O licenci aplikace Color2Mesh se zatím nerozhodlo. Přibalená data Open Filament Database jsou distribuována pod vlastní licencí MIT. Autorská práva náleží SimplyPrint ApS a přispěvatelům Open Filament Database, © 2025. [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) · [Původní licence MIT](web/data/OFDB-LICENSE.txt)
+Color2Mesh je dostupný pod [licencí MIT](LICENSE). Přibalená data Open Filament Database jsou distribuována pod vlastní licencí MIT. Autorská práva náleží SimplyPrint ApS a přispěvatelům Open Filament Database, © 2025. [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) · [Původní licence MIT](web/data/OFDB-LICENSE.txt)

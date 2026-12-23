@@ -122,8 +122,8 @@ In another terminal, run the smoke test to generate and validate a 3MF from the 
 
 Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save` arguments let you test a local input and save the generated 3MF. For project guidelines, see [AGENTS.md](AGENTS.md).
 
-## License status
+## License
 
-The project is being prepared for public release. The license decision is pending.
+Color2Mesh is available under the [MIT License](LICENSE).
 
 The bundled Open Filament Database data is copyright © 2025 SimplyPrint ApS and the Open Filament Database contributors and is distributed under its MIT license. [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) · [Original MIT notice](web/data/OFDB-LICENSE.txt)
