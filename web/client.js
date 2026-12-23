@@ -195,15 +195,21 @@ function rowsFromPalette(colors,locked=[],count=9){
  paletteRows();
 }
 function selectPreset(value){
- $('preset').value=value;
- $('deletePalette').disabled=!value.startsWith('custom:');
- $('applyPalette').disabled=!value||!state.source||state.loading||state.painting||state.exporting||!!state.detecting;
+ const preset=$('preset');
+ preset.value=[...preset.options].some(option=>option.value===value)?value:'';
+ $('deletePalette').disabled=!preset.value;
+ $('applyPalette').disabled=!preset.value||!state.source||state.loading||state.painting||state.exporting||!!state.detecting;
 }
-function setAppliedPreset(value){state.appliedPreset=value;selectPreset(value)}
+function setAppliedPreset(value){selectPreset(value);state.appliedPreset=$('preset').value}
+function hiddenPresets(){
+ const hidden=storeGet('c2m-hidden-palettes',[]);
+ return Array.isArray(hidden)?hidden.filter(id=>Object.hasOwn(builtin,id)):[];
+}
 function loadPresets(){
  const stored=storeGet('c2m-palettes',[]);
  state.custom=(Array.isArray(stored)?stored:[]).filter(p=>p&&typeof p.name==='string'&&Array.isArray(p.colors)&&p.colors.length>=2&&p.colors.length<=9&&p.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c?.color)));
- for(const p of [...$('preset').options])if(p.value.startsWith('custom:'))p.remove();
+ const hidden=hiddenPresets();
+ for(const p of [...$('preset').options])if(p.value.startsWith('custom:')||hidden.includes(p.value))p.remove();
  state.custom.forEach((p,i)=>$('preset').add(new Option(p.name,'custom:'+i)));
 }
 loadPresets();
@@ -216,9 +222,17 @@ $('savePalette').onclick=()=>{
 };
 $('deletePalette').onclick=()=>{
  const saved=$('preset').value;
- if(!saved.startsWith('custom:'))return;
- state.custom.splice(Number(saved.slice(7)),1);
- storeSet('c2m-palettes',state.custom);loadPresets();selectPreset('');toast('paletteDeleted');
+ try{
+  if(saved.startsWith('custom:')){
+   const index=Number(saved.slice(7));
+   const remaining=state.custom.filter((_,i)=>i!==index);
+   localStorage.setItem('c2m-palettes',JSON.stringify(remaining));
+  }else if(Object.hasOwn(builtin,saved)){
+   localStorage.setItem('c2m-hidden-palettes',JSON.stringify([...hiddenPresets(),saved]));
+  }else return;
+ }catch{toast('paletteDeleteError');return}
+ if(state.appliedPreset===saved)state.appliedPreset='';
+ loadPresets();selectPreset('');toast('paletteDeleted');
 };
 $('preset').onchange=()=>selectPreset($('preset').value);
 $('applyPalette').onclick=()=>{
@@ -470,6 +484,7 @@ async function updatePreview(paint=null,manual=false){
   resetSelection();state.preview=result;state.dirty=false;state.verified=false;showImage();renderStats(result);
   showMessage('exportStatus','previewValidated');
   if(paint&&!result.stats.recolor.changed)toast(paint.mode==='merge'?'sameFilamentSelection':'sameFilament');
+  return true;
  }catch(e){if(!state.closing&&rev===state.rev){toast(e);showMessage('exportStatus',e)}}
  finally{
   if(editing)state.painting=false;

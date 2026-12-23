@@ -28,6 +28,7 @@ const filamentUI = (() => {
 
  function status(id, key, ...values) {
   if (state.closing) return;
+  if (id === 'filamentStatus' || id === 'filamentCapacity') $(id).hidden = !key;
   if (key) showMessage(id, key, ...values);
   else {liveMessages.delete(id); $(id).textContent = ''}
  }
@@ -78,6 +79,19 @@ const filamentUI = (() => {
   const restrictions = Object.entries(facets).map(([id, field]) => [field, selected(id)]);
   return modeRecords().filter(item => restrictions.every(([field, values]) => !values.length ||
    values.includes(item[field] || '-')));
+ }
+
+ function assignmentOptions() {
+  const records = new Map();
+  for (const item of candidates()) if (!records.has(item.hex)) records.set(item.hex, item);
+  const locked = state.rows.filter(row => row.locked);
+  const fixedTargets = new Set(locked.map(row => row.target));
+  const fixedSources = new Set(locked.map(row => row.source));
+  const matched = new Set(state.rows.map(row => row.target)).size - fixedTargets.size;
+  const usable = [...records.keys()].filter(color => !fixedTargets.has(color));
+  const adaptSlots = fixedTargets.size + usable.filter(color => !fixedSources.has(color)).length;
+  const maxColors = Math.min(adaptSlots, 9 - (locked.length - fixedTargets.size));
+  return {records, locked, fixedTargets, matched, matchSlots:usable.length, maxColors};
  }
 
  function refreshFilters() {
@@ -218,11 +232,18 @@ const filamentUI = (() => {
  function sync() {
   if (!library || state.closing) return;
   const blocked = working || state.loading || state.detecting || state.painting || state.exporting || !state.source;
-  const available = candidates().length > 0;
+  const {records, maxColors} = assignmentOptions();
+  const available = records.size > 0;
+  const count = targetColorCount();
   $('matchFilaments').disabled = blocked || !available;
   $('adaptFilaments').disabled = blocked || !available;
   $('restoreFilamentPalette').disabled = blocked || !state.filamentBaseline;
-  $('filamentColorCount').textContent = t('sharedColorCount', targetColorCount());
+  $('filamentColorCount').textContent = t('sharedColorCount', count);
+  if (!state.source) status('filamentCapacity', 'filamentSourceNeeded');
+  else if (!available) status('filamentCapacity', 'filamentNoCandidates');
+  else if (maxColors < 2) status('filamentCapacity', 'filamentAdaptNeedsTwo');
+  else if (maxColors < count) status('filamentCapacity', 'filamentCapacityHint', count, maxColors);
+  else status('filamentCapacity');
  }
 
  function remapEdits(edits, mapping) {
@@ -256,14 +277,14 @@ const filamentUI = (() => {
   state.mode = 'processed';
   paletteRows();
   markDirty();
-  updatePreview();
+  return updatePreview();
  }
 
  function replaceTargets(rows) {
   baseline();
   const mapping = new Map(state.rows.map((row,i) => [row.target, rows[i].target]));
   state.backColor = mapping.get(state.backColor) || state.backColor;
-  updateRows(rows, remapEdits(editsForPreview(), mapping));
+  return updateRows(rows, remapEdits(editsForPreview(), mapping));
  }
 
  function originalEdits(previous) {
@@ -285,13 +306,30 @@ const filamentUI = (() => {
  async function autoAssign(action) {
   if (working || state.detecting || !state.source) return;
   const rows = state.rows;
-  const records = new Map();
-  for (const item of candidates()) if (!records.has(item.hex)) records.set(item.hex, item);
+  const {records, locked, fixedTargets, matched, matchSlots, maxColors} = assignmentOptions();
+  const requested = targetColorCount();
+  const adapting = action === 'adapt';
+  if (!adapting && !matched) {
+   status('filamentStatus', 'filamentAllLocked');
+   return;
+  }
+  if (!adapting && matched > matchSlots) {
+   status('filamentStatus', 'filamentMatchShortage', matched, matchSlots);
+   return;
+  }
+  if (adapting && requested < fixedTargets.size) {
+   status('filamentStatus', 'filamentLocks');
+   return;
+  }
+  if (adapting && maxColors < 2) {
+   status('filamentStatus', 'filamentAdaptNeedsTwo');
+   return;
+  }
   const body = {action, candidates:[...records.keys()], source:rows.map(row => row.source),
    target:rows.map(row => row.target), locked:rows.map(row => !!row.locked), sourceId:state.source.id};
-  if (action === 'adapt') {
-   body.count = targetColorCount();
-   body.fixed = rows.filter(row => row.locked);
+  if (adapting) {
+   body.count = Math.min(requested, maxColors);
+   body.fixed = locked;
   }
   const revision = state.rev;
   const selection = candidates().map(item => item.id).join('\n');
@@ -302,13 +340,15 @@ const filamentUI = (() => {
    const {colors} = await api('filaments', body);
    if (state.closing) return;
    if (state.rev !== revision || state.detecting || selection !== candidates().map(item => item.id).join('\n') ||
-       (action === 'adapt' && body.count !== targetColorCount())) {
-    status('filamentStatus');
+       (adapting && requested !== targetColorCount())) {
+    status('filamentStatus', 'filamentSettingsChanged');
     return;
    }
-   if (action === 'match') {
-    const reserved = new Set(rows.filter(row => row.locked).map(row => row.target));
-    replaceTargets(rows.map((row,index) => reserved.has(row.target) ? row : assigned(row, records.get(colors[index]))));
+   const before = state.preview?.image;
+   let preview;
+   if (!adapting) {
+    preview = replaceTargets(rows.map((row,index) => fixedTargets.has(row.target) ? row :
+     assigned(row, records.get(colors[index]))));
    } else {
     baseline();
     state.filamentBaseline.edits = originalEdits(state.filamentBaseline);
@@ -320,10 +360,17 @@ const filamentUI = (() => {
      if (row.locked) updated.push(row);
      else if (remaining.length) updated.push(remaining.shift());
     }
-    updateRows([...updated, ...remaining], []);
+    if (body.count < requested) setColorCount(String(body.count));
+    preview = updateRows([...updated, ...remaining], []);
    }
    setAppliedPreset('');
-   status('filamentStatus', action === 'adapt' ? 'filamentAdapted' : 'filamentMatched');
+   if (!await preview) {
+    status('filamentStatus', 'filamentPreviewPending');
+    return;
+   }
+   if (adapting && body.count < requested) status('filamentStatus', 'filamentAdaptedToAvailable', requested, body.count);
+   else if (state.preview.image === before) status('filamentStatus', 'filamentPreviewSame');
+   else status('filamentStatus', adapting ? 'filamentAdapted' : 'filamentMatched');
   } catch (error) {
    if (!state.closing) status('filamentStatus', error);
   } finally {

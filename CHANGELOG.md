@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1
+
+- Built-in palettes can be removed from the local list of presets without replacing the active palette.
+- Filament matching explains when the current selection cannot supply enough distinct colors to preserve all regions.
+- Image adaptation can use fewer distinct colors when the selected set is smaller than the requested palette. The shared color count and the preview reflect the result.
+
 ## 1.9.0
 
 - Moved saved color palettes, filament matching and the library into a dedicated settings section. Saved color palettes can be deleted.
