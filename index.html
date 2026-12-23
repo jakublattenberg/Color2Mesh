@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.14.1">v1.0</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.14.2">v1.0</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -139,7 +139,7 @@
       <div class="field-row"><label for="nozzle" data-i18n="nozzle">Průměr trysky (mm)</label><select id="nozzle"><option value="0.2">0,2</option><option value="0.3">0,3</option><option value="0.4" selected>0,4</option><option value="0.6">0,6</option><option value="0.8">0,8</option></select></div>
       <div class="field-row"><label for="pitch" data-i18n="pitch">Velikost pixelu (mm)</label><select id="pitch" disabled><option value="0.15">0,15</option><option value="0.2">0,20</option><option value="0.25">0,25</option><option value="0.3">0,30</option><option value="0.4" selected>0,40</option><option value="0.6">0,60</option><option value="0.8">0,80</option><option value="1">1,00</option></select></div>
       <label class="check"><input id="autoPitch" type="checkbox" checked> <span data-i18n="autoPitch">Velikost pixelu podle trysky</span></label>
-      <div class="field-row"><label for="minArea" data-i18n="minArea">Min. ostrůvek (mm²)</label><input id="minArea" type="number" value="0.5" min="0" max="100" step="0.1"></div>
+      <div class="field-row"><label for="minArea" data-i18n="minArea">Min. ostrůvek (mm²)</label><input id="minArea" type="number" value="0.48" min="0" max="100" step="0.01"></div>
       <label class="check"><input id="autoIsland" type="checkbox" checked> <span data-i18n="autoIsland">Odvodit minimum z trysky</span></label><p class="hint" data-i18n="islandHint">Menší ostrůvky se sloučí se sousední barvou. Nula zachová všechny části.</p>
       <label class="check"><input id="smooth" type="checkbox"> <span data-i18n="smooth">Vyhladit obrysy</span></label>
       <button id="refresh" class="secondary wide" disabled data-i18n="refresh">Aktualizovat náhled</button>

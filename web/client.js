@@ -683,9 +683,13 @@ $('detailPreset').onchange=()=>{
  markDirty();
 };
 $('pitch').onchange=()=>{$('detailPreset').value='';markDirty()};
-function setIsland(){if($('autoIsland').checked){$('minArea').value=(3*Number($('nozzle').value)**2).toFixed(2);$('detailPreset').value=''}markDirty()}
-$('nozzle').onchange=()=>{syncPitch();setIsland()};
-$('autoIsland').onchange=setIsland;
+function syncIsland(){
+ if(!$('autoIsland').checked)return;
+ $('minArea').value=(3*Number($('nozzle').value)**2).toFixed(2);
+ $('detailPreset').value='';
+}
+$('nozzle').onchange=()=>{syncPitch();syncIsland();markDirty()};
+$('autoIsland').onchange=()=>{syncIsland();markDirty()};
 $('minArea').oninput=()=>{$('autoIsland').checked=false;$('detailPreset').value='';markDirty()};
 for(const [key,id] of Object.entries(paletteColorFields))$(id).onchange=()=>{state[key]=$(id).value;markDirty()};
 $('refresh').onclick=$('refreshPixels').onclick=()=>{resetSelection();state.rev++;state.dirty=true;syncControls();updatePreview(null,true)};
@@ -769,6 +773,7 @@ function setLanguage(value){
  filamentUI.refreshLanguage();
 }
 $('language').onchange=event=>setLanguage(event.target.value);
+syncIsland();
 setLanguage(storeGet('c2m-language','cs'));
 renderDetectionHelp();
 filamentUI.start();
