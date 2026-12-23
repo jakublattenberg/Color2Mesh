@@ -14,6 +14,7 @@ const filamentUI = (() => {
  const search = (item, term) => [name(item), item.material, item.finish].join(' ').toLocaleLowerCase().includes(term);
  const label = item => new Option(name(item), item.id);
  const newId = () => 'own:' + crypto.randomUUID();
+ const paletteSource = palette => 'palette:' + palette.id;
 
  function options(id, choices) {
   const control = $(id);
@@ -69,7 +70,14 @@ const filamentUI = (() => {
  function modeRecords() {
   if ($('filamentMode').value === 'catalog') return catalog?.records || [];
   if ($('filamentMode').value === 'auto' || !library) return [];
-  const set = library.sets.find(item => item.id === $('filamentSet').value);
+  const source = $('filamentSet').value;
+  const palette = state.custom.find(item => paletteSource(item) === source);
+  if (palette) {
+   return palette.colors.map(({color,name}) => filamentCatalog.record({
+    id:source + ':' + color, name:typeof name === 'string' && name.trim() ? name : color, hex:color
+   }));
+  }
+  const set = library.sets.find(item => item.id === source);
   if (!set) return library.records;
   const ids = new Set(set.members);
   return library.records.filter(item => ids.has(item.id));
@@ -100,15 +108,20 @@ const filamentUI = (() => {
   options(id, values.map(value => new Option(value === '-' ? t('filamentUnspecified') : value, value)));
  }
 
+ function filterFacet(records, id) {
+  const values = selected(id);
+  return values.length ? records.filter(item => values.includes(item[facets[id]] || '-')) : records;
+ }
+
  function refreshFilters() {
   if (!library || state.closing) return;
-  options('filamentSet', [new Option(t('allMyFilaments'), ''), ...library.sets.map(set => new Option(set.name, set.id))]);
+  options('filamentSet', [new Option(t('allMyFilaments'), ''), ...library.sets.map(set => new Option(set.name, set.id)),
+   ...state.custom.map(palette => new Option(t('detectionSavedPalette', palette.name), paletteSource(palette)))]);
   const records = modeRecords();
   refreshFacetOptions('filamentBrands', records);
-  refreshFacetOptions('filamentMaterials', records);
-  const brands = selected('filamentBrands');
-  const lines = brands.length ? records.filter(item => brands.includes(item.brand || '-')) : records;
-  refreshFacetOptions('filamentLines', lines);
+  const manufacturerRecords = filterFacet(records, 'filamentBrands');
+  refreshFacetOptions('filamentMaterials', manufacturerRecords);
+  refreshFacetOptions('filamentLines', filterFacet(manufacturerRecords, 'filamentMaterials'));
   const mode = $('filamentMode').value;
   $('filamentOptions').hidden = mode === 'auto';
   $('filamentSetFilter').hidden = mode !== 'library';
@@ -238,14 +251,17 @@ const filamentUI = (() => {
 
  function sync() {
   if (!library || state.closing) return;
-  const blocked = working || state.loading || state.detecting || state.painting || state.exporting || !state.source;
+  const busy = working || state.loading || state.detecting || state.painting || state.exporting;
+  const blocked = busy || !state.source;
+  const automatic = $('filamentMode').value === 'auto';
   const {records, maxColors} = assignmentOptions();
   const available = records.size > 0;
   const count = targetColorCount();
   $('matchFilaments').disabled = blocked || !available;
-  $('adaptFilaments').disabled = blocked || !available;
+  $('detectColors').disabled = blocked || (!automatic && !available);
+  $('resetColoring').disabled = blocked;
+  $('filamentMode').disabled = !!busy;
   $('restoreFilamentPalette').disabled = blocked || !state.filamentBaseline;
-  $('filamentColorCount').textContent = t('sharedColorCount', count);
   if (!state.source) status('filamentCapacity', 'filamentSourceNeeded');
   else if (!available) status('filamentCapacity', 'filamentNoCandidates');
   else if (maxColors < 2) status('filamentCapacity', 'filamentAdaptNeedsTwo');
@@ -316,6 +332,10 @@ const filamentUI = (() => {
   const {records, locked, fixedTargets, matched, matchSlots, maxColors} = assignmentOptions();
   const requested = targetColorCount();
   const adapting = action === 'adapt';
+  if (!adapting && $('count').value !== state.activeCount) {
+   status('filamentStatus', 'filamentCountNeedsDetection');
+   return;
+  }
   if (!adapting && !matched) {
    status('filamentStatus', 'filamentAllLocked');
    return;
@@ -367,7 +387,7 @@ const filamentUI = (() => {
      if (row.locked) updated.push(row);
      else if (remaining.length) updated.push(remaining.shift());
     }
-    if (body.count < requested) setColorCount(String(body.count));
+    setColorCount(body.count < requested ? String(body.count) : $('count').value);
     preview = updateRows([...updated, ...remaining], []);
    }
    setAppliedPreset('');
@@ -516,11 +536,19 @@ const filamentUI = (() => {
   for (const id of Object.keys(facets)) $(id).selectedIndex = -1;
  }
 
+ function setMode(value) {
+  $('filamentMode').value = value;
+  $('filamentPanel').open = value !== 'auto';
+  clearFilters();
+  status('filamentStatus');
+  refreshFilters();
+ }
+
  function restoreSet(id) {
-  const value = library.sets.some(set => set.id === id) ? id : '';
-  $('filamentSet').value = value;
-  $('librarySetFilter').value = value;
-  $('manageFilamentSet').value = value;
+  const set = library.sets.some(entry => entry.id === id) ? id : '';
+  $('filamentSet').value = set || (state.custom.some(palette => paletteSource(palette) === id) ? id : '');
+  $('librarySetFilter').value = set;
+  $('manageFilamentSet').value = set;
   clearFilters();
   refreshFilters();
   refreshLibrary();
@@ -530,7 +558,7 @@ const filamentUI = (() => {
  function start() {
   const empty = {version:1, records:[], sets:[]};
   try {library = readLibrary(storeGet(libraryKey, empty))} catch {library = empty; status('libraryStatus', 'filamentLibraryError')}
-  $('filamentMode').onchange = () => {clearFilters(); refreshFilters()};
+  $('filamentMode').onchange = () => setMode($('filamentMode').value);
   $('filamentSet').onchange = () => {
    const id=$('filamentSet').value;
    storeSet(activeSetKey,id);
@@ -538,9 +566,10 @@ const filamentUI = (() => {
   };
   for (const id of Object.keys(facets)) $(id).onchange = refreshFilters;
   $('clearFilamentFilters').onclick = () => {clearFilters(); refreshFilters()};
-  $('filamentColorCount').onclick = () => {
-   $('count').scrollIntoView({block:'start'});
-   $('count').focus({preventScroll:true});
+  $('openFilamentLibrary').onclick = () => $('filamentLibraryDialog').showModal();
+  $('detectColors').onclick = () => $('filamentMode').value === 'auto' ? detectPalette($('count').value) : autoAssign('adapt');
+  $('resetColoring').onclick = async () => {
+   if (await detectPalette('auto', {reset:true})) status('filamentStatus', 'coloringReset');
   };
   $('maxFilaments').onchange = () => {
    $('maxFilaments').value = Number.isInteger($('maxFilaments').valueAsNumber) && $('maxFilaments').checkValidity() ?
@@ -549,7 +578,6 @@ const filamentUI = (() => {
   };
   $('filamentPanel').ontoggle = renderMatches;
   $('matchFilaments').onclick = () => autoAssign('match');
-  $('adaptFilaments').onclick = () => autoAssign('adapt');
   $('restoreFilamentPalette').onclick = restorePalette;
   $('catalogSearch').oninput = $('librarySearch').oninput = $('librarySetFilter').onchange = refreshLibrary;
   $('catalogFilament').onchange = () => {$('addCatalogFilament').disabled = !$('catalogFilament').value};
@@ -643,5 +671,5 @@ const filamentUI = (() => {
   refreshFilters();
  }
 
- return {start, sync, renderMatches, refreshLanguage, restoreSet};
+ return {start, sync, renderMatches, refreshLanguage, restoreSet, setMode};
 })();

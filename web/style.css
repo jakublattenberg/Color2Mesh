@@ -29,6 +29,17 @@
 .filament-contents .chip-color,.filament-checklist input,.filament-checklist .chip-color{flex:none}
 .filament-checklist{max-height:200px;overflow:auto;display:grid;gap:8px;padding:4px 2px}
 .filament-members{min-width:0;margin-inline:0;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:12px}
+.filament-dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--text);padding:0 16px 16px}
+.filament-dialog::backdrop{background:#0009}
+.dialog-head,.dialog-status{position:sticky;z-index:1;background:var(--surface)}
+.dialog-head{top:0;min-height:51px;border-bottom:1px solid var(--line)}
+.filament-dialog .dialog-head form button{margin:0}
+.dialog-status{top:51px;padding-block:4px}
+.dialog-status:empty{display:none}
+.dialog-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.library-section{display:flex;flex-direction:column;gap:8px;min-width:0}
+.library-section h3{margin:0;font-size:14px}
+@media(max-width:620px){.dialog-columns{grid-template-columns:minmax(0,1fr)}}
 #count{scroll-margin-top:var(--preview-offset,86px)}
 @media(min-width:761px){
  .workspace > .canvas-column{position:sticky;top:81px}

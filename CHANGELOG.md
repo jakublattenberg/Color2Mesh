@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0
+
+- Moved the colour source and count to the top of settings. Detection can use the image, available manufacturer filaments, a saved colour palette, or a personal filament set.
+- Manufacturer choices limit the materials shown, and both filters narrow the product-line list.
+- Added a reset action for automatic colouring and a dedicated dialog to create, copy, and edit filament sets and manage the library.
+
 ## 1.9.2
 
 - The product-line filter shows the lines available from the selected manufacturers.
