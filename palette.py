@@ -138,7 +138,81 @@ def beveled_areas(labels, corners, counts):
     # Each bevel transfers a right triangle of half a grid cell on both legs.
     return counts + (gained-lost)/(2*BEVEL_GRID_SCALE**2)
 
-def process(im,source_palette,target_palette,s):
+def edit_position(selection):
+    x, y = selection["x"], selection["y"]
+    if any(type(value) not in (int, float) or not 0 <= value < 1 for value in (x, y)):
+        raise ValueError("Vyberte místo uvnitř náhledu.")
+    return x, y
+
+def edit_mode(selection):
+    mode = selection["mode"]
+    if mode not in ("region", "color"):
+        raise ValueError("Neplatný režim přebarvení.")
+    return mode
+
+def recolor_cells(labels, row, col, target, mode):
+    source = labels[row, col]
+    if source == target:
+        return False
+    selected = labels == source
+    if mode == "region":
+        components, _ = ndi.label(selected)
+        selected = components == components[row, col]
+    labels[selected] = target
+    return True
+
+def pick_cell(labels, x, y, smooth):
+    """Map the visible point back to its editable cell before corner correction."""
+    refined, _ = resolve_corners(labels)
+    h, w = refined.shape
+    x, y = x*w, y*h
+    col, row = min(w-1, int(x)), min(h-1, int(y))
+    if smooth:
+        cx, cy = int(x+.5), int(y+.5)
+        if 0 < cx < w and 0 < cy < h and abs(x-cx)+abs(y-cy) < 1/BEVEL_GRID_SCALE:
+            corner = bevel_corners(refined[cy-1:cy+1, cx-1:cx+1])[0, 0]
+            quadrant = 1 + 2*(row >= cy) + (col >= cx)
+            if corner == quadrant:
+                col = 2*cx-1-col
+    scale = h//labels.shape[0]
+    base_row, base_col = row//scale, col//scale
+    if refined[row, col] != labels[base_row, base_col]:
+        # A repaired 2×2 patch takes the base colour from its upper-left cell.
+        return (row-2)//scale, (col-2)//scale
+    return base_row, base_col
+
+def apply_region_edits(labels, colors, edits, paint, smooth):
+    if not isinstance(edits, list):
+        raise ValueError("Úpravy oblastí musí být seznam.")
+    h, w = labels.shape
+    history = []
+    skipped = 0
+    for edit in edits:
+        x, y = edit_position(edit)
+        row, col = min(h-1, int(y*h)), min(w-1, int(x*w))
+        before, target = valid_color(edit["from"]), valid_color(edit["to"])
+        mode = edit_mode(edit)
+        history.append({"x": x, "y": y, "from": before, "to": target, "mode": mode})
+        if colors[labels[row, col]] != before or target not in colors:
+            skipped += 1
+            continue
+        recolor_cells(labels, row, col, colors.index(target), mode)
+    changed = False
+    if paint is not None:
+        x, y = edit_position(paint)
+        mode = edit_mode(paint)
+        target = valid_color(paint["to"])
+        if target not in colors:
+            raise ValueError("Vyberte filament z aktuální palety.")
+        row, col = pick_cell(labels, x, y, smooth)
+        before = colors[labels[row, col]]
+        changed = recolor_cells(labels, row, col, colors.index(target), mode)
+        if changed:
+            history.append({"x": (col+.5)/w, "y": (row+.5)/h,
+                            "from": before, "to": target, "mode": mode})
+    return {"edits": history, "skipped": skipped, "changed": changed}
+
+def process(im,source_palette,target_palette,s,*,region_edits=None,paint=None):
     s=settings_checked(s)
     src=list(map(valid_color,source_palette));target=list(map(valid_color,target_palette))
     if len(src)!=len(target) or not 1<=len(src)<=9:raise ValueError("Zvolte 1–9 platných barev.")
@@ -157,6 +231,10 @@ def process(im,source_palette,target_palette,s):
     pixel_area=width*height/(w*h)
     min_pixels=max(1,math.ceil(s['minArea']/pixel_area))
     labels,removed=cleanup(labels,min_pixels)
+    recolor = None
+    if region_edits is not None or paint is not None:
+        recolor = apply_region_edits(labels, unique, [] if region_edits is None else region_edits,
+                                     paint, s.get('smooth', False))
     labels,corners=resolve_corners(labels)
     active=sorted(np.unique(labels).tolist())
     remap=np.zeros(len(unique),dtype=np.uint8)
@@ -181,4 +259,7 @@ def process(im,source_palette,target_palette,s):
         stats.append({"color":c,"surface":round(float(surface)*100,2),"volume":round(float(surface*area*dep+(area*base if base>0 and c==s['backColor'] else 0)),3),"backing":c==s['backColor'] and base>0})
     if base>0 and s['backColor'] not in unique:
         stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True})
-    return labels,unique,s,full,{"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}
+    info = {"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}
+    if recolor is not None:
+        info["recolor"] = recolor
+    return labels,unique,s,full,info

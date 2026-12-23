@@ -1,4 +1,4 @@
-# Color2Mesh 1.1
+# Color2Mesh 1.2
 
 Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FDM tisk.
 
@@ -20,12 +20,15 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Otevřete nebo přetáhněte PNG, JPG, WEBP, BMP nebo TIFF do pracovní plochy.
 - Zvolte automatické rozpoznání nebo cílový počet 2–9 barev. Přesná malá paleta se zachová; fotografie se redukují bez ditheringu.
 - **Zdrojová barva** řídí rozdělení pixelů. **Filament** řídí výslednou barvu ve 3MF. Změnou filamentu můžete přebarvit oblast bez změny rozdělení. Stejné cílové barvy se sloučí do jednoho materiálu.
+- Pro úpravu kliknutím otevřete **Paleta barev → Ruční přebarvení**, zvolte cílový filament a klikněte do záložky **Výsledek**. Režim **Souvislá oblast** vybírá pixely spojené hranou. **Všechny oblasti barvy** přebarví také oddělené části se stejným filamentem. Tlačítko **Zpět** vrátí poslední zásah a **Zrušit úpravy** obnoví automatické rozdělení.
+- Ruční zásahy zůstávají v otevřené relaci pro aktuální obrázek. Po změně rozlišení, čištění nebo palety se znovu použijí na uloženém místě, pokud tam stále odpovídá původní filament daného zásahu. Přeskočené zásahy aplikace označí ve výsledku. Načtení jiného obrázku zahájí nové úpravy.
 - Vlastní palety lze uložit do prohlížeče. Výchozí profil Portrét – 5 barev obsahuje White, Black, Blood Red, Skin a Grey.
 - Zadejte šířku, výšku, celkovou tloušťku a hloubku probarvení. Volba zachování poměru stran vychází z rozměrů originálu.
 - Podklad lze zvolit ze stávajících barev nebo vlastní. Pokud je stejný jako některý filament, vytvoří se společná uzavřená geometrie. Pokud je nový, přidá se samostatný materiál (až 10 dílů celkem). Hloubka rovná tloušťce znamená žádný podklad.
 - Orientace obrazem dolů otáčí geometrii o 180° kolem osy X, takže po otočení výtisku nebude obraz zrcadlený.
 - Velikost pixelu určuje cílové rozlišení. Skutečné je omezené vstupním obrázkem a maximálně 1400 pixelů na delší straně před lokálním ošetřením hran.
 - Minimální ostrůvek v mm² sloučí malé souvislé plochy se sousedícím odstínem. Automatické minimum podle trysky je heuristika 3 × průměr²; hodnotu lze nastavit ručně (0 bez odstraňování).
+- Nabídka **Úroveň detailu** nastaví současně velikost pixelu a minimální ostrůvek. **Jemná** (0,25 mm a 0,1 mm²) zachovává drobné tahy. **Vyvážená** (0,30 mm a 0,5 mm²) se hodí pro ploché geometrické tvary. **Zjednodušená** (0,60 mm a 1,5 mm²) více potlačí texturu. Hodnoty lze pak upravit samostatně.
 - Volba **Vyhladit obrysy** je ve výchozím stavu vypnutá. Nahrazuje pravoúhlé schody na společných hranicích dvou barev diagonálami. Vnější rozměry modelu a spoje tří a více barev zůstávají zachované.
 - Náhled lze zvětšit a přepnout na originál. PNG má maximálně 1400 px na delší straně. Při zapnutém vyhlazování může obsahovat mezilehlé odstíny na hranách. Barvy filamentů ve 3MF odpovídají paletě.
 - Exportujte **3MF**. Slicer by měl model načíst jako sestavu s pojmenovanými díly a barvami. Filamenty případně přiřaďte ručně; soubor neobsahuje tiskový profil konkrétní tiskárny.
@@ -43,7 +46,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 ## Soubory a další vývoj
 
 - `app.py` – lokální HTTP rozhraní
-- `palette.py` – detekce palety, přiřazení a čištění ploch
+- `palette.py` – detekce palety, přiřazení, čištění a ruční přebarvování ploch
 - `geometry.py` – obrysy, triangulace, validace a export 3MF
 - `web/` – GUI (HTML, CSS, JavaScript)
 - `tests/test_core.py` – automatické testy převodu, spustit `.venv\Scripts\python.exe tests\test_core.py`

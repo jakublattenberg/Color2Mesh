@@ -46,6 +46,53 @@ class Color2MeshTests(unittest.TestCase):
     def test_invalid_settings(self):
         with self.assertRaises(ValueError):settings_checked(dict(thickness=1,depth=2))
         with self.assertRaises(ValueError):settings_checked(dict(smooth="false"))
+    def test_recolor_region_history_and_color_mode(self):
+        im = Image.new("RGB", (7, 5), "white")
+        for x, y in ((1, 1), (1, 2), (5, 1)):
+            im.putpixel((x, y), (0, 0, 0))
+        colors = PALETTE[:3]
+        options = dict(width=7, height=5, minArea=0)
+        paint = dict(x=1.5/7, y=1.5/5, to=colors[2], mode="region")
+        _, _, _, png, stats = process(im, colors, colors, options, paint=paint)
+        preview = Image.open(io.BytesIO(png))
+        self.assertEqual(preview.getpixel((1, 2)), (136, 2, 3))
+        self.assertEqual(preview.getpixel((5, 1)), (0, 0, 0))
+        edits = stats["recolor"]["edits"]
+        replay = process(im, colors, colors, dict(options, orientation="up"), region_edits=edits)
+        self.assertEqual(replay[3], png)
+        self.assertEqual(replay[4]["recolor"]["skipped"], 0)
+        no_match = process(im, colors, [colors[0], colors[0], colors[2]], options, region_edits=edits)
+        self.assertEqual(no_match[1], colors[:1])
+        self.assertEqual(no_match[4]["recolor"]["skipped"], 1)
+
+        labels, active, settings, png, stats = process(im, colors, colors, options,
+                                                        paint=dict(paint, mode="color"))
+        self.assertEqual(active, [colors[0], colors[2]])
+        self.assertEqual(Image.open(io.BytesIO(png)).getpixel((5, 1)), (136, 2, 3))
+        data, _ = export_3mf(labels, active, settings, png)
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            root = ET.fromstring(archive.read("3D/3dmodel.model"))
+            self.assertIn(colors[2] + "FF", [base.get("displaycolor") for base in root.findall(".//{*}base")])
+            self.assertEqual(archive.read("Metadata/thumbnail.png"), png)
+
+    def test_recolor_uses_visible_corrected_and_smoothed_area(self):
+        colors = PALETTE[:3]
+        im = Image.fromarray(np.array([[255, 0], [0, 255]], np.uint8)).convert("RGB")
+        options = dict(width=3, height=3, minArea=0)
+        paint = dict(x=.55, y=.45, to=colors[2], mode="region")
+        result = process(im, colors, colors, options, paint=paint)
+        self.assertEqual(result[4]["recolor"]["edits"][0]["from"], colors[0])
+        self.assertEqual(result[4]["recolor"]["edits"][0]["x"], .25)
+        self.assertEqual(result[4]["recolor"]["edits"][0]["y"], .25)
+
+        im = Image.new("RGB", (3, 3), "white")
+        im.putpixel((1, 1), (0, 0, 0))
+        paint.update(x=1.1/3, y=1.1/3)
+        result = process(im, colors, colors, dict(options, smooth=True), paint=paint)
+        self.assertEqual(result[4]["recolor"]["edits"][0]["from"], colors[0])
+        self.assertEqual(result[1], [colors[1], colors[2]])
+        with self.assertRaises(ValueError):
+            process(im, colors, colors, options, paint=dict(paint, x=1))
     def test_smoothing_matches_preview_and_export(self):
         im = Image.new("RGB", (3, 3), "white")
         im.putpixel((1, 1), (0, 0, 0))

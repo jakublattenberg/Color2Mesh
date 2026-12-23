@@ -9,7 +9,7 @@ from PIL import Image,ImageDraw
 from palette import load_image, original_preview, detect, process, png_bytes
 from geometry import export_3mf
 
-VERSION="1.1.0"
+VERSION="1.2.0"
 ROOT=Path(getattr(sys,"_MEIPASS",Path(__file__).parent))
 TOKEN=secrets.token_urlsafe(32)
 SOURCES=OrderedDict()
@@ -91,7 +91,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.js({"palette":detect(im,n)});return
                 if path=="/api/preview":
                     im,name=get(SOURCES,obj.get("sourceId"))
-                    result=process(im,obj["sourcePalette"],obj["targetPalette"],obj["settings"])
+                    result=process(im,obj["sourcePalette"],obj["targetPalette"],obj["settings"],
+                                   region_edits=obj.get("regionEdits"),paint=obj.get("paint"))
                     labels,colors,s,png,stats=result
                     pid=uuid.uuid4().hex
                     names={str(k).upper():str(v)[:70] for k,v in obj.get("names",{}).items()}

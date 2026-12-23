@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name=app-token]').content;
-const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,exporting:false,loading:false,custom:[]};
+const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,exporting:false,loading:false,custom:[],edits:[],painting:false};
 const builtin={
  portrait:[{color:'#FCFCFB',name:'White'},{color:'#0B0B0A',name:'Black'},{color:'#880203',name:'Blood Red'},{color:'#FABB8B',name:'Skin'},{color:'#888686',name:'Grey'}],
  mono:[{color:'#FFFFFF',name:'Bílá'},{color:'#000000',name:'Černá'}]
@@ -35,6 +35,14 @@ function validateSettings(s){
  if(s.depth>s.thickness)throw Error('Hloubka probarvení nesmí překročit tloušťku.');
 }
 function uniqueTargets(){return [...new Set(state.rows.map(r=>cs(r.target)))]}
+function refreshPaintTargets(){
+ const select=$('paintTarget'), selected=select.value;
+ select.replaceChildren(...uniqueTargets().map(color=>{
+  const name=state.rows.find(row=>cs(row.target)===color).name;
+  return new Option(name ? name+' · '+color : color,color);
+ }));
+ if([...select.options].some(option=>option.value===selected))select.value=selected;
+}
 function refreshBackChoices(){
  const old=$('backChoice').value;const current=cs($('backColor').value);
  $('backChoice').replaceChildren(new Option('Vlastní barva','custom'));
@@ -58,16 +66,16 @@ function paletteRows(){
   const src=document.createElement('input');src.type='color';src.value=row.source.toLowerCase();src.title='Zdrojová barva '+row.source;src.setAttribute('aria-label','Zdrojová barva '+(i+1));
   src.addEventListener('change',()=>{row.source=cs(src.value);markDirty()});
   const target=document.createElement('input');target.type='color';target.value=row.target.toLowerCase();target.title='Barva filamentu '+row.target;target.setAttribute('aria-label','Filament '+(i+1));
-  target.addEventListener('change',()=>{row.target=cs(target.value);$('paletteCount').textContent=uniqueTargets().length+' barev';refreshBackChoices();renderDiagram();markDirty()});
+  target.addEventListener('change',()=>{row.target=cs(target.value);$('paletteCount').textContent=uniqueTargets().length+' barev';refreshBackChoices();refreshPaintTargets();markDirty()});
   const name=document.createElement('input');name.type='text';name.value=row.name;name.maxLength=70;name.placeholder='Název';name.setAttribute('aria-label','Název filamentu '+(i+1));
-  name.addEventListener('input',()=>{row.name=name.value;markDirty()});
+  name.addEventListener('input',()=>{row.name=name.value;refreshPaintTargets();markDirty()});
   const del=document.createElement('button');del.className='remove';del.textContent='×';del.title='Odstranit barvu';del.setAttribute('aria-label','Odstranit barvu '+(i+1));del.disabled=state.rows.length<=2;
   del.onclick=()=>{state.rows.splice(i,1);$('count').value='auto';$('preset').value='';paletteRows();markDirty()};
   div.append(src,target,name,del);root.append(div);
  });
  if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent='Barvy se zobrazí po načtení obrázku.';root.append(p)}
  $('paletteCount').textContent=uniqueTargets().length+' barev';$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
- refreshBackChoices();renderDiagram();
+ refreshBackChoices();refreshPaintTargets();renderDiagram();
 }
 function rowsFromPalette(colors){state.rows=colors.map((c,i)=>({source:cs(c),target:cs(c),name:nameByColor[cs(c)]||'Barva '+(i+1)}));paletteRows()}
 function loadPresets(){
@@ -109,6 +117,7 @@ function showImage(){
  const data=state.mode==='original'||!state.preview?state.source.original:state.preview.image;
  const img=$('previewImage');const src='data:image/png;base64,'+data;if(img.src!==src)img.src=src;else fitImage();
  $('processedTab').classList.toggle('selected',state.mode==='processed');$('originalTab').classList.toggle('selected',state.mode==='original');
+ syncPaintControls();
 }
 function fitImage(){
  const img=$('previewImage'),area=$('dropArea');
@@ -128,32 +137,77 @@ $('zoomOut').onclick=()=>{state.zoom=Math.max(.5,state.zoom/1.35);fitImage()};
 $('zoomFit').onclick=()=>{state.zoom=1;fitImage()};
 $('processedTab').onclick=()=>{state.mode='processed';showImage()};
 $('originalTab').onclick=()=>{state.mode='original';showImage()};
+function canPaint(){
+ return !$('paintControls').hidden&&state.mode==='processed'&&!!$('paintTarget').value&&
+        !!state.preview&&!state.dirty&&!state.exporting&&!state.loading&&!state.painting;
+}
+function syncPaintControls(){
+ const idle=!state.loading&&!state.exporting&&!state.painting;
+ $('paintToggle').disabled=!state.source||!idle;
+ $('paintUndo').disabled=$('paintReset').disabled=!state.edits.length||!idle;
+ $('previewImage').classList.toggle('paintable',canPaint());
+ $('paintStatus').textContent=state.mode==='original'
+  ? 'Pro úpravy přepněte na Výsledek.'
+  : 'Klikněte na oblast ve výsledném náhledu.';
+}
+$('paintToggle').onclick=()=>{
+ const controls=$('paintControls');
+ controls.hidden=!controls.hidden;
+ $('paintToggle').setAttribute('aria-expanded',String(!controls.hidden));
+ if(!controls.hidden){state.mode='processed';showImage()}
+ syncPaintControls();
+};
+$('paintUndo').onclick=()=>{state.edits.pop();markDirty()};
+$('paintReset').onclick=()=>{state.edits=[];markDirty()};
+$('previewImage').onclick=event=>{
+ const img=event.currentTarget;
+ if(!canPaint()||!img.complete||!img.naturalWidth)return;
+ const rect=img.getBoundingClientRect();
+ const scale=Math.min(rect.width/img.naturalWidth,rect.height/img.naturalHeight);
+ const width=img.naturalWidth*scale,height=img.naturalHeight*scale;
+ const x=(event.clientX-rect.left-(rect.width-width)/2)/width;
+ const y=(event.clientY-rect.top-(rect.height-height)/2)/height;
+ if(x>=0&&x<1&&y>=0&&y<1)updatePreview({x,y,to:$('paintTarget').value,mode:$('paintMode').value});
+};
 function syncControls(){
- const available=!!state.source, ready=!!state.preview&&!state.dirty&&!state.exporting&&!state.loading;
- $('export').disabled=!ready;$('downloadPng').disabled=!ready;$('refresh').disabled=!available||state.exporting;
- $('count').disabled=!available||state.exporting;$('preset').disabled=!available||state.exporting;
- $('sample').disabled=state.exporting||state.loading;$('upload').disabled=state.exporting||state.loading;
+ const available=!!state.source, busyWithEdit=state.exporting||state.painting;
+ const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading;
+ $('export').disabled=!ready;$('downloadPng').disabled=!ready;$('refresh').disabled=!available||busyWithEdit;
+ $('count').disabled=!available||busyWithEdit;$('preset').disabled=!available||busyWithEdit;
+ $('sample').disabled=busyWithEdit||state.loading;$('upload').disabled=busyWithEdit||state.loading;
  $('validity').textContent=ready?'Náhled připraven':available?'Čeká na aktualizaci':'Čeká na obrázek';
+ syncPaintControls();
 }
 function markDirty(){
  state.dirty=true;state.rev++;syncControls();renderDiagram();
- clearTimeout(state.timer);if(!state.source||state.exporting)return;
+ clearTimeout(state.timer);if(!state.source||state.exporting||state.painting)return;
  state.timer=setTimeout(updatePreview,300);
 }
-async function updatePreview(){
+async function updatePreview(paint=null){
  clearTimeout(state.timer);
- if(!state.source||state.exporting)return;
+ if(!state.source||state.exporting||state.loading||state.painting)return;
  const rev=state.rev;const sourceId=state.source.id;const settings=currentSettings();
  try{validateSettings(settings)}catch(e){$('exportStatus').textContent=e.message;busy(false);syncControls();return}
  if(state.rows.length<1)return;
- busy(true,'Vytvářím barevné oblasti…');$('exportStatus').textContent='Připravuji náhled materiálů.';
+ if(paint){state.painting=true;syncControls()}
+ busy(true,paint?'Přebarvuji oblast…':'Vytvářím barevné oblasti…');$('exportStatus').textContent='Připravuji náhled materiálů.';
  try{
   const names=Object.fromEntries(state.rows.map(r=>[cs(r.target),r.name||r.target]));
-  const result=await api('preview',{sourceId,sourcePalette:state.rows.map(r=>r.source),targetPalette:state.rows.map(r=>r.target),settings,names});
-  if(rev!==state.rev||sourceId!==state.source?.id)return;
+  const request={sourceId,sourcePalette:state.rows.map(r=>r.source),targetPalette:state.rows.map(r=>r.target),settings,names};
+  if(state.edits.length||paint)request.regionEdits=state.edits;
+  if(paint)request.paint=paint;
+  const result=await api('preview',request);
+  if(sourceId!==state.source?.id)return;
+  if(paint)state.edits=result.stats.recolor.edits;
+  if(rev!==state.rev)return;
   state.preview=result;state.dirty=false;showImage();renderStats(result);
+  if(paint&&!result.stats.recolor.changed)toast('Oblast už má vybraný filament.');
  }catch(e){if(rev===state.rev){toast(e.message);$('exportStatus').textContent=e.message}}
- finally{if(rev===state.rev){busy(false);syncControls()}}
+ finally{
+  if(paint)state.painting=false;
+  if(rev===state.rev){busy(false);syncControls()}
+  else if(paint&&state.source&&state.dirty)markDirty();
+ }
 }
 function renderStats(p){
  const s=p.settings,t=p.stats;
@@ -166,6 +220,7 @@ function renderStats(p){
   const span=document.createElement('span');span.textContent=(state.rows.find(r=>cs(r.target)===v.color)?.name||v.color)+(v.backing?' + podklad':'')+' · '+num(v.volume/1000)+' cm³';chip.append(sw,span);root.append(chip);
  }
  const warns=[];
+ if(t.recolor?.skipped)warns.push(`Přeskočené ruční úpravy po změně oblastí nebo palety: ${t.recolor.skipped}.`);
  if(t.materials.length>9)warns.push('Podklad přidal desátý materiál; zkontrolujte počet dostupných filamentů.');
  if(Math.min(...t.pitch)<s.nozzle)warns.push('Rozlišení je jemnější než průměr trysky. Velmi tenké linie nemusí slicer vytisknout.');
  if(s.width>=300||s.height>=300)warns.push('U velkého obrazu zkontrolujte místo pro čisticí věž.');
@@ -173,10 +228,12 @@ function renderStats(p){
  $('exportStatus').textContent='Náhled odpovídá materiálům. 3MF bude při exportu zkontrolován.';
 }
 async function loadSource(request){
- if(state.loading||state.exporting)return;state.loading=true;state.rev++;clearTimeout(state.timer);busy(true,'Načítám obrázek…');syncControls();
+ if(state.loading||state.exporting||state.painting)return;state.loading=true;state.rev++;clearTimeout(state.timer);busy(true,'Načítám obrázek…');syncControls();
  try{
   const result=await request();
-  state.source=result;state.preview=null;state.mode='processed';state.zoom=1;
+  state.source=result;state.preview=null;state.mode='processed';state.zoom=1;state.edits=[];
+  $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
+  $('paintMode').value='region';
   $('fileMeta').textContent=result.name+' · '+result.width+' × '+result.height+' px';
   $('fileMeta').title=result.name;$('count').value='auto';$('preset').value='';
   if($('lockAspect').checked){let w=Number($('width').value)||300;let h=w*result.height/result.width;if(h>2000){h=2000;w=h*result.width/result.height}$('width').value=Math.max(1,w).toFixed(2);$('height').value=Math.max(1,h).toFixed(2)}
@@ -204,18 +261,27 @@ function dimensionsChanged(id){
 }
 $('width').oninput=()=>dimensionsChanged('width');$('height').oninput=()=>dimensionsChanged('height');$('lockAspect').onchange=()=>{if($('lockAspect').checked)dimensionsChanged('width')};
 $('thickness').oninput=()=>{if(Number($('depth').value)>Number($('thickness').value))$('depth').value=$('thickness').value;markDirty()};
-for(const id of ['depth','pitch','orientation','smooth'])$(id).addEventListener('change',markDirty);
-function setIsland(){if($('autoIsland').checked)$('minArea').value=(3*Number($('nozzle').value)**2).toFixed(2);markDirty()}
+for(const id of ['depth','orientation','smooth'])$(id).addEventListener('change',markDirty);
+const detailPresets={fine:['0.25','0.1'],balanced:['0.3','0.5'],simple:['0.6','1.5']};
+$('detailPreset').onchange=()=>{
+ const detail=detailPresets[$('detailPreset').value];
+ if(!detail)return;
+ [$('pitch').value,$('minArea').value]=detail;
+ $('autoIsland').checked=false;
+ markDirty();
+};
+$('pitch').onchange=()=>{$('detailPreset').value='';markDirty()};
+function setIsland(){if($('autoIsland').checked){$('minArea').value=(3*Number($('nozzle').value)**2).toFixed(2);$('detailPreset').value=''}markDirty()}
 $('nozzle').onchange=setIsland;
 $('autoIsland').onchange=setIsland;
-$('minArea').oninput=()=>{$('autoIsland').checked=false;markDirty()};
+$('minArea').oninput=()=>{$('autoIsland').checked=false;$('detailPreset').value='';markDirty()};
 $('backColor').onchange=()=>{refreshBackChoices();markDirty()};
 $('backChoice').onchange=()=>{if($('backChoice').value!=='custom')$('backColor').value=$('backChoice').value.toLowerCase();markDirty()};
 $('refresh').onclick=()=>{state.rev++;state.dirty=true;syncControls();updatePreview()};
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function exportName(ext,settings){let s=state.source.name.replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_');return s+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
 async function save(format){
- if(!state.preview||state.dirty||state.exporting)return;
+ if(!state.preview||state.dirty||state.exporting||state.painting)return;
  const filename=exportName(format,state.preview.settings);state.exporting=true;syncControls();busy(true,format==='3mf'?'Vytvářím a kontroluji 3D geometrii…':'Ukládám náhled…');
  try{
   const result=await api('export',{previewId:state.preview.id,format},true);
@@ -230,7 +296,9 @@ $('quit').onclick=async()=>{
  if(!confirm('Ukončit Color2Mesh?'))return;
  await api('shutdown',{});
  clearTimeout(state.timer);
+ clearTimeout(toast.timer);
  state.rev++;
+ state.source=null;
  previewResizeObserver.disconnect();
  document.body.replaceChildren(Object.assign(document.createElement('div'),{textContent:'Color2Mesh byl ukončen. Tuto kartu můžete zavřít.'}));
  document.body.style.padding='30px';
