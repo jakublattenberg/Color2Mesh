@@ -27,7 +27,7 @@ async function browserApi(operation,body,extra){
   return {ok:true};
  }
  if(!browserWorker){
-  browserWorker=new Worker(new URL('browser-worker.js',location.href),{type:'module'});
+  browserWorker=new Worker(new URL('web/browser-worker.js',document.baseURI),{type:'module'});
   browserWorker.onmessage=({data})=>{
    const pending=pendingRequests.get(data.id);
    if(!pending)return;

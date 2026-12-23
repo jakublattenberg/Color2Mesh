@@ -1,40 +1,33 @@
-"""Check the GitHub Pages build without making network requests."""
+"""Check the branch-root GitHub Pages entry point."""
 from pathlib import Path
-from tempfile import TemporaryDirectory
+import re
 import sys
 import unittest
+from urllib.parse import urljoin, urlsplit
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.build_pages import build
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from conversion import VERSION
 
 
 class PagesBuildTests(unittest.TestCase):
-    def test_artifact_contains_only_browser_runtime(self):
-        with TemporaryDirectory() as folder:
-            output = Path(folder)
-            build(output)
-            expected = {
-                ".nojekyll", "index.html", "client.js", "style.css", "browser-worker.js",
-                "python/conversion.py", "python/geometry.py", "python/palette.py",
-                "python/browser-api.py",
-            }
-            files = {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()}
-            self.assertEqual(files, expected)
-            index = (output / "index.html").read_text(encoding="utf-8")
-            for value in ("app-token", "printables:app", "__VERSION__", 'href="/', 'src="/'):
-                self.assertNotIn(value, index)
-            self.assertIn('src="client.js"', index)
+    def test_site_serves_assets_under_the_project_subpath(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        base = "https://example.github.io/Color2Mesh/"
+        assets = [url for url in re.findall(r'(?:href|src)="([^"]+)"', index) if not urlsplit(url).scheme]
+        self.assertIn("web/client.js", assets)
+        self.assertIn("web/style.css", assets)
+        for asset in assets:
+            path = urlsplit(urljoin(base, asset)).path
+            self.assertTrue(path.startswith("/Color2Mesh/"), asset)
+            self.assertTrue((ROOT / path.removeprefix("/Color2Mesh/")).is_file(), asset)
+        self.assertEqual((ROOT / ".nojekyll").read_bytes(), b"")
 
-    def test_verification_value_is_rendered_and_can_be_removed(self):
-        with TemporaryDirectory() as folder:
-            output = Path(folder)
-            build(output, 'preview"<&')
-            self.assertIn(
-                '<meta name="printables:app" content="preview&quot;&lt;&amp;">',
-                (output / "index.html").read_text(encoding="utf-8"),
-            )
-            build(output)
-            self.assertNotIn("printables:app", (output / "index.html").read_text(encoding="utf-8"))
+    def test_static_entry_matches_conversion_version(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn(f'<span class="version">v{VERSION}</span>', index)
+        self.assertNotIn('name="app-token"', index)
+        self.assertIn("<!-- Local app token -->", index)
 
 
 if __name__ == "__main__":

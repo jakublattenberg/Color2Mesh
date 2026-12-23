@@ -8,7 +8,7 @@ if not exist ".venv\Scripts\python.exe" (
 )
 ".venv\Scripts\python.exe" -m pip install pyinstaller
 if errorlevel 1 goto error
-".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onedir --name Color2Mesh --add-data "web;web" --collect-all shapely app.py
+".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onedir --name Color2Mesh --add-data "index.html;." --add-data "web;web" --collect-all shapely app.py
 if errorlevel 1 goto error
 echo Built dist\Color2Mesh\Color2Mesh.exe
 echo Keep the entire dist\Color2Mesh folder together.

@@ -10,8 +10,8 @@ Color2Mesh převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro 
 | `conversion.py` | Společné převodní operace serveru a webového workeru. Zdrojové obrázky a výsledky náhledu drží v oddělených paměťových úložištích, každé má kapacitu tří položek. |
 | `palette.py` | Načítá obrázky přes Pillow, aplikuje orientaci EXIF a skládá průhlednost na bílou. Rozpoznává paletu, přiřazuje pixely podle vzdálenosti v prostoru Lab, aplikuje cílové barvy, čistí malé čtyřsouvislé oblasti, aplikuje ruční přebarvení a opravuje diagonální dotyky voláním `geometry.resolve_corners`. Vrací rastr indexů materiálů, barvy, ověřená nastavení, PNG a statistiky. |
 | `geometry.py` | Z materiálového rastru sestaví obrysy s otvory, trianguluje je pomocí Shapely 2.1+ a GEOS, vytvoří uzavřenou síť každého materiálu a zapíše 3MF Core. Obsahuje i náhradní triangulaci přes GEOS C API pro Linux. |
-| `web/index.html`, `web/style.css`, `web/client.js` | České rozhraní bez frameworku. Klient spravuje vstup, paletu, rozměry, náhled a stahování. Motiv a vlastní palety ukládá do `localStorage` pro danou adresu a port. |
-| `web/browser-worker.js`, `web/browser-api.py`, `scripts/build_pages.py` | Statická sestava pro GitHub Pages načítá Pyodide ve workeru a předává převody společným operacím. Nasazení je ruční. |
+| `index.html`, `web/style.css`, `web/client.js` | České rozhraní bez frameworku sdílené webovou a lokální verzí. Klient spravuje vstup, paletu, rozměry, náhled a stahování. Motiv a vlastní palety ukládá do `localStorage` pro danou adresu a port. |
+| `web/browser-worker.js`, `web/browser-api.py` | Webová verze načítá Pyodide ve workeru a předává převody společným operacím. GitHub Pages je připravené na publikaci z `main / (root)`. |
 | `tests/test_core.py`, `tests/api_smoke.py` | Testy jádra přes `unittest` a integrační ověření přes spuštěný HTTP server. |
 | `Spustit_Color2Mesh.cmd`, `Vytvorit_EXE.cmd` | Spuštění na Windows s existujícím nebo novým `.venv` a volitelné sestavení přes PyInstaller. Závislosti aplikace jsou v `requirements.txt`. |
 
@@ -22,7 +22,7 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 ## Co zachovat
 
 - Úpravy dělejte v příslušné vrstvě a v rozsahu konkrétního požadavku. Zachovejte výchozí hodnoty, stávající pracovní postup a vzhled včetně světlého a tmavého motivu. Uživatelské rozhraní udržujte v češtině, návody v obou jazykových verzích a textové soubory v UTF-8.
-- Změny ukládejte do Gitu po ucelených a ověřených krocích. Uživatelské verze číslujte v `conversion.py` a označujte odpovídajícím tagem ve tvaru `vMAJOR.MINOR.PATCH`. Nové zpětně kompatibilní funkce zvyšují číslo MINOR a opravy v rámci vydání číslo PATCH.
+- Změny ukládejte do Gitu po ucelených a ověřených krocích. Uživatelské verze číslujte v `conversion.py` a `index.html` a označujte odpovídajícím tagem ve tvaru `vMAJOR.MINOR.PATCH`. Nové zpětně kompatibilní funkce zvyšují číslo MINOR a opravy v rámci vydání číslo PATCH.
 - V obou režimech zpracovávejte obrázky na zařízení uživatele a zachovejte kontrolu Host a tokenu pro lokální HTTP server. Dodržujte omezení vstupu 35 MB a 40 Mpx, limit 1400 px na delší straně před opravou rohů a limit milionu hran mezi materiály. Změnu limitů odůvodněte měřením nebo konkrétním požadavkem.
 - Zdrojová barva určuje přiřazení pixelů a cílová barva představuje filament. Stejné cílové barvy sdílejí jeden materiál. Automatická detekce a zpracování podporují i jednobarevný vstup. Samostatný podklad může přidat až desátý materiál. Při shodné barvě podkladu a filamentu vzniká společná síť. Plná hloubka probarvení znamená model bez podkladu.
 - Náhled, statistiky materiálů a 3MF odvozujte ze stejného zpracovaného stavu. Export pracuje s rastrem, který může být po opravě diagonálních dotyků jemnější než PNG. Chování zachovejte i při rychlé změně nastavení.

@@ -6,7 +6,7 @@ Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FD
 
 ## Spuštění v prohlížeči
 
-Webová sestava pro GitHub Pages spouští převod přímo v prohlížeči. Při načtení převodu potřebuje přístup k internetu kvůli prostředí Pyodide a jeho knihovnám. Obrázky i modely se zpracovávají v zařízení uživatele. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages a Printables](PUBLISHING.md).
+GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. Při načtení převodu potřebuje aplikace přístup k internetu kvůli prostředí Pyodide a jeho knihovnám. Obrázky i modely se zpracovávají v zařízení uživatele. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages a Printables](PUBLISHING.md).
 
 ## Spuštění na Windows
 

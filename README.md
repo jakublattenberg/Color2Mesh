@@ -14,7 +14,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 ## Run from a website
 
-The GitHub Pages build runs the Python conversion engine in a browser worker. It needs an internet connection to load Pyodide and its numerical and imaging packages. Images and models are processed on your device. See the [publishing guide](PUBLISHING.md) to preview the static build locally or deploy it when you are ready.
+GitHub Pages serves the static app directly from the root of `main`. The app runs the Python conversion engine in a browser worker and needs an internet connection to load Pyodide and its numerical and imaging packages. Images and models are processed on your device. See the [publishing guide](PUBLISHING.md) to preview the site locally or deploy it when you are ready.
 
 ## Run on Windows
 
@@ -54,9 +54,8 @@ The Windows server listens only on `127.0.0.1`. The website uses a worker on the
 | `conversion.py` | Shared conversion session for Windows and the browser |
 | `palette.py` | Image loading, colour classification and region edits |
 | `geometry.py` | Contours, mesh validation and 3MF packaging |
-| `web/` | Browser interface in HTML, CSS and JavaScript |
+| `index.html`, `web/` | Shared browser interface and browser worker |
 | `tests/` | Unit tests and an end-to-end HTTP smoke test |
-| `scripts/build_pages.py` | Static GitHub Pages build |
 
 Run the unit tests from the project directory. The JavaScript syntax check uses Node.js.
 

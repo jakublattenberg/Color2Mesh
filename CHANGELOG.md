@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Prepared direct GitHub Pages publishing from the root of `main`, with a shared HTML entry point for the browser and Windows editions.
+
 ## 1.3.0
 
 - Added a browser-only edition for GitHub Pages using the same conversion engine as the Windows launcher.
