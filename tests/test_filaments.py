@@ -84,12 +84,14 @@ class FilamentTests(unittest.TestCase):
                     "line":"", "finish":"", "source":"", "hex":matched[0]}
         project = {"palette":[{"source": colors[0], "target": matched[0], "filament": filament, "locked": True},
                                {"source": colors[1], "target": matched[1]}], "edits":[], "view":{},
-                   "filamentView":{"mode":"library", "count":2, "limit":2}, "settings":settings}
+                   "filamentView":{"mode":"library", "limit":2, "setId":"own:set"}, "settings":settings}
         saved = session.request("save-project", {"sourceId":source, "project":project})
         fresh = ConversionSession()
         opened = fresh.open_project(saved.data)
         self.assertEqual(opened["project"]["palette"][0]["filament"], filament)
         self.assertEqual(opened["project"]["filamentView"]["limit"], 2)
+        self.assertEqual(opened["project"]["filamentView"]["setId"], "own:set")
+        self.assertNotIn("count", opened["project"]["filamentView"])
         self.assertEqual(opened["preview"]["image"], after["image"])
         self.assertTrue(opened["preview"]["stats"]["materials"][-1]["backingOnly"])
         result = fresh.request("export", {"previewId":opened["preview"]["id"], "format":"3mf"})

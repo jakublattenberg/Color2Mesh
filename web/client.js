@@ -42,7 +42,7 @@ function rowName(row){return row?.name??(row?.label?t(row.label,row.number):'')}
 function setTheme(theme){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='dark'?'☼':'☾';storeSet('c2m-theme',theme)}
 setTheme(storeGet('c2m-theme','dark')==='light'?'light':'dark');
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-function toast(message){if(state.closing)return;showMessage('toast',message);$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
+function toast(message,...args){if(state.closing)return;showMessage('toast',message,...args);$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
 let browserWorker, nextRequest=0;
 const pendingRequests=new Map();
 const offlineReady = !token && navigator.serviceWorker ? setupOffline() : null;
@@ -111,7 +111,7 @@ const numericSettings=['width','height','thickness','depth','pitch','minArea','n
 function currentSettings(){
  const s={};
  for(const k of numericSettings)s[k]=Number($(k).value);
- s.backColor=cs($('backColor').value);s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
+ s.backColor=state.backColor||'#0B0B0A';s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
  s.autoPitch=$('autoPitch').checked;s.style=$('style').value;
  if(state.paletteDistance)s.paletteDistance=state.paletteDistance;
  return s;
@@ -131,19 +131,32 @@ function refreshPaintTargets(){
  if([...select.options].some(option=>option.value===selected))select.value=selected;
 }
 function refreshBackChoices(){
- const current=cs($('backColor').value);
- $('backChoice').replaceChildren(new Option(t('customColor'),'custom'));
- uniqueTargets().forEach(c=>{
-  const row=state.rows.find(r=>cs(r.target)===c);$('backChoice').add(new Option(rowName(row)||c,c));
- });
- $('backChoice').value=uniqueTargets().includes(current)?current:'custom';
+ const choice=$('backChoice'), colors=uniqueTargets();
+ if(!colors.length){
+  choice.replaceChildren(new Option(t('backingNoPalette'),''));
+  choice.disabled=true;
+  return;
+ }
+ const current=state.backColor||'#0B0B0A';
+ if(!colors.includes(current)){
+  const channels=[1,3,5].map(i=>parseInt(current.slice(i,i+2),16));
+  const distance=color=>channels.reduce((sum,value,i)=>sum+(value-parseInt(color.slice(2*i+1,2*i+3),16))**2,0);
+  state.backColor=colors.reduce((best,color)=>distance(color)<distance(best)?color:best);
+ }else state.backColor=current;
+ choice.replaceChildren(...colors.map(color=>{
+  const row=state.rows.find(r=>cs(r.target)===color);
+  return new Option(rowName(row)||color,color);
+ }));
+ choice.disabled=false;
+ choice.value=state.backColor;
 }
 function renderDiagram(){
  const s=currentSettings(),base=Math.max(0,s.thickness-s.depth);const f=Math.max(.02,Math.min(1,s.depth/Math.max(.05,s.thickness)));
  $('crossFront').style.height=Math.max(3,46*f)+'px';$('crossBack').style.height=Math.max(0,46*(1-f))+'px';$('crossBack').style.minHeight='0px';
  $('crossBack').style.background=s.backColor;$('crossFront').replaceChildren();
  for(const c of uniqueTargets().length?uniqueTargets():['#FCFCFB','#0B0B0A','#880203','#FABB8B','#888686']){let div=document.createElement('div');div.style.background=c;$('crossFront').append(div)}
- $('frontLabel').textContent=t('frontDepth',s.depth);$('backLabel').textContent=t('backDepth',base);$('backHex').textContent=s.backColor;
+ $('frontLabel').textContent=t('frontDepth',s.depth);$('backLabel').textContent=t('backDepth',base);
+ $('backHex').textContent=state.rows.length?s.backColor:'—';$('backSwatch').style.background=state.rows.length?s.backColor:'';
  $('metricSize').textContent=sizeText(s);
 }
 function paletteRows(){
@@ -153,11 +166,17 @@ function paletteRows(){
   const src=document.createElement('input');src.type='color';src.value=row.source.toLowerCase();src.title=t('sourceColor',row.source);src.setAttribute('aria-label',t('sourceColor',i+1));
   src.addEventListener('change',()=>{row.source=cs(src.value);filamentUI.renderMatches();markDirty()});
   const target=document.createElement('input');target.type='color';target.value=row.target.toLowerCase();target.title=t('filamentColor',row.target);target.setAttribute('aria-label',t('filamentColor',i+1));
-  target.addEventListener('change',()=>{row.target=cs(target.value);delete row.filament;$('paletteCount').textContent=plural('colors',uniqueTargets().length);refreshBackChoices();refreshPaintTargets();filamentUI.renderMatches();markDirty()});
+  target.addEventListener('change',()=>{
+   const previous=row.target;
+   row.target=cs(target.value);delete row.filament;
+   if(state.backColor===previous&&!uniqueTargets().includes(previous))state.backColor=row.target;
+   $('paletteCount').textContent=plural('colors',uniqueTargets().length);
+   refreshBackChoices();refreshPaintTargets();filamentUI.renderMatches();markDirty();
+  });
   const name=document.createElement('input');name.type='text';name.value=rowName(row);name.maxLength=70;name.placeholder=t('name');name.setAttribute('aria-label',t('filamentName',i+1));
-  name.addEventListener('input',()=>{row.name=name.value;refreshPaintTargets();markDirty()});
+  name.addEventListener('input',()=>{row.name=name.value;refreshBackChoices();refreshPaintTargets();markDirty()});
   const del=document.createElement('button');del.className='remove';del.textContent='×';del.title=t('remove');del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length<=2;
-  del.onclick=()=>{state.rows.splice(i,1);$('count').value='auto';$('preset').value='';paletteRows();markDirty()};
+  del.onclick=()=>{state.rows.splice(i,1);setColorCount('auto');setAppliedPreset('');paletteRows();markDirty()};
   div.append(src,target,name,del);root.append(div);
  });
  if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent=t('paletteEmpty');root.append(p)}
@@ -165,9 +184,25 @@ function paletteRows(){
  refreshBackChoices();refreshPaintTargets();renderDiagram();filamentUI.renderMatches();
 }
 function resetFilamentPalette(){state.paletteDistance=null;state.filamentBaseline=null}
-function rowsFromPalette(colors){resetFilamentPalette();state.rows=colors.map((c,i)=>({source:cs(c),target:cs(c),label:labelByColor[cs(c)]||'colorName',number:i+1}));paletteRows()}
+function setColorCount(value){$('count').value=value;state.activeCount=value}
+function targetColorCount(){return $('count').value==='auto'?Math.max(2,state.rows.length):Number($('count').value)}
+function rowsFromPalette(colors,locked=[],count=9){
+ resetFilamentPalette();
+ const available=colors.map(cs).filter(color=>!locked.some(row=>row.source===color||row.target===color));
+ state.rows=[...locked,...available.slice(0,count-locked.length).map((color,index)=>({
+  source:color,target:color,label:labelByColor[color]||'colorName',number:locked.length+index+1
+ }))];
+ paletteRows();
+}
+function selectPreset(value){
+ $('preset').value=value;
+ $('deletePalette').disabled=!value.startsWith('custom:');
+ $('applyPalette').disabled=!value||!state.source||state.loading||state.painting||state.exporting||!!state.detecting;
+}
+function setAppliedPreset(value){state.appliedPreset=value;selectPreset(value)}
 function loadPresets(){
- state.custom=storeGet('c2m-palettes',[]).filter(p=>p&&typeof p.name==='string'&&Array.isArray(p.colors)&&p.colors.length>=2&&p.colors.length<=9&&p.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c.color)));
+ const stored=storeGet('c2m-palettes',[]);
+ state.custom=(Array.isArray(stored)?stored:[]).filter(p=>p&&typeof p.name==='string'&&Array.isArray(p.colors)&&p.colors.length>=2&&p.colors.length<=9&&p.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c?.color)));
  for(const p of [...$('preset').options])if(p.value.startsWith('custom:'))p.remove();
  state.custom.forEach((p,i)=>$('preset').add(new Option(p.name,'custom:'+i)));
 }
@@ -177,28 +212,50 @@ $('savePalette').onclick=()=>{
  if(!name||!name.trim())return;
  const colors=uniqueTargets().map(c=>({color:c,name:rowName(state.rows.find(r=>cs(r.target)===c))||c}));
  if(colors.length<2){toast('paletteMin');return}
- state.custom.push({name:name.trim().slice(0,60),colors});storeSet('c2m-palettes',state.custom);loadPresets();$('preset').value='custom:'+(state.custom.length-1);toast('paletteSaved');
+ state.custom.push({name:name.trim().slice(0,60),colors});storeSet('c2m-palettes',state.custom);loadPresets();setAppliedPreset('custom:'+(state.custom.length-1));toast('paletteSaved');
 };
-$('preset').onchange=()=>{
- const p=$('preset').value;let cols=builtin[p];if(p.startsWith('custom:'))cols=state.custom[Number(p.split(':')[1])]?.colors;
- if(!cols)return;
+$('deletePalette').onclick=()=>{
+ const saved=$('preset').value;
+ if(!saved.startsWith('custom:'))return;
+ state.custom.splice(Number(saved.slice(7)),1);
+ storeSet('c2m-palettes',state.custom);loadPresets();selectPreset('');toast('paletteDeleted');
+};
+$('preset').onchange=()=>selectPreset($('preset').value);
+$('applyPalette').onclick=()=>{
+ const p=$('preset').value;
+ const cols=p.startsWith('custom:')?state.custom[Number(p.slice(7))]?.colors:builtin[p];
+ if(!cols||!state.source)return;
  resetFilamentPalette();
  state.rows=cols.map(c=>({source:cs(c.color),target:cs(c.color),label:c.label,name:c.label?undefined:c.name||c.color}));
- $('count').value=String(cols.length);paletteRows();markDirty();
+ setAppliedPreset(p);setColorCount(String(cols.length));paletteRows();markDirty();
 };
 $('addColor').onclick=()=>{
  if(state.rows.length>=9)return;
  const candidate=['#FFFFFF','#000000','#FBBB8B','#880203','#888686','#3366AA','#DD9444','#225533','#AA3388'].find(c=>!state.rows.some(r=>r.source===c))||'#404040';
- state.rows.push({source:candidate,target:candidate,label:'colorName',number:state.rows.length+1});$('preset').value='';$('count').value='auto';paletteRows();markDirty();
+ state.rows.push({source:candidate,target:candidate,label:'colorName',number:state.rows.length+1});setAppliedPreset('');setColorCount('auto');paletteRows();markDirty();
 };
 $('count').onchange=async()=>{
  if(!state.source)return;
- const requested=$('count').value;const sourceId=state.source.id;busy(true,'detecting');
+ const requested=$('count').value, count=requested==='auto'?null:Number(requested);
+ const locked=state.rows.filter(row=>row.locked), previous=state.activeCount||'auto';
+ if(count!==null&&locked.length>count){setColorCount(previous);toast('filamentLocks');return}
+ const sourceId=state.source.id, revision=state.rev, pending={};
+ state.detecting=pending;busy(true,'detecting');syncControls();
  try{
-  const result=await api('palette',{sourceId,count:requested==='auto'?null:Number(requested)});
-  if(state.closing||sourceId!==state.source?.id||requested!==$('count').value)return;
-  $('preset').value='';rowsFromPalette(result.palette);markDirty();
- }catch(e){toast(e)}finally{busy(false)}
+  const result=await api('palette',{sourceId,count});
+  if(state.closing||sourceId!==state.source?.id||state.detecting!==pending)return;
+  if(revision!==state.rev||requested!==$('count').value){setColorCount(state.activeCount||'auto');return}
+  setColorCount(requested);setAppliedPreset('');
+  rowsFromPalette(result.palette,locked,count??Math.max(result.palette.length,locked.length));
+  markDirty();
+ }catch(e){
+  if(state.detecting===pending&&!state.closing){setColorCount(previous);toast(e)}
+ }finally{
+  if(state.detecting===pending){
+   state.detecting=null;
+   if(!state.closing&&!state.loading){busy(false);syncControls()}
+  }
+ }
 };
 function pixelEditing(){
  return state.mode==='processed'&&!!state.preview&&(!state.dirty||pixelDraft.length>0)&&!$('paintControls').hidden&&$('paintMode').value==='pixel';
@@ -371,12 +428,13 @@ $('previewImage').onclick=event=>{
 function syncControls(){
  if(state.closing)return;
  const available=!!state.source, busyWithEdit=state.exporting||state.painting;
- const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading;
+ const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading&&!state.detecting;
  const pending=pixelRefreshPending();
  $('export').disabled=!ready||pending;$('downloadPng').disabled=!ready||pending;
- $('refresh').disabled=!available||busyWithEdit||state.loading;
+ $('refresh').disabled=!available||busyWithEdit||state.loading||!!state.detecting;
  $('saveProject').disabled=!ready;$('openProject').disabled=busyWithEdit||state.loading;
- $('count').disabled=!available||busyWithEdit;$('preset').disabled=!available||busyWithEdit;
+ $('count').disabled=!available||busyWithEdit||state.loading;$('preset').disabled=busyWithEdit||state.loading||!!state.detecting;
+ $('applyPalette').disabled=!available||!$('preset').value||$('preset').disabled;
  $('sample').disabled=busyWithEdit||state.loading;$('upload').disabled=busyWithEdit||state.loading;
  $('validity').textContent=t(pending?'pixelRefresh':ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
  syncPaintControls();
@@ -434,9 +492,10 @@ function renderStats(p){
  const warns=[];
  if(stats.recolor?.skipped)warns.push(t('skippedEdits',stats.recolor.skipped));
  const limit=Number($('maxFilaments').value)||9;
- if(stats.materials.length>limit&&stats.materials.some(material=>material.backingOnly)){
-  warns.push(t('filamentBackingLimit',stats.materials.length,limit));
- }else if(stats.materials.length>9)warns.push(t('tenthMaterial'));
+ if(stats.materials.length>limit){
+  const backing=stats.materials.some(material=>material.backingOnly);
+  warns.push(t(backing?'filamentBackingLimit':'filamentLimit',stats.materials.length,limit));
+ }
  if(Math.min(...stats.pitch)<s.nozzle)warns.push(t('fineLines'));
  if(s.width>=300||s.height>=300)warns.push(t('purgeTower'));
  $('warning').textContent=warns.join(' ');$('warning').hidden=!warns.length;
@@ -455,20 +514,23 @@ function restoreProject({source,project,preview}){
  state.paletteDistance=settings.paletteDistance;state.filamentBaseline=project.filamentBaseline||null;
  const filamentView=project.filamentView;
  $('filamentMode').value=filamentView?.mode||'auto';
- $('filamentImageCount').value=String(filamentView?.count||5);
  $('maxFilaments').value=String(filamentView?.limit||9);
  if (filamentView?.mode!=='auto' && filamentView) $('filamentPanel').open=true;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]);
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
  $('autoPitch').checked=!!settings.autoPitch;$('style').value=settings.style||'original';syncPitch();
- $('backColor').value=settings.backColor.toLowerCase();$('orientation').value=settings.orientation;
- for(const key of ['count','preset','detailPreset','paintMode'])$(key).value=view[key];
+ state.backColor=settings.backColor;$('orientation').value=settings.orientation;
+ setColorCount(view.count);setAppliedPreset(view.preset);
+ for(const key of ['detailPreset','paintMode'])$(key).value=view[key];
  $('paintControls').hidden=!view.paintOpen;$('paintToggle').setAttribute('aria-expanded',String(view.paintOpen));
  renderFileMeta();paletteRows();showImage();renderStats(preview);
- filamentUI.refreshLanguage();
+ filamentUI.restoreSet(filamentView?.setId||'');
  if([...$('paintTarget').options].some(option=>option.value===view.paintTarget))$('paintTarget').value=view.paintTarget;
- showMessage('exportStatus','previewValidated');toast('projectOpened');
+ const newBacking=state.backColor!==settings.backColor;
+ showMessage('exportStatus','previewValidated');
+ if(newBacking){state.dirty=true;toast('projectBackingChanged',state.backColor)}
+ else toast('projectOpened');
 }
 async function loadSource(request,demo=false,project=false){
  if(state.closing||state.loading||state.exporting||state.painting)return;state.loading=true;state.rev++;clearTimeout(state.timer);
@@ -482,7 +544,7 @@ async function loadSource(request,demo=false,project=false){
   state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
-  renderFileMeta();$('count').value='auto';$('preset').value='';
+  renderFileMeta();setColorCount('auto');setAppliedPreset('');
   if($('lockAspect').checked){let w=Number($('width').value)||300;let h=w*result.height/result.width;if(h>2000){h=2000;w=h*result.width/result.height}$('width').value=Math.max(1,w).toFixed(2);$('height').value=Math.max(1,h).toFixed(2)}
   rowsFromPalette(result.palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
   state.loading=false;markDirty();return;
@@ -490,6 +552,7 @@ async function loadSource(request,demo=false,project=false){
  finally{
   state.loading=false;busy(false);syncControls();
   if(failed&&state.dirty&&state.source)markDirty();
+  else if(project&&state.dirty&&state.source)updatePreview();
  }
 }
 function uploadFile(file){if(!file)return;loadSource(()=>api('upload',file,false,{'X-Filename':encodeURIComponent(file.name)}))}
@@ -549,14 +612,13 @@ function setIsland(){if($('autoIsland').checked){$('minArea').value=(3*Number($(
 $('nozzle').onchange=()=>{syncPitch();setIsland()};
 $('autoIsland').onchange=setIsland;
 $('minArea').oninput=()=>{$('autoIsland').checked=false;$('detailPreset').value='';markDirty()};
-$('backColor').onchange=()=>{refreshBackChoices();markDirty()};
-$('backChoice').onchange=()=>{if($('backChoice').value!=='custom')$('backColor').value=$('backChoice').value.toLowerCase();markDirty()};
+$('backChoice').onchange=()=>{state.backColor=$('backChoice').value;markDirty()};
 $('refresh').onclick=$('refreshPixels').onclick=()=>{resetSelection();state.rev++;state.dirty=true;syncControls();updatePreview(null,true)};
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function sourceStem(){return sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_')||'Color2Mesh'}
 function exportName(ext,settings){return sourceStem()+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
 async function save(format){
- if(state.closing||!state.preview||state.dirty||state.exporting||state.painting)return;
+ if(state.closing||!state.preview||state.dirty||state.exporting||state.painting||state.detecting)return;
  const project=format==='c2m';
  if(!project&&pixelRefreshPending())return;
  const filename=project?sourceStem()+'.c2m':exportName(format,state.preview.settings);
@@ -579,10 +641,10 @@ async function save(format){
  }
 }
 function projectState(){
- const preset=$('preset').value;
+ const preset=state.appliedPreset||'';
  return {settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),
- filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,
-  count:Number($('filamentImageCount').value),limit:$('maxFilaments').checkValidity()&&$('maxFilaments').value ?
+ filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,setId:$('filamentSet').value,
+  limit:$('maxFilaments').checkValidity()&&$('maxFilaments').value ?
    Number($('maxFilaments').value) : 9},view:{
   demo:state.source.demo,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
   autoIsland:$('autoIsland').checked,count:$('count').value,preset:preset.startsWith('custom:')?'':preset,

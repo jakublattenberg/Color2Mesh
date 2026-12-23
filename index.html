@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.8.0</span></div>
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.9.0</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -45,9 +45,26 @@
     <section class="panel">
       <div class="panel-head"><h2 data-i18n="palette">Paleta barev</h2><span id="paletteCount" class="pill">0 barev</span></div>
       <div class="field-row"><label for="count" data-i18n="colorCount">Detekce barev</label><select id="count"><option value="auto" selected data-i18n="auto">Automaticky</option><option value="2">2 barvy</option><option value="3">3 barvy</option><option value="4">4 barvy</option><option value="5">5 barev</option><option value="6">6 barev</option><option value="7">7 barev</option><option value="8">8 barev</option><option value="9">9 barev</option></select></div>
-      <div class="field-row"><label for="preset" data-i18n="filamentPalette">Paleta filamentů</label><select id="preset"><option value="" data-i18n="custom">Vlastní</option><option value="portrait" data-i18n="portrait">Portrét – 5 barev</option><option value="mono" data-i18n="mono">Černá a bílá</option></select></div>
       <div class="palette-headers"><span data-i18n="source">Zdrojová</span><span data-i18n="filament">Filament</span><span data-i18n="name">Název</span><span></span></div><div id="paletteRows"><p class="placeholder" data-i18n="paletteEmpty">Barvy se zobrazí po načtení obrázku.</p></div>
-      <div class="panel-actions"><button id="addColor" class="small-btn" disabled data-i18n="addColor">＋ Přidat barvu</button><button id="savePalette" class="small-btn" disabled data-i18n="savePalette">Uložit paletu</button></div>
+      <button id="addColor" class="small-btn" disabled data-i18n="addColor">＋ Přidat barvu</button>
+      <button id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-i18n="manualRecolor">Ruční přebarvení</button>
+      <div id="paintControls" class="paint-controls" hidden>
+        <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Režim přebarvení</label><select id="paintMode"><option value="region" data-i18n="region">Souvislá oblast</option><option value="color" data-i18n="allColor">Všechny oblasti barvy</option><option value="merge" data-i18n="mergeMode">Více oblastí</option><option value="pixel" data-i18n="pixelMode">Jeden pixel</option></select></div>
+        <div class="field-row"><label for="paintTarget" data-i18n="targetFilament">Cílový filament</label><select id="paintTarget"></select></div>
+        <p id="paintStatus" class="hint" role="status" data-i18n="clickRegion">Klikněte na oblast ve výsledném náhledu.</p>
+        <div id="mergeControls" class="panel-actions" hidden>
+          <button id="applyMerge" class="small-btn" disabled data-i18n="applyMerge">Sloučit výběr</button>
+          <button id="clearSelection" class="small-btn" disabled data-i18n="clearSelection">Zrušit výběr</button>
+        </div>
+        <button id="zoomPixels" class="small-btn" data-i18n="zoomPixels" hidden>Přiblížit na pixely</button>
+        <button id="refreshPixels" class="small-btn" data-i18n="refresh" hidden>Aktualizovat náhled</button>
+        <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-i18n="undo">Zpět</button><button id="paintReset" class="small-btn" disabled data-i18n="resetEdits">Zrušit úpravy</button></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2 data-i18n="palettesAndFilaments">Palety a filamenty</h2></div>
+      <div class="field-row"><label for="preset" data-i18n="palette">Paleta barev</label><select id="preset"><option value="" data-i18n="currentPalette">Aktuální paleta</option><option value="portrait" data-i18n="portrait">Portrét – 5 barev</option><option value="mono" data-i18n="mono">Černá a bílá</option></select></div>
+      <div class="panel-actions palette-actions"><button id="applyPalette" class="small-btn" disabled data-i18n="applyPalette">Použít paletu</button><button id="savePalette" class="small-btn" disabled data-i18n="savePalette">Uložit paletu</button><button id="deletePalette" class="small-btn" disabled data-i18n="deletePalette">Smazat uloženou paletu</button></div>
       <details id="filamentPanel" class="filament-panel">
         <summary data-i18n="filamentTools">Katalog a párování filamentů</summary>
         <label><span data-i18n="filamentMode">Režim palety</span>
@@ -55,6 +72,7 @@
         </label>
         <div id="filamentOptions" hidden>
           <label id="filamentSetFilter"><span data-i18n="filamentSet">Sada filamentů</span><select id="filamentSet"></select></label>
+          <ul id="filamentSetContents" class="filament-contents" aria-live="polite" hidden></ul>
           <details class="filament-filters">
             <summary data-i18n="filamentFilters">Filtry dostupných filamentů</summary>
             <label><span data-i18n="filamentBrand">Výrobci</span><select id="filamentBrands" multiple size="4"></select></label>
@@ -64,7 +82,7 @@
             <button type="button" class="small-btn" id="clearFilamentFilters" data-i18n="clearFilamentFilters">Vymazat filtry</button>
           </details>
           <p class="hint" id="filamentAvailability" role="status"></p>
-          <label><span data-i18n="filamentImageCount">Počet barev pro přizpůsobení</span><select id="filamentImageCount"></select></label>
+          <button type="button" class="link-btn" id="filamentColorCount"></button>
           <div class="panel-actions">
             <button class="small-btn" id="matchFilaments" data-i18n="matchFilaments">Napárovat na filamenty</button>
             <button class="small-btn" id="adaptFilaments" data-i18n="adaptFilaments">Přizpůsobit obrázek filamentům</button>
@@ -74,13 +92,20 @@
         <button class="small-btn" id="restoreFilamentPalette" disabled data-i18n="restoreFilamentPalette">Obnovit původní paletu</button>
         <div id="filamentMatches"></div>
         <p id="filamentStatus" class="hint" role="status"></p>
-        <details id="libraryPanel" class="filament-library">
+        <div class="panel-actions">
+          <a href="https://github.com/SimplyPrint/open-filament-database" target="_blank" rel="noopener noreferrer">Open Filament Database</a>
+          <a href="web/data/OFDB-LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT</a>
+        </div>
+        <p class="hint" id="filamentCatalogStatus" role="status"></p>
+      </details>
+      <details id="libraryPanel" class="filament-panel filament-library">
           <summary data-i18n="myFilaments">Moje filamenty</summary>
+          <label><span data-i18n="librarySetFilter">Filtrovat knihovnu podle sady</span><select id="librarySetFilter"></select></label>
+          <p id="librarySetHint" class="hint" hidden data-i18n="librarySetHint">Nové filamenty se přidají také do vybrané sady.</p>
           <label><span data-i18n="catalogSearch">Hledat v katalogu</span><input id="catalogSearch" type="search"></label>
           <label><span data-i18n="catalogFilament">Filament z katalogu</span><select id="catalogFilament"></select></label>
           <button class="small-btn" id="addCatalogFilament" data-i18n="addCatalogFilament">Přidat do knihovny</button>
           <label><span data-i18n="librarySearch">Hledat v knihovně</span><input id="librarySearch" type="search"></label>
-          <label><span data-i18n="librarySetFilter">Filtrovat knihovnu podle sady</span><select id="librarySetFilter"></select></label>
           <label><span data-i18n="libraryList">Filamenty v knihovně</span><select id="libraryList" multiple size="5"></select></label>
           <div class="panel-actions">
             <button class="small-btn" id="editLibraryFilament" data-i18n="editLibraryFilament">Upravit vybraný</button>
@@ -100,11 +125,12 @@
               <button class="small-btn" type="button" id="cancelLibraryEdit" hidden data-i18n="cancelFilamentEdit">Zrušit úpravu</button>
             </div>
           </form>
-          <details>
+          <details id="filamentSetEditor">
             <summary data-i18n="filamentSets">Pojmenované sady</summary>
             <label><span data-i18n="filamentSet">Sada filamentů</span><select id="manageFilamentSet"></select></label>
+            <div class="panel-actions"><button class="small-btn" id="newFilamentSet" data-i18n="newFilamentSet">Nová sada</button><button class="small-btn" id="copyFilamentSet" disabled data-i18n="copyFilamentSet">Kopírovat sadu</button></div>
             <label><span data-i18n="filamentSetName">Název sady</span><input id="filamentSetName" maxlength="100"></label>
-            <label><span data-i18n="filamentSetMembers">Filamenty v sadě</span><select id="filamentSetMembers" multiple size="5"></select></label>
+            <fieldset class="filament-members"><legend data-i18n="filamentSetMembers">Filamenty v sadě</legend><div id="filamentSetMembers" class="filament-checklist"></div></fieldset>
             <div class="panel-actions">
               <button class="small-btn" id="saveFilamentSet" data-i18n="saveFilamentSet">Uložit sadu</button>
               <button class="small-btn" id="deleteFilamentSet" data-i18n="deleteFilamentSet">Smazat sadu</button>
@@ -116,27 +142,7 @@
             <input id="filamentLibraryFile" type="file" accept=".json,application/json" hidden>
           </div>
           <p id="libraryStatus" class="hint" role="status"></p>
-        </details>
-        <div class="panel-actions">
-          <button class="small-btn" id="updateFilamentCatalog" data-i18n="updateFilamentCatalog">Aktualizovat katalog</button>
-          <a href="https://github.com/SimplyPrint/open-filament-database" target="_blank" rel="noopener noreferrer">Open Filament Database</a>
-          <a href="web/data/OFDB-LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT</a>
-        </div>
-        <p class="hint" id="filamentCatalogStatus" role="status"></p>
       </details>
-      <button id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-i18n="manualRecolor">Ruční přebarvení</button>
-      <div id="paintControls" class="paint-controls" hidden>
-        <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Režim přebarvení</label><select id="paintMode"><option value="region" data-i18n="region">Souvislá oblast</option><option value="color" data-i18n="allColor">Všechny oblasti barvy</option><option value="merge" data-i18n="mergeMode">Více oblastí</option><option value="pixel" data-i18n="pixelMode">Jeden pixel</option></select></div>
-        <div class="field-row"><label for="paintTarget" data-i18n="targetFilament">Cílový filament</label><select id="paintTarget"></select></div>
-        <p id="paintStatus" class="hint" role="status" data-i18n="clickRegion">Klikněte na oblast ve výsledném náhledu.</p>
-        <div id="mergeControls" class="panel-actions" hidden>
-          <button id="applyMerge" class="small-btn" disabled data-i18n="applyMerge">Sloučit výběr</button>
-          <button id="clearSelection" class="small-btn" disabled data-i18n="clearSelection">Zrušit výběr</button>
-        </div>
-        <button id="zoomPixels" class="small-btn" data-i18n="zoomPixels" hidden>Přiblížit na pixely</button>
-        <button id="refreshPixels" class="small-btn" data-i18n="refresh" hidden>Aktualizovat náhled</button>
-        <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-i18n="undo">Zpět</button><button id="paintReset" class="small-btn" disabled data-i18n="resetEdits">Zrušit úpravy</button></div>
-      </div>
     </section>
     <section class="panel">
       <div class="panel-head"><h2 data-i18n="modelDimensions">Rozměry modelu</h2><span class="muted">mm</span></div>
@@ -144,7 +150,7 @@
       <label class="check"><input id="lockAspect" type="checkbox" checked> <span data-i18n="lockAspect">Zachovat poměr stran</span></label>
       <div class="two-fields"><label><span data-i18n="thickness">Tloušťka</span> <input id="thickness" type="number" value="2" min="0.05" max="100" step="0.1"></label><label><span data-i18n="depth">Hloubka probarvení</span> <input id="depth" type="number" value="1" min="0.05" max="100" step="0.1"></label></div>
       <div class="section-line"></div>
-      <label for="backColor" data-i18n="backColor">Barva zadní strany</label><div class="back-color"><input id="backColor" type="color" value="#0b0b0a"><select id="backChoice"><option value="custom" data-i18n="customColor">Vlastní barva</option></select><code id="backHex">#0B0B0A</code></div>
+      <label for="backChoice" data-i18n="backColor">Barva zadní strany</label><div class="back-color"><i class="chip-color" id="backSwatch" aria-hidden="true"></i><select id="backChoice" disabled><option value="" data-i18n="backingNoPalette">Nejprve načtěte obrázek</option></select><code id="backHex">—</code></div>
       <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Probarvení: 1 mm</span><span id="backLabel">Podklad: 1 mm</span></div></div>
       <div class="field-row"><label for="orientation" data-i18n="orientation">Orientace</label><select id="orientation"><option value="down" data-i18n="down">Obrazem dolů</option><option value="up" data-i18n="up">Obrazem nahoru</option></select></div>
     </section>

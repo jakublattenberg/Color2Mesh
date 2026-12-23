@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0
+
+- Moved saved color palettes, filament matching and the library into a dedicated settings section. Saved color palettes can be deleted.
+- Kept the preview visible while scrolling through settings on desktop and mobile.
+- Unified the color count for detection and filament adaptation. Matching uses the current detected palette.
+- Restricted backing colors to the current palette. Older project files with a custom backing use the nearest palette color.
+- Made filament set membership visible and editable with checkboxes. Sets can be copied, and adding a filament while viewing a set also adds it to that set.
+- The app uses the bundled catalog. Only maintainers can update the snapshot with the import tool.
+
 ## 1.8.0
 
 - Added a bundled MIT-licensed PLA catalog for Prusament, Bambu Lab and Aurapol, with optional online updates.

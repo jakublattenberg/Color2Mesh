@@ -101,12 +101,20 @@ def checked_project(project):
         }
         filament_view = project.get("filamentView")
         if filament_view is not None:
-            mode, count, limit = (filament_view[key] for key in ("mode", "count", "limit"))
-            if mode not in ("auto", "catalog", "library") or type(count) is not int or not 2 <= count <= 9 or (
-                type(limit) is not int or not 2 <= limit <= 10
-            ):
+            mode, limit = (filament_view[key] for key in ("mode", "limit"))
+            if mode not in ("auto", "catalog", "library") or type(limit) is not int or not 2 <= limit <= 10:
                 raise UserError("invalidProject")
-            result["filamentView"] = {"mode": mode, "count": count, "limit": limit}
+            result["filamentView"] = {"mode": mode, "limit": limit}
+            if "count" in filament_view:
+                count = filament_view["count"]
+                if type(count) is not int or not 2 <= count <= 9:
+                    raise UserError("invalidProject")
+                result["filamentView"]["count"] = count
+            if "setId" in filament_view:
+                set_id = filament_view["setId"]
+                if not isinstance(set_id, str) or len(set_id) > 150:
+                    raise UserError("invalidProject")
+                result["filamentView"]["setId"] = set_id
         baseline = project.get("filamentBaseline")
         if baseline is not None:
             if not isinstance(baseline, dict):
