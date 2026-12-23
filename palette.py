@@ -40,8 +40,7 @@ def png_bytes(image):
 def original_preview(im):
     x=im.copy();x.thumbnail((900,900),Image.Resampling.LANCZOS);return png_bytes(x)
 
-def flat_palette(sample):
-    """Find dominant groups of nearly flat colours, including in compressed artwork."""
+def perceptual_palette(sample, count):
     pixels = np.asarray(sample, dtype=np.uint32).reshape(-1, 3)
     packed = (pixels[:, 0] << 16) | (pixels[:, 1] << 8) | pixels[:, 2]
     values, frequency = np.unique(packed, return_counts=True)
@@ -58,24 +57,61 @@ def flat_palette(sample):
         np.bincount(bins, weights=channel * frequency) / weights for channel in perceptual.T
     ])
     neighbours = cKDTree(centres).query_ball_point(centres, r=10)
+    flat = flat_palette(rgb, frequency, bins, weights.copy(), neighbours)
+    if flat and (count is None or count >= len(flat)):
+        return flat
+    return photo_palette(rgb, perceptual, bins, weights, centres, neighbours, count)
+
+def flat_palette(rgb, frequency, bins, weights, neighbours):
+    """Find dominant groups of nearly flat colours, including in compressed artwork."""
+    pixel_count = frequency.sum()
     palette = []
     claimed = np.zeros(len(weights), dtype=bool)
-    for _ in range(9):
+    for index in range(10):
         support = np.array([weights[group].sum() if weight else 0
                             for group, weight in zip(neighbours, weights)])
         peak = int(support.argmax())
-        if support[peak] < max(1, len(pixels) * .0025):
+        if support[peak] < max(1, pixel_count * .0025):
             break
+        if index == 9:
+            return []
         group = np.asarray(neighbours[peak])
         group = group[~claimed[group]]
         candidates = np.flatnonzero(np.isin(bins, group))
         palette.append(hex_color(rgb[candidates[frequency[candidates].argmax()]]))
         weights[group] = 0
         claimed[group] = True
-    # Use the general quantizer for photos and other images without a compact palette.
-    if weights.sum() <= len(pixels) * .02:
+    if weights.sum() <= pixel_count * .02:
         return palette
     return []
+
+def photo_palette(rgb, perceptual, bins, weights, centres, neighbours, count):
+    """Choose representative source shades by their reduction in perceptual error."""
+    candidates = np.repeat(np.arange(len(centres)), [len(group) for group in neighbours])
+    nearby = np.concatenate(neighbours)
+    local_errors = np.sum((centres[candidates] - centres[nearby]) ** 2, axis=1)
+    # Give smaller chromatic regions a chance against large, muted areas.
+    chroma = np.linalg.norm(centres[:, 1:], axis=1)
+    importance = weights * (1 + 1.5 * np.minimum(chroma / 40, 2) ** 2)
+    support = np.bincount(candidates, weights=weights[nearby])
+    minimum_support = min(support.max(), max(1, weights.sum() * .001))
+    # Cap the error so extreme pixels cannot outrank coherent areas on distance alone.
+    residual = np.full(len(centres), 27.0 ** 2)
+    palette = []
+    for _ in range(count or 9):
+        improvement = np.maximum(0, residual[nearby] - local_errors)
+        score = np.bincount(candidates, weights=importance[nearby] * improvement)
+        score[support < minimum_support] = 0
+        if count is None:
+            score[residual < 10 ** 2] = 0
+        selected = int(score.argmax())
+        if not score[selected]:
+            break
+        members = np.flatnonzero(bins == selected)
+        error = np.sum((perceptual[members] - centres[selected]) ** 2, axis=1)
+        palette.append(hex_color(rgb[members[error.argmin()]]))
+        residual = np.minimum(residual, np.sum((centres - centres[selected]) ** 2, axis=1))
+    return palette
 
 def detect(im,n=None):
     # Read exact flat colours first; only use adaptive palette when genuinely needed.
@@ -83,23 +119,7 @@ def detect(im,n=None):
     exact=sample.getcolors(10)
     if exact is not None and 1<=len(exact)<=9 and (n is None or n>=len(exact)):
         return [hex_color(c) for _,c in sorted(exact,reverse=True)]
-    flat = flat_palette(sample)
-    if flat and (n is None or n >= len(flat)):
-        return flat
-    count=n or 9
-    q=sample.quantize(colors=count,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
-    pal=q.getpalette()
-    cols=[(n,tuple(pal[3*i:3*i+3])) for n,i in q.getcolors() if n]
-    cols.sort(reverse=True)
-    colors=[c for _,c in cols]
-    if n is None:
-        # Merge nearby perceptual colours only for automatic detection.
-        kept=[]
-        for amount,c in cols:
-            if amount<sample.width*sample.height*.001 and len(kept)>=2:continue
-            if not kept or all(np.linalg.norm(lab(c)-lab(k))>=13 for k in kept):kept.append(c)
-        colors=kept if len(kept)>=2 else colors[:min(2,len(colors))]
-    return list(dict.fromkeys(hex_color(c) for c in colors))[:9]
+    return perceptual_palette(sample, n)
 
 def closest(rgb,palette,distance=None):
     a=lab(rgb);p=lab([rgb_tuple(c) for c in palette])

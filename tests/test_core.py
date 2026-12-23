@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import numpy as np
 from PIL import Image
 from geometry import resolve_corners,bad_corners,build_meshes,export_3mf
-from palette import RegionSelection,process,detect,load_image,settings_checked,png_bytes
+from palette import RegionSelection,process,detect,load_image,settings_checked,png_bytes,closest,rgb_tuple
 from conversion import SAMPLE_IMAGE
 
 PALETTE=['#FFFFFF','#000000','#880203','#FABB8B','#888686','#3478C0','#EBAA22','#20743E','#9D4F8B']
@@ -112,6 +112,25 @@ class Color2MeshTests(unittest.TestCase):
             regions.add(detected)
             self.assertLessEqual(max(abs(a - b) for a, b in zip(original, detected)), 8)
         self.assertEqual(len(regions), 7)
+
+    def test_photo_palette_keeps_small_yellow_and_orange_areas(self):
+        y, x = np.indices((240, 320))
+        tone = (x + 2 * y) % 144
+        pixels = np.dstack((tone + 18, tone + 13, tone + 8)).astype(np.uint8)
+        pixels[75:, :170] = np.dstack((tone + 86, tone + 63, tone + 47))[75:, :170]
+        texture = ((x + y) % 17 - 8)[..., None]
+        pixels[115:155, 167:202] = (222, 169, 7) + texture[115:155, 167:202]
+        pixels[160:198, 242:287] = (205, 93, 15) + texture[160:198, 242:287]
+        accents = pixels[[135, 180], [181, 261]][None]
+        for count in (None, 9):
+            with self.subTest(count=count):
+                palette = detect(Image.fromarray(pixels), count)
+                self.assertEqual(len(palette), 9)
+                yellow, orange = closest(accents, palette)[0]
+                self.assertNotEqual(yellow, orange)
+                for source, index in zip(accents[0], (yellow, orange)):
+                    target = rgb_tuple(palette[index])
+                    self.assertLessEqual(max(abs(int(a) - b) for a, b in zip(source, target)), 16)
 
     def test_transparency(self):
         im=Image.new("RGBA",(1,1),(255,0,0,0))

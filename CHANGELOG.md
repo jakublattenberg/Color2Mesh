@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.2 · Public version 1
+
+- Improved photographic colour reduction so smaller saturated areas can retain distinct colours alongside larger muted areas.
+
 ## 1.12.1 · Public version 1
 
 - Detects dominant near-flat colours by pixel frequency and Lab distance, preserving the seven distinct shades in the JPEG example.
