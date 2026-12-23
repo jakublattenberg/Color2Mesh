@@ -119,7 +119,7 @@ const translations = {
  workspace: ['Pracovní plocha', 'Workspace'],
  loadHint: ['Načtěte obrázek, který chcete tisknout.', 'Open the image you want to print.'],
  sample: ['Ukázkový obrázek', 'Sample image'],
- sampleFile: ['Ukazka_Color2Mesh.png', 'Color2Mesh_sample.png'],
+ sampleFile: ['Color2Mesh_hory.jpeg', 'Color2Mesh_mountains.jpeg'],
  open: ['＋ Otevřít obrázek', '＋ Open image'],
  openProject: ['Otevřít projekt', 'Open project'],
  saveProject: ['Uložit projekt', 'Save project'],

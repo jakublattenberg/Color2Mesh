@@ -49,6 +49,7 @@ Color2Mesh-filaments*.json
 *.jpeg
 *.webp
 !/web/color2mesh-logo.png
+!/web/sample-mountains.jpeg
 *.bmp
 *.tif
 *.tiff

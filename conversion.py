@@ -5,10 +5,10 @@ import base64
 import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from geometry import export_3mf
 from filaments import filament_operation
@@ -16,8 +16,9 @@ from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.11.1"
+VERSION = "1.11.2"
 PUBLIC_VERSION = "1"
+SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
 
 @dataclass(frozen=True)
@@ -43,21 +44,6 @@ class Preview:
     names: dict[str, str]
     title: str
     regions: RegionSelection
-
-
-def demo():
-    # An original flat sample designed to exercise holes, thin lines and several colors.
-    im = Image.new("RGB", (800, 600), "#F3EEE2")
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((36,36,764,564),radius=55,fill='#133B3B')
-    d.ellipse((288,84,512,308),fill='#E3AE45')
-    d.ellipse((328,124,472,268),fill='#133B3B')
-    d.polygon([(76,506),(280,220),(442,506)],fill='#D8DED3')
-    d.polygon([(292,506),(520,170),(724,506)],fill='#E66F59')
-    d.polygon([(520,170),(465,252),(550,252)],fill='#F3EEE2')
-    d.polygon([(76,506),(280,220),(236,344),(309,329),(442,506)],fill='#D8DED3')
-    d.line([(86,527),(714,527)],fill='#E3AE45',width=10)
-    return im
 
 
 def encode_png(data):
@@ -138,7 +124,7 @@ class ConversionSession:
         if not isinstance(obj, dict):
             raise UserError("requestError")
         if operation == "demo":
-            return self.register(Source(demo(), "Ukazka_Color2Mesh.png"))
+            return self.register(source_from_bytes(SAMPLE_IMAGE.read_bytes(), "Color2Mesh_mountains.jpeg"))
         if operation == "palette":
             source = cached(self.sources, obj.get("sourceId"))
             count = obj.get("count")

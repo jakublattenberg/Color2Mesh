@@ -12,8 +12,10 @@ async function initialize() {
  const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', '../project.py',
                   '../filaments.py', '../color_distance.py', 'browser-api.py'];
  pyodide.FS.mkdir('/color2mesh');
- await Promise.all(modules.map(async path => {
-  const name = path.split('/').pop();
+ pyodide.FS.mkdir('/color2mesh/web');
+ const assets = modules.map(path => [path, path.split('/').pop()]);
+ assets.push(['sample-mountains.jpeg', 'web/sample-mountains.jpeg']);
+ await Promise.all(assets.map(async ([path, name]) => {
   const response = await fetch(new URL(path, import.meta.url));
   if (!response.ok) throw Error('Could not load '+name);
   pyodide.FS.writeFile('/color2mesh/'+name, new Uint8Array(await response.arrayBuffer()));

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.2 · Public version 1
+
+- Replaced the built-in example with the supplied geometric mountain illustration.
+
 ## 1.11.1 · Public version 1
 
 - Switched the app logo, favicon, offline cache and Windows icon source to the supplied PNG.

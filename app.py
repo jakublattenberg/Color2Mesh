@@ -19,6 +19,7 @@ STATIC_FILES = {
     "/web/filament-catalog.js": ("web/filament-catalog.js", "application/javascript; charset=utf-8"),
     "/web/filament-ui.js": ("web/filament-ui.js", "application/javascript; charset=utf-8"),
     "/web/color2mesh-logo.png": ("web/color2mesh-logo.png", "image/png"),
+    "/web/sample-mountains.jpeg": ("web/sample-mountains.jpeg", "image/jpeg"),
     "/web/data/filaments.json": ("web/data/filaments.json", "application/json; charset=utf-8"),
     "/web/data/OFDB-LICENSE.txt": ("web/data/OFDB-LICENSE.txt", "text/plain; charset=utf-8"),
 }
