@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.1 · Public version 1
+
+- Fixed a false nozzle-resolution warning caused by rounding the automatic pixel grid to whole cells.
+
 ## 1.13.0 · Public version 1
 
 - Added Balanced, Flat artwork, Photographs and Vivid colours as selectable detection methods. Projects remember the selected method.

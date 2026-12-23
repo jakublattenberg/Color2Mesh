@@ -552,7 +552,11 @@ function renderStats(p){
   const backing=stats.materials.some(material=>material.backingOnly);
   warns.push(t(backing?'filamentBackingLimit':'filamentLimit',stats.materials.length,limit));
  }
- if(Math.min(...stats.pitch)<s.nozzle)warns.push(t('fineLines'));
+ const dimensions=[s.width,s.height];
+ // Automatic pitch rounds each dimension to a whole number of cells.
+ const finerThanNozzle=stats.pitch.some((pitch,axis)=>pitch<s.nozzle&&
+  (!s.autoPitch||stats.grid[axis]>dimensions[axis]/s.nozzle+0.5+1e-9));
+ if(finerThanNozzle)warns.push(t('fineLines'));
  if(s.width>=300||s.height>=300)warns.push(t('purgeTower'));
  $('warning').textContent=warns.join(' ');$('warning').hidden=!warns.length;
 }
