@@ -4,6 +4,7 @@ const token=document.querySelector('meta[name=app-token]')?.content;
 const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,verified:false,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
 let regionSelection={regions:[],overlay:null}, selecting=false;
 let pixelView, pixelRequest;
+let pixelDraft=[], manualPixelRefresh=false;
 const builtin={
  portrait:[{color:'#FCFCFB',label:'white'},{color:'#0B0B0A',label:'black'},{color:'#880203',label:'bloodRed'},{color:'#FABB8B',label:'skin'},{color:'#888686',label:'grey'}],
  mono:[{color:'#FFFFFF',label:'white'},{color:'#000000',label:'black'}]
@@ -183,8 +184,11 @@ $('count').onchange=async()=>{
  }catch(e){toast(e)}finally{busy(false)}
 };
 function pixelEditing(){
- return state.mode==='processed'&&!!state.preview&&!state.dirty&&!$('paintControls').hidden&&$('paintMode').value==='pixel';
+ return state.mode==='processed'&&!!state.preview&&(!state.dirty||pixelDraft.length>0)&&!$('paintControls').hidden&&$('paintMode').value==='pixel';
 }
+function pixelRefreshPending(){return manualPixelRefresh||pixelDraft.length>0}
+function clearPixelDraft(){pixelDraft=[];manualPixelRefresh=false}
+function editsForPreview(){return [...state.edits,...pixelDraft]}
 async function loadPixelPreview(id){
  if(pixelRequest===id)return;
  pixelRequest=id;
@@ -227,11 +231,12 @@ $('originalTab').onclick=()=>{state.mode='original';showImage()};
 function canPaint(){
  return !$('paintControls').hidden&&state.mode==='processed'&&!!$('paintTarget').value&&
         !!state.preview&&!state.dirty&&!state.exporting&&!state.loading&&!state.painting&&!selecting&&
-        ($('paintMode').value!=='pixel'||pixelView?.id===state.preview.id);
+        ($('paintMode').value==='pixel'?pixelView?.id===state.preview.id:!pixelRefreshPending());
 }
 function resetSelection(){regionSelection={regions:[],overlay:null}}
 function syncPixelGrid(){
  const grid=$('pixelGrid'),img=$('previewImage');
+ $('pixelDraft').hidden=!pixelDraft.length||!pixelEditing()||pixelView?.id!==state.preview.id;
  if(!pixelEditing()||pixelView?.id!==state.preview.id||!img.complete){grid.hidden=true;return}
  const [cols,rows]=state.preview.stats.grid;
  const width=img.clientWidth/cols,height=img.clientHeight/rows;
@@ -239,20 +244,37 @@ function syncPixelGrid(){
  grid.style.setProperty('--pixel-width',width+'px');
  grid.style.setProperty('--pixel-height',height+'px');
 }
+function paintPixel(x,y,target){
+ const [w,h]=state.preview.stats.grid;
+ const col=Math.floor(x*w),row=Math.floor(y*h);
+ const canvas=$('pixelDraft'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+ if(!pixelDraft.length){
+  canvas.width=w;canvas.height=h;
+  ctx.drawImage($('previewImage'),0,0);
+ }
+ const rgba=ctx.getImageData(col,row,1,1).data;
+ const before='#'+[...rgba.slice(0,3)].map(channel=>channel.toString(16).padStart(2,'0')).join('').toUpperCase();
+ if(before===target)return;
+ ctx.fillStyle=target;ctx.fillRect(col,row,1,1);
+ pixelDraft.push({x:(col+.5)/w,y:(row+.5)/h,from:before,to:target,mode:'pixel',grid:[w,h]});
+ syncControls();
+}
 function syncPaintControls(){
  const idle=!state.loading&&!state.exporting&&!state.painting;
  const merge=$('paintMode').value==='merge';
  const pixel=$('paintMode').value==='pixel';
  const count=regionSelection.regions.length;
  $('paintToggle').disabled=!state.source||!idle;
- $('paintUndo').disabled=$('paintReset').disabled=!state.edits.length||!idle;
+ $('paintUndo').disabled=$('paintReset').disabled=(!state.edits.length&&!pixelDraft.length)||!idle;
  $('mergeControls').hidden=!merge;
  $('applyMerge').disabled=!count||!canPaint();
  $('clearSelection').disabled=!count&&!selecting;
  $('zoomPixels').hidden=!pixel;
  $('zoomPixels').disabled=!pixelEditing()||pixelView?.id!==state.preview?.id;
+ $('refreshPixels').hidden=!pixelRefreshPending();
+ $('refreshPixels').disabled=!idle;
  $('previewImage').classList.toggle('paintable',canPaint());
- $('paintStatus').textContent=state.mode==='original'?t('switchResult')
+ $('paintStatus').textContent=pixelRefreshPending()?t('pixelRefreshHint'):state.mode==='original'?t('switchResult')
   :merge?(count?t('selectedRegions',count):t('mergeHint')):t(pixel?'pixelHint':'clickRegion');
  const highlight=$('regionHighlight');
  highlight.hidden=!merge||state.mode!=='processed'||state.dirty||$('paintControls').hidden||!regionSelection.overlay;
@@ -286,8 +308,24 @@ $('applyMerge').onclick=()=>{
   updatePreview({mode:'merge',to:$('paintTarget').value,regions:regionSelection.regions});
  }
 };
-$('paintUndo').onclick=()=>{state.edits.pop();markDirty()};
-$('paintReset').onclick=()=>{state.edits=[];markDirty()};
+$('paintUndo').onclick=()=>{
+ if(pixelDraft.length){
+  const {x,y,from,grid:[w,h]}=pixelDraft.pop();
+  const ctx=$('pixelDraft').getContext('2d');
+  ctx.fillStyle=from;ctx.fillRect(Math.floor(x*w),Math.floor(y*h),1,1);
+  syncControls();
+  return;
+ }
+ if(state.edits.pop()?.mode==='pixel'&&$('paintMode').value==='pixel')manualPixelRefresh=true;
+ markDirty();
+};
+$('paintReset').onclick=()=>{
+ const defer=pixelRefreshPending()||$('paintMode').value==='pixel';
+ pixelDraft=[];
+ if(!state.edits.length){syncControls();return}
+ if(defer)manualPixelRefresh=true;
+ state.edits=[];markDirty();
+};
 async function selectRegion(point){
  const current=regionSelection, previewId=state.preview.id;
  selecting=true;syncPaintControls();
@@ -310,49 +348,57 @@ $('previewImage').onclick=event=>{
  if(x<0||x>=1||y<0||y>=1)return;
  const mode=$('paintMode').value;
  if(mode==='merge')selectRegion({x,y});
+ else if(mode==='pixel')paintPixel(x,y,$('paintTarget').value);
  else updatePreview({x,y,to:$('paintTarget').value,mode});
 };
 function syncControls(){
  if(state.closing)return;
  const available=!!state.source, busyWithEdit=state.exporting||state.painting;
  const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading;
- $('export').disabled=!ready;$('downloadPng').disabled=!ready;$('refresh').disabled=!available||busyWithEdit;
+ const pending=pixelRefreshPending();
+ $('export').disabled=!ready||pending;$('downloadPng').disabled=!ready||pending;
+ $('refresh').disabled=!available||busyWithEdit||state.loading;
  $('saveProject').disabled=!ready;$('openProject').disabled=busyWithEdit||state.loading;
  $('count').disabled=!available||busyWithEdit;$('preset').disabled=!available||busyWithEdit;
  $('sample').disabled=busyWithEdit||state.loading;$('upload').disabled=busyWithEdit||state.loading;
- $('validity').textContent=t(ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
+ $('validity').textContent=t(pending?'pixelRefresh':ready?(state.verified?'geometryVerified':'previewReady'):available?'waitingUpdate':'waitingImage');
  syncPaintControls();
 }
 function markDirty(){
  if(state.closing)return;
+ if(pixelDraft.length)manualPixelRefresh=true;
  resetSelection();state.dirty=true;state.rev++;syncControls();renderDiagram();
- clearTimeout(state.timer);if(!state.source||state.exporting||state.painting)return;
+ clearTimeout(state.timer);if(!state.source||state.exporting||state.painting||pixelRefreshPending())return;
  state.timer=setTimeout(updatePreview,300);
 }
-async function updatePreview(paint=null){
+async function updatePreview(paint=null,manual=false){
  clearTimeout(state.timer);
- if(state.closing||!state.source||state.exporting||state.loading||state.painting)return;
+ if(state.closing||!state.source||state.exporting||state.loading||state.painting||(!manual&&pixelRefreshPending()))return;
  const rev=state.rev;const sourceId=state.source.id;const settings=currentSettings();
+ const applyDraft=manual&&pixelRefreshPending();
+ const editing=!!paint||applyDraft;
  try{validateSettings(settings)}catch(e){showMessage('exportStatus',e);busy(false);syncControls();return}
  if(state.rows.length<1)return;
- if(paint){state.painting=true;syncControls()}
+ if(editing){state.painting=true;syncControls()}
  busy(true,paint?'recoloring':'creatingRegions');showMessage('exportStatus','preparingPreview');
  try{
   const request={sourceId,sourcePalette:state.rows.map(r=>r.source),targetPalette:state.rows.map(r=>r.target),settings,names:filamentNames()};
-  if(state.edits.length||paint)request.regionEdits=state.edits;
+  const edits=editsForPreview();
+  if(edits.length||paint)request.regionEdits=edits;
   if(paint)request.paint=paint;
   const result=await api('preview',request);
   if(state.closing||sourceId!==state.source?.id)return;
   if(paint)state.edits=result.stats.recolor.edits;
   if(rev!==state.rev)return;
+  if(applyDraft){state.edits=result.stats.recolor?.edits||[];clearPixelDraft()}
   resetSelection();state.preview=result;state.dirty=false;state.verified=false;showImage();renderStats(result);
   showMessage('exportStatus','previewValidated');
   if(paint&&!result.stats.recolor.changed)toast(paint.mode==='merge'?'sameFilamentSelection':'sameFilament');
  }catch(e){if(!state.closing&&rev===state.rev){toast(e);showMessage('exportStatus',e)}}
  finally{
-  if(paint)state.painting=false;
-  if(rev===state.rev){busy(false);syncControls()}
-  else if(paint&&state.source&&state.dirty)markDirty();
+  if(editing)state.painting=false;
+  if(rev===state.rev||(applyDraft&&pixelRefreshPending())){busy(false);syncControls()}
+  else if(editing&&state.source&&state.dirty)markDirty();
  }
 }
 function filamentNames(){return Object.fromEntries(state.rows.map(r=>[cs(r.target),rowName(r)||r.target]))}
@@ -383,7 +429,7 @@ function renderFileMeta(){
 function restoreProject({source,project,preview}){
  const {settings,palette,view,edits}=project;
  clearTimeout(state.timer);state.rev++;
- resetSelection();
+ resetSelection();clearPixelDraft();
  state.source={...source,demo:view.demo};state.rows=palette;state.edits=edits;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]);
@@ -404,7 +450,7 @@ async function loadSource(request,demo=false,project=false){
   const result=await request();
   if(state.closing)return;
   if(project){restoreProject(result);return}
-  resetSelection();
+  resetSelection();clearPixelDraft();
   state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
@@ -477,13 +523,14 @@ $('autoIsland').onchange=setIsland;
 $('minArea').oninput=()=>{$('autoIsland').checked=false;$('detailPreset').value='';markDirty()};
 $('backColor').onchange=()=>{refreshBackChoices();markDirty()};
 $('backChoice').onchange=()=>{if($('backChoice').value!=='custom')$('backColor').value=$('backChoice').value.toLowerCase();markDirty()};
-$('refresh').onclick=()=>{resetSelection();state.rev++;state.dirty=true;syncControls();updatePreview()};
+$('refresh').onclick=$('refreshPixels').onclick=()=>{resetSelection();state.rev++;state.dirty=true;syncControls();updatePreview(null,true)};
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function sourceStem(){return sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_')||'Color2Mesh'}
 function exportName(ext,settings){return sourceStem()+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
 async function save(format){
  if(state.closing||!state.preview||state.dirty||state.exporting||state.painting)return;
  const project=format==='c2m';
+ if(!project&&pixelRefreshPending())return;
  const filename=project?sourceStem()+'.c2m':exportName(format,state.preview.settings);
  state.exporting=true;syncControls();busy(true,project?'savingProject':format==='3mf'?'buildingMesh':'savingPreview');
  try{
@@ -505,7 +552,7 @@ async function save(format){
 }
 function projectState(){
  const preset=$('preset').value;
- return {settings:state.preview.settings,palette:state.rows,edits:state.edits,view:{
+ return {settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),view:{
   demo:state.source.demo,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
   autoIsland:$('autoIsland').checked,count:$('count').value,preset:preset.startsWith('custom:')?'':preset,
   detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,

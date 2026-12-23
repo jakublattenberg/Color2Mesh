@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+
+- Single-pixel edits appear immediately in the working grid. Refresh manually to apply the batch before exporting PNG or 3MF.
+
 ## 1.7.0
 
 - Added single-pixel recolouring with a visible editing grid and zoom shortcut.

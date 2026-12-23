@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.7.0</span></div>
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div><b>Color<span>2</span>Mesh</b><span class="version">v1.7.1</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -26,6 +26,7 @@
         <div class="image-stage" id="stage" hidden><div class="preview-frame">
           <img id="previewImage" alt="Náhled obrázku" draggable="false" data-i18n-alt="previewAlt">
           <img id="regionHighlight" class="region-highlight" alt="" aria-hidden="true" hidden>
+          <canvas id="pixelDraft" class="pixel-draft" aria-hidden="true" hidden></canvas>
           <div id="pixelGrid" class="pixel-grid" aria-hidden="true" hidden></div>
         </div></div>
         <div id="busyOverlay" class="busy" hidden><div class="spinner"></div><span id="busyLabel" data-i18n="working">Zpracovávám…</span></div>
@@ -57,6 +58,7 @@
           <button id="clearSelection" class="small-btn" disabled data-i18n="clearSelection">Zrušit výběr</button>
         </div>
         <button id="zoomPixels" class="small-btn" data-i18n="zoomPixels" hidden>Přiblížit na pixely</button>
+        <button id="refreshPixels" class="small-btn" data-i18n="refresh" hidden>Aktualizovat náhled</button>
         <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-i18n="undo">Zpět</button><button id="paintReset" class="small-btn" disabled data-i18n="resetEdits">Zrušit úpravy</button></div>
       </div>
     </section>

@@ -10,7 +10,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 - Separates source colours, which classify pixels, from filament colours, which appear in the model. You can name filaments and save reusable palettes in your browser.
 - Recolours one connected region or every region of the same colour by clicking the processed preview. Undo a single edit or reset all manual edits.
 - Highlights multiple selected regions and assigns them one filament in a single undoable edit.
-- Edits individual cells of the working grid at high zoom. A saved pixel edit is reapplied on the same grid when its original filament still matches.
+- Edits individual cells of the working grid at high zoom. Pixel edits appear immediately in the grid. Use **Refresh preview** once to apply the batch before exporting PNG or 3MF. You can save the project with pending edits.
 - Saves and opens a self-contained `.c2m` project with the original image, palette, model settings and manual recolouring.
 - Offers Standard, Geometric and Detailed conversion styles. Geometric consolidates colours in triangular patches, while Detailed enhances local contrast before palette mapping. Detail presets, small-island cleanup and optional contour smoothing have independent controls.
 - Exports a PNG preview and a 3MF assembly with named material parts. The exporter checks meshes for closure, consistent orientation, degenerate triangles and volume.
