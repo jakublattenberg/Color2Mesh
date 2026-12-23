@@ -263,20 +263,27 @@ $('addColor').onclick=()=>{
  state.rows.push({source:candidate,target:candidate,label:'colorName',number:state.rows.length+1});setAppliedPreset('');setColorCount('auto');paletteRows();markDirty();
 };
 $('count').onchange=()=>filamentUI.sync();
+function renderDetectionHelp(){
+ showMessage('detectionHelp',$('detectionMode').selectedOptions[0].dataset.hint);
+}
+$('detectionMode').onchange=renderDetectionHelp;
 async function detectPalette(requested,{reset=false}={}){
  if(!state.source)return;
  const count=requested==='auto'?null:Number(requested);
+ const mode=reset?'balanced':$('detectionMode').value;
  const locked=reset?[]:state.rows.filter(row=>row.locked), previous=state.activeCount||'auto';
  if(count!==null&&locked.length>count){setColorCount(previous);filamentUI.sync();toast('filamentLocks');return}
  const sourceId=state.source.id, revision=state.rev, pending={};
  state.detecting=pending;busy(true,'detecting');syncControls();
  try{
-  const result=await api('palette',{sourceId,count});
+  const result=await api('palette',{sourceId,count,mode});
   if(state.closing||sourceId!==state.source?.id||state.detecting!==pending)return;
   if(revision!==state.rev||(!reset&&requested!==$('count').value)){setColorCount(state.activeCount||'auto');return}
   if(reset){
    state.edits=[];clearPixelDraft();
    state.mode='processed';
+   $('detectionMode').value=mode;
+   renderDetectionHelp();
    filamentUI.setMode('auto');
   }
   setColorCount(requested);setAppliedPreset('');
@@ -562,6 +569,8 @@ function restoreProject({source,project,preview}){
  state.source={...source,demo:view.demo};state.rows=palette;state.edits=edits;
  state.paletteDistance=settings.paletteDistance;state.filamentBaseline=project.filamentBaseline||null;
  const filamentView=project.filamentView;
+ $('detectionMode').value=view.detectionMode||'balanced';
+ renderDetectionHelp();
  filamentUI.setMode(filamentView?.mode||'auto');
  $('preserveRegions').checked=false;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
@@ -589,6 +598,10 @@ async function loadSource(request,demo=false,project=false){
   const result=await request();
   if(state.closing)return;
   if(project){restoreProject(result);return}
+  const mode=$('detectionMode').value;
+  const {palette}=mode!=='balanced'&&$('filamentMode').value==='auto'?
+   await api('palette',{sourceId:result.id,mode}):result;
+  if(state.closing)return;
   resetSelection();clearPixelDraft();
   state.source={...result,demo};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('preserveRegions').checked=false;
@@ -596,7 +609,7 @@ async function loadSource(request,demo=false,project=false){
   $('paintMode').value='region';
   renderFileMeta();setColorCount('auto');setAppliedPreset('');
   if($('lockAspect').checked){let w=Number($('width').value)||300;let h=w*result.height/result.width;if(h>2000){h=2000;w=h*result.width/result.height}$('width').value=Math.max(1,w).toFixed(2);$('height').value=Math.max(1,h).toFixed(2)}
-  rowsFromPalette(result.palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
+  rowsFromPalette(palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
   $('frameFootprint').hidden=true;$('filamentBudget').hidden=true;
   state.loading=false;markDirty();return;
  }catch(e){failed=true;toast(e)}
@@ -697,7 +710,7 @@ function projectState(){
  return {settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),
  filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,setId:$('filamentSet').value,limit:Number(count)||9},view:{
   demo:state.source.demo,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
-  autoIsland:$('autoIsland').checked,count,preset:preset.startsWith('custom:')?'':preset,
+  autoIsland:$('autoIsland').checked,count,detectionMode:$('detectionMode').value,preset:preset.startsWith('custom:')?'':preset,
   detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,
   paintMode:$('paintMode').value,paintTarget:$('paintTarget').value
  }};
@@ -745,4 +758,5 @@ function setLanguage(value){
 }
 $('language').onchange=event=>setLanguage(event.target.value);
 setLanguage(storeGet('c2m-language','cs'));
+renderDetectionHelp();
 filamentUI.start();

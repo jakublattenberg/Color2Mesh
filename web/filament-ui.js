@@ -254,6 +254,8 @@ const filamentUI = (() => {
   const busy = working || state.loading || state.detecting || state.painting || state.exporting;
   const blocked = busy || !state.source;
   const automatic = $('filamentMode').value === 'auto';
+  $('detectionOptions').hidden = !automatic;
+  $('detectionMode').disabled = !!busy;
   const {records, maxColors, matched, matchSlots} = assignmentOptions();
   const available = records.size > 0;
   const count = targetColorCount();

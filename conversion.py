@@ -16,7 +16,7 @@ from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.12.2"
+VERSION = "1.13.0"
 PUBLIC_VERSION = "1"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
@@ -130,7 +130,7 @@ class ConversionSession:
             count = obj.get("count")
             if count is not None and (not isinstance(count, int) or not 2 <= count <= 9):
                 raise UserError("detectRange")
-            return {"palette": detect(source.image, count)}
+            return {"palette": detect(source.image, count, obj.get("mode", "balanced"))}
         if operation == "preview":
             return self.preview(cached(self.sources, obj.get("sourceId")), obj)
         if operation == "filaments":

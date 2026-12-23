@@ -61,7 +61,8 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(len(history), 1)
         self.assertNotEqual(baseline["image"], edited["image"])
         project = {
-            "settings": self.settings, "palette": self.rows, "edits": history, "view": self.view,
+            "settings": self.settings, "palette": self.rows, "edits": history,
+            "view": dict(self.view, detectionMode="vivid"),
         }
         saved = self.session.request("save-project", {"sourceId": self.source["id"], "project": project})
         with zipfile.ZipFile(io.BytesIO(saved.data)) as archive:

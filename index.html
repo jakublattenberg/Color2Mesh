@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.12.2">1</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.13.0">1</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Lokální zpracování</span></span><select id="language" aria-label="Jazyk" data-i18n-aria-label="language"><option value="cs" lang="cs">Čeština</option><option value="en" lang="en">English</option></select><button id="theme" class="icon-btn" title="Světlý/tmavý režim" aria-label="Přepnout motiv" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Ukončit</button></div>
 </header>
 <main class="workspace">
@@ -49,6 +49,18 @@
     <section class="panel" aria-labelledby="detectionHeading">
       <div class="panel-head"><h2 id="detectionHeading" data-i18n="detectionHeading">Detekce barev</h2></div>
       <div class="field-row"><label for="filamentMode" data-i18n="filamentMode">Zdroj barev</label><select id="filamentMode"><option value="auto" data-i18n="auto">Automaticky</option><option value="catalog" data-i18n="detectFromMaker">Podle výrobce</option><option value="library" data-i18n="detectFromOwnPalette">Podle vlastní palety</option></select></div>
+      <div id="detectionOptions">
+        <div class="field-row">
+          <label for="detectionMode" data-i18n="detectionMode">Metoda detekce</label>
+          <select id="detectionMode" aria-describedby="detectionHelp">
+            <option value="balanced" data-i18n="detectionBalanced" data-hint="detectionBalancedHint">Vyvážená</option>
+            <option value="graphic" data-i18n="detectionGraphic" data-hint="detectionGraphicHint">Plochá grafika</option>
+            <option value="photo" data-i18n="detectionPhoto" data-hint="detectionPhotoHint">Fotografie</option>
+            <option value="vivid" data-i18n="detectionVivid" data-hint="detectionVividHint">Výrazné barvy</option>
+          </select>
+        </div>
+        <p id="detectionHelp" class="hint"></p>
+      </div>
       <div class="field-row"><label for="count" data-i18n="colorCount">Počet barev</label><select id="count"><option value="auto" selected data-i18n="auto">Automaticky</option><option value="2">2 barvy</option><option value="3">3 barvy</option><option value="4">4 barvy</option><option value="5">5 barev</option><option value="6">6 barev</option><option value="7">7 barev</option><option value="8">8 barev</option><option value="9">9 barev</option></select></div>
       <label id="preserveRegionsOption" class="check" hidden><input id="preserveRegions" type="checkbox"> <span data-i18n="preserveRegions">Zachovat stávající oblasti a přebarvení</span></label>
       <div class="panel-actions palette-actions">

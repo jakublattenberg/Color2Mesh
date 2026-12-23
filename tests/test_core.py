@@ -99,6 +99,7 @@ class Color2MeshTests(unittest.TestCase):
         self.assertEqual(len(colors), 7)
         self.assertEqual(detect(image, 7), colors)
         self.assertEqual(detect(image, 9), colors)
+        self.assertEqual(detect(image, mode="graphic"), colors)
         self.assertLessEqual(len(detect(image, 4)), 4)
         options = dict(width=128, height=128, pitch=1, minArea=0)
         _, _, _, png, _ = process(image, colors, colors, options)
@@ -122,15 +123,25 @@ class Color2MeshTests(unittest.TestCase):
         pixels[115:155, 167:202] = (222, 169, 7) + texture[115:155, 167:202]
         pixels[160:198, 242:287] = (205, 93, 15) + texture[160:198, 242:287]
         accents = pixels[[135, 180], [181, 261]][None]
+        image = Image.fromarray(pixels)
         for count in (None, 9):
             with self.subTest(count=count):
-                palette = detect(Image.fromarray(pixels), count)
+                palette = detect(image, count)
                 self.assertEqual(len(palette), 9)
                 yellow, orange = closest(accents, palette)[0]
                 self.assertNotEqual(yellow, orange)
                 for source, index in zip(accents[0], (yellow, orange)):
                     target = rgb_tuple(palette[index])
                     self.assertLessEqual(max(abs(int(a) - b) for a, b in zip(source, target)), 16)
+        photo = detect(image, 4, "photo")
+        vivid = detect(image, 4, "vivid")
+        self.assertEqual(len(photo), 4)
+        self.assertEqual(len(vivid), 4)
+        self.assertNotEqual(set(photo), set(vivid))
+        yellow, orange = closest(accents, vivid)[0]
+        self.assertNotEqual(yellow, orange)
+        with self.assertRaises(ValueError):
+            detect(image, mode="unsupported")
 
     def test_transparency(self):
         im=Image.new("RGBA",(1,1),(255,0,0,0))

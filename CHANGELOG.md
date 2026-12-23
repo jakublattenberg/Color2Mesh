@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0 · Public version 1
+
+- Added Balanced, Flat artwork, Photographs and Vivid colours as selectable detection methods. Projects remember the selected method.
+
 ## 1.12.2 · Public version 1
 
 - Improved photographic colour reduction so smaller saturated areas can retain distinct colours alongside larger muted areas.

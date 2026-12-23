@@ -48,6 +48,17 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Náhled lze zvětšit a přepnout na originál. PNG má maximálně 1400 px na delší straně. Při zapnutém vyhlazování může obsahovat mezilehlé odstíny na hranách. Barvy filamentů ve 3MF odpovídají paletě.
 - Exportujte **3MF**. Slicer by měl model načíst jako sestavu s pojmenovanými díly a barvami. Filamenty případně přiřaďte ručně; soubor neobsahuje tiskový profil konkrétní tiskárny.
 
+## Detekce barev
+
+Když je zdroj barev nastavený na **Automaticky**, vyberte metodu detekce a stiskněte **Použít obarvení**.
+
+- **Vyvážená** je výchozí. Bere v úvahu velikost ploch i sytost odstínů.
+- **Plochá grafika** dává přednost nejčastějším odstínům v logách, ikonách a plakátech.
+- **Fotografie** upřednostňuje zastoupení tónů podle jejich plochy. Hodí se pro portréty a snímky se stíny nebo přechody.
+- **Výrazné barvy** dávají větší váhu menším sytým plochám, třeba barevnému oblečení na tlumeném pozadí.
+
+Projekt ukládá vybranou metodu. **Obnovit automatické obarvení** vrátí režim **Vyvážená**. Při práci s katalogem nebo knihovnou určuje dostupné odstíny výběr filamentů.
+
 ## Práce se skutečnými filamenty
 
 1. V první části nastavení zvolte zdroj barev **Automaticky**, **Podle výrobce** nebo **Podle vlastní palety** a nastavte počet barev. Vlastní zdroj může být celá knihovna, pojmenovaná sada nebo uložená paleta. Filtr výrobců zužuje materiály a oba výběry pak zužují nabídku produktových řad. Prázdný výběr zahrnuje všechny dostupné hodnoty.

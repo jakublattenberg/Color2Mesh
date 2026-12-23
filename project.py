@@ -5,7 +5,7 @@ import zipfile
 import zlib
 
 from messages import UserError
-from palette import checked_region_edit, settings_checked, valid_color
+from palette import DETECTION_MODES, checked_region_edit, settings_checked, valid_color
 
 MAX_UPLOAD = 35 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
@@ -79,6 +79,11 @@ def checked_view(view):
     for key, choices in VIEW_CHOICES.items():
         if result[key] not in choices:
             raise UserError("invalidProject")
+    if "detectionMode" in view:
+        mode = view["detectionMode"]
+        if mode not in DETECTION_MODES:
+            raise UserError("invalidProject")
+        result["detectionMode"] = mode
     if type(result["zoom"]) not in (int, float) or not .5 <= result["zoom"] <= 32:
         raise UserError("invalidProject")
     if result["paintTarget"] != "":

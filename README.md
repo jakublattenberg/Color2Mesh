@@ -55,6 +55,17 @@ The default requested pixel size matches the nozzle diameter. For example, a 0.3
 
 The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Unsaved source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
 
+## Colour detection
+
+With **Automatically** as the colour source, select a detection method and choose **Apply colouring**.
+
+- **Balanced** is the default for mixed images and balances the size of colour areas with their saturation.
+- **Flat artwork** favours the most frequent shades in logos, icons and posters.
+- **Photographs** prioritises tones based on their area, which suits portraits and images with shadows or gradients.
+- **Vivid colours** gives more weight to smaller saturated areas, such as a colourful garment against a muted background.
+
+The project saves the selected method. **Restore automatic colouring** returns to **Balanced**. Manufacturer and library sources use their selected filament colours.
+
 ## Work with real filaments
 
 1. At the top of settings, choose **Automatically**, **From manufacturers**, or **From my palette**, and set the colour count. The last option accepts your filament library, a named set or a saved colour palette. Manufacturer filters narrow the material and product-line choices, and material selections narrow the product-line choices again. An empty filter includes all available values.
