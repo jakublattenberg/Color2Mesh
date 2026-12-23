@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1
+
+- Expanded the bundled PLA catalog with Anycubic, ELEGOO, Snapmaker, Creality, SUNLU, Polymaker, eSUN and Fiberlogy.
+
 ## 1.10.0
 
 - Moved the colour source and count to the top of settings. Detection can use the image, available manufacturer filaments, a saved colour palette, or a personal filament set.

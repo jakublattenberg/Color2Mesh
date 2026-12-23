@@ -54,12 +54,15 @@ class FilamentTests(unittest.TestCase):
             adapt_colors(image, 9, fixed * 2, candidates)
         self.assertEqual(error.exception.key, "filamentLockSlots")
 
-    def test_catalog_includes_all_three_brands_and_no_assets(self):
+    def test_catalog_includes_supported_brands_and_no_assets(self):
         catalog = Path(__file__).resolve().parents[1] / "web/data/filaments.json"
         data = json.loads(catalog.read_text(encoding="utf-8"))
         records = data["records"]
         self.assertEqual(data["license"], "MIT")
-        self.assertEqual({row["brand"].lower() for row in records}, {"prusament", "aurapol", "bambu lab"})
+        self.assertEqual({row["brand"].lower() for row in records}, {
+            "anycubic", "aurapol", "bambu lab", "creality", "elegoo", "esun 3d",
+            "fiberlogy", "polymaker", "prusament", "snapmaker", "sunlu",
+        })
         self.assertEqual(len({row["id"] for row in records}), len(records))
         for row in records:
             self.assertEqual(set(row), {"id", "name", "brand", "material", "line", "hex", "finish", "source"})

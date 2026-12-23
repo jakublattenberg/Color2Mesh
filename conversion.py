@@ -16,7 +16,7 @@ from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.10.0"
+VERSION = "1.10.1"
 
 
 @dataclass(frozen=True)

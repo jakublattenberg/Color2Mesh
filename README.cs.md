@@ -52,7 +52,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 4. Tlačítko **Spravovat filamenty a sady** otevře samostatný dialog. Zde přidáte filamenty, zaškrtáte členy sady nebo sadu zkopírujete. Při filtrování knihovny na sadu se nové položky přidají i do ní. Knihovnu lze přenést jako JSON. Uložené barevné palety můžete použít, uložit nebo odebrat v části **Palety a filamenty**.
 5. Nastavte **Maximální počet filamentů** podle tiskárny. Pokud výsledný model limit překročí, náhled na to upozorní. 3MF použije stejné barvy jako náhled.
 
-Přibalená databáze obsahuje aktivní PLA varianty Prusament, Bambu Lab a Aurapol s jedním referenčním HEX. Odstín skutečného výtisku se může od vzorku v katalogu lišit. Aplikace čte přibalený katalog. Aktualizaci provádí správce projektu při přípravě vydání. Nainstalovaná verze pro Windows používá katalog i knihovnu bez připojení.
+Přibalený katalog obsahuje aktivní PLA varianty s jedním referenčním HEX od výrobců Anycubic, Aurapol, Bambu Lab, Creality, ELEGOO, eSUN, Fiberlogy, Polymaker, Prusament, Snapmaker a SUNLU. Odstín skutečného výtisku se může od vzorku v katalogu lišit. Aktualizaci přibaleného katalogu provádí správce projektu při přípravě vydání. Nainstalovaná verze pro Windows používá katalog i knihovnu bez připojení.
 
 Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.cjs`. Pro přidání dalších výrobců předejte příkazu jejich identifikátory v Open Filament Database. Datový soubor uvádí verzi a zdroj. Povrchová úprava vychází z vlastností a názvů výrobků v katalogu. Bez dostupného údaje zůstává pole prázdné. [Dokumentace Open Filament Database](https://openfilamentdatabase.org/docs) · [CIEDE2000](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/)
 
