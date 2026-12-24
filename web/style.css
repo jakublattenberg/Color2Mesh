@@ -49,13 +49,14 @@
 #count{scroll-margin-top:var(--preview-offset,86px)}
 @media(min-width:761px){
  .workspace > .canvas-column{position:sticky;top:81px;max-height:calc(100dvh - 97px);overflow-y:auto}
+ /* Scroll the column instead of clipping the preview footer and export controls. */
+ .canvas-column > *{flex-shrink:0}
  .canvas-card .canvas-area{height:clamp(240px,calc(100dvh - 380px),610px)}
 }
 @media(max-width:760px){
- .workspace{--preview-offset:calc(118px + clamp(126px,27dvh,245px))}
  .workspace > .canvas-column{display:contents}
  .workspace > .settings-column{grid-row:5}
- .workspace .canvas-card{position:sticky;top:65px;z-index:3;grid-row:3}
+ .workspace .canvas-card{grid-row:3}
  .workspace .summary-card{grid-row:4}
  .canvas-card .canvas-area{height:clamp(126px,27dvh,245px)}
  .canvas-card .canvas-toolbar,.canvas-card .canvas-footer{padding:7px 8px}
@@ -63,6 +64,11 @@
  .canvas-card .upload-mark{display:none}
  .canvas-card .empty h2{font-size:15px}
  .canvas-card .canvas-toolbar button{padding-inline:7px}
+}
+@media(max-width:760px) and (min-height:481px){
+ .workspace{--preview-offset:calc(182px + clamp(126px,27dvh,245px))}
+ .workspace .canvas-card{position:sticky;top:65px;z-index:3}
+ .summary-card,.summary-card *{scroll-margin-top:var(--preview-offset)}
 }
 .app-footer .attribution{margin-top:5px}
 @media(max-width:480px){

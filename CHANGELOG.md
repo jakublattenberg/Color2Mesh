@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.5 · Public version v1.0
+
+- Keep image details, PNG download and 3MF export reachable in short windows and on phones in landscape.
+
 ## 1.14.4 · Public version v1.0
 
 - Added the Printables ownership meta tag to the static HTML entry point.
