@@ -46,7 +46,7 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 
 ## Make your first model
 
-1. Select **English** in the header. Click **Sample image** to load the built-in example, or use **Open image** to open your own file.
+1. The app opens in English by default and remembers your language choice. Click **Sample image** to load the built-in example, or use **Open image** to open your own file.
 2. Review **Colour palette** and assign your filament colours. For local corrections, open **Manual recolouring**, choose a filament and click a region in **Result**. In **Multiple regions**, click each region you want to highlight and use **Merge selection** to assign the chosen filament. Click a selected region again to remove it from the selection.
 3. Set the physical dimensions and colour depth and select a backing colour from the current palette. A depth equal to the full thickness produces a model without a backing layer. Choose **Detail level** to adjust the raster resolution and small-island threshold together.
 4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.

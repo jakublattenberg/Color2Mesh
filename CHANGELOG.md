@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.3 · Public version v1.0
+
+- Start in English on first use and remember the language selected by the user.
+
 ## 1.14.2 · Public version v1.0
 
 - Calculate the automatic minimum island area at startup using the selected nozzle diameter.

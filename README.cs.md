@@ -16,7 +16,7 @@ GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. První př
 
 ## Spuštění na Windows
 
-1. Rozbalte celý ZIP do své složky, například `D:\programovani\Color2Mesh`.
+1. Rozbalte celý ZIP do své složky, například `D:\Color2Mesh`.
 2. Pokud ještě nemáte kompatibilní Python, nainstalujte aktuální 64bitový Python 3.14 a přidejte ho do PATH.
 3. Spusťte **Spustit_Color2Mesh.cmd**. Při prvním spuštění vytvoří virtuální prostředí `.venv` a stáhne potřebné Python knihovny. Potřebuje tedy připojení k internetu pouze při instalaci.
 4. Aplikace se otevře v běžném prohlížeči na `http://127.0.0.1:8787/`. Okno příkazového řádku musí zůstat otevřené. Tlačítko **Ukončit** nebo Ctrl+C v příkazovém řádku aplikaci ukončí.
@@ -29,7 +29,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 
 ## Pracovní postup
 
-- V záhlaví přepněte mezi **Češtinou** a **English**. Volba se uloží pro danou adresu webu a přepnutí zachová rozpracovaný model.
+- Při prvním spuštění se aplikace otevře v angličtině. V záhlaví vyberte **Čeština**. Prohlížeč si volbu pro danou adresu zapamatuje a přepnutí zachová rozpracovaný model.
 - Otevřete nebo přetáhněte PNG, JPG, WEBP, BMP nebo TIFF do pracovní plochy.
 - Zvolte automatické rozpoznání nebo cílový počet 2–9 barev. Přesná malá paleta se zachová; fotografie se redukují bez ditheringu.
 - **Zdrojová barva** řídí rozdělení pixelů. **Filament** řídí výslednou barvu ve 3MF. Změnou filamentu můžete přebarvit oblast bez změny rozdělení. Stejné cílové barvy se sloučí do jednoho materiálu.

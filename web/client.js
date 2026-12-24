@@ -12,7 +12,7 @@ const builtin={
 const labelByColor=Object.fromEntries(builtin.portrait.map(c=>[c.color,c.label]));
 function storeGet(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
 function storeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-let language='cs', numberFormat, pluralRules;
+let language='en', numberFormat, pluralRules;
 const liveMessages=new Map();
 function t(key,...args){
  const message=translations[key]?.[language==='en'?1:0]||key;
@@ -747,10 +747,9 @@ $('quit').onclick=async()=>{
  document.body.style.padding='30px';
 };
 function setLanguage(value){
- language=value==='en'?'en':'cs';
+ language=value==='cs'?'cs':'en';
  document.documentElement.lang=language;
  $('language').value=language;
- storeSet('c2m-language',language);
  const locale=language==='en'?'en-GB':'cs-CZ';
  numberFormat=new Intl.NumberFormat(locale,{maximumFractionDigits:2});
  pluralRules=new Intl.PluralRules(locale);
@@ -772,8 +771,11 @@ function setLanguage(value){
  for(const [id,[key,args]] of liveMessages)renderMessage(id,key,args);
  filamentUI.refreshLanguage();
 }
-$('language').onchange=event=>setLanguage(event.target.value);
+$('language').onchange=event=>{
+ setLanguage(event.target.value);
+ storeSet('c2m-language',language);
+};
 syncIsland();
-setLanguage(storeGet('c2m-language','cs'));
+setLanguage(storeGet('c2m-language','en'));
 renderDetectionHelp();
 filamentUI.start();
