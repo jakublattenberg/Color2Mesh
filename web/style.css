@@ -39,6 +39,7 @@
 .filament-dialog::backdrop{background:#0009}
 .export-actions,#slicerLinks,#slicerFallback{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .export-actions{flex-shrink:0;max-width:100%}
+#arachneHint{margin-top:8px}
 #slicerDialog{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:18px}
 #slicerDialog::backdrop{background:#0009}
 #slicerDialog p{margin-block:14px}

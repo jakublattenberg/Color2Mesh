@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.4 · Public version v1.0
+
+- Show a tip next to the 3MF export controls about using the Arachne perimeter generator for thin lines.
+
 ## 1.15.3 · Public version v1.0
 
 - Explain how to assign filament colours to individual parts after opening a model in EasyPrint.

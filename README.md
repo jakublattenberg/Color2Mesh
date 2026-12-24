@@ -51,6 +51,8 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 3. Set the physical dimensions and colour depth and select a backing colour from the current palette. A depth equal to the full thickness produces a model without a backing layer. Choose **Detail level** to adjust the raster resolution and small-island threshold together.
 4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
 
+For thin lines in PrusaSlicer, select **Print Settings → Layers and perimeters → Perimeter generator → Arachne**. Check the layer preview after slicing to make sure the thin lines are visible.
+
 ### EasyPrint and PrusaSlicer
 
 **The model opens in EasyPrint without colours.** Add the filament colours you want to use, then manually assign the matching material to each part.

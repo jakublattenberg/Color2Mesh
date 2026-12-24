@@ -50,6 +50,8 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Náhled lze zvětšit a přepnout na originál. PNG má maximálně 1400 px na delší straně. Při zapnutém vyhlazování může obsahovat mezilehlé odstíny na hranách. Barvy filamentů ve 3MF odpovídají paletě.
 - Exportujte **3MF**. Slicer by měl model načíst jako sestavu s pojmenovanými díly a barvami. Filamenty případně přiřaďte ručně; soubor neobsahuje tiskový profil konkrétní tiskárny.
 
+Pro tisk tenkých linek zvolte v PrusaSliceru **Nastavení tisku → Vrstvy a perimetry → Generátor obvodových stěn → Arachne**. Po slicování v náhledu vrstev zkontrolujte, zda jsou tenké linky vidět.
+
 ### EasyPrint a PrusaSlicer
 
 **V EasyPrint se model otevře neobarvený.** Přidejte požadované barvy filamentů a pak každému dílu ručně přiřaďte odpovídající materiál.

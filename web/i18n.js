@@ -152,6 +152,7 @@ const translations = {
  volume: ['Objem modelu', 'Model volume'],
  resolution: ['Rozlišení', 'Resolution'],
  exportHint: ['Export vytvoří jeden sestavený model s pojmenovanými díly.', 'Export creates one assembly with named parts.'],
+ arachneHint: ['Pro tisk tenkých linek nastavte ve sliceru generátor obvodových stěn na Arachne.', 'For thin lines, set the perimeter generator to Arachne in your slicer before slicing.'],
  export3mf: ['Exportovat 3MF ↓', 'Export 3MF ↓'],
  slicerTitle: ['Otevřít ve sliceru', 'Open in a slicer'],
  slicerNotice: ['Printables dočasně uloží 3MF včetně náhledu a názvů filamentů. Odkaz platí 30 minut. Pro práci bez odesílání zvolte Exportovat 3MF.', 'Printables temporarily stores the 3MF, including its preview and filament names. The link lasts 30 minutes. Use Export 3MF to keep the model on this device.'],

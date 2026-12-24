@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.15.3">v1.0</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.15.4">v1.0</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Quit</button></div>
 </header>
 <main class="workspace">
@@ -47,9 +47,10 @@
         <p id="exportStatus" class="muted" data-i18n="exportHint">Export creates one assembly with named parts.</p>
         <div class="export-actions">
           <button id="slicer" class="small-btn" aria-haspopup="dialog" disabled>EasyPrint / PrusaSlicer…</button>
-          <button id="export" class="primary export" disabled data-i18n="export3mf">Export 3MF ↓</button>
+          <button id="export" class="primary export" disabled aria-describedby="arachneHint" data-i18n="export3mf">Export 3MF ↓</button>
         </div>
       </div>
+      <p class="muted" id="arachneHint" data-i18n="arachneHint">For thin lines, set the perimeter generator to Arachne in your slicer before slicing.</p>
     </section>
   </section>
   <aside class="settings-column">
