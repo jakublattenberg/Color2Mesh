@@ -53,6 +53,8 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 
 ### EasyPrint and PrusaSlicer
 
+**The model opens in EasyPrint without colours.** Add the filament colours you want to use, then manually assign the matching material to each part.
+
 If a transfer fails, **Send directly to EasyPrint** resubmits the generated 3MF using the Printables form in a new tab. **Download 3MF** saves that same model for manual import in PrusaSlicer without another upload or conversion.
 
 Select **EasyPrint / PrusaSlicer…** and confirm **Send 3MF to Printables**. Open the uploaded model in EasyPrint in a new tab or in the installed desktop PrusaSlicer with its downloader enabled. Mobile devices offer EasyPrint only. Review filament assignments in the slicer.

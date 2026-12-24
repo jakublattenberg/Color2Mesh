@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.3 · Public version v1.0
+
+- Explain how to assign filament colours to individual parts after opening a model in EasyPrint.
+
 ## 1.15.2 · Public version v1.0
 
 - Offer the official EasyPrint form and a local download of the generated 3MF after a transfer failure. Show the build number in the slicer dialog.

@@ -156,6 +156,7 @@ const translations = {
  slicerTitle: ['Otevřít ve sliceru', 'Open in a slicer'],
  slicerNotice: ['Printables dočasně uloží 3MF včetně náhledu a názvů filamentů. Odkaz platí 30 minut. Pro práci bez odesílání zvolte Exportovat 3MF.', 'Printables temporarily stores the 3MF, including its preview and filament names. The link lasts 30 minutes. Use Export 3MF to keep the model on this device.'],
  slicerChoose: ['Po odeslání vyberte, kde model otevřít.', 'After sending, choose where to open the model.'],
+ easyprintHint: ['Model se otevře neobarvený. Přidejte požadované barvy filamentů a pak každému dílu ručně přiřaďte odpovídající materiál.', 'The model opens without colours. Add the filament colours you want to use, then manually assign the matching material to each part.'],
  send3mf: ['Odeslat 3MF na Printables', 'Send 3MF to Printables'],
  slicerSending: ['Odesílám 3MF na Printables…', 'Sending 3MF to Printables…'],
  slicerReady: ['Model je připraven k otevření.', 'The model is ready to open.'],
