@@ -16,7 +16,7 @@ from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.15.0"
+VERSION = "1.15.1"
 PUBLIC_VERSION = "v1.0"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 

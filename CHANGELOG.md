@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.1 · Public version v1.0
+
+- Accept Printables import links with a transfer folder and distinguish unusable links from upload failures.
+
 ## 1.15.0 · Public version v1.0
 
 - Open a 3MF in EasyPrint or desktop PrusaSlicer after an explicit transfer to Printables. Omit the source filename during transfer and keep local downloads available offline.

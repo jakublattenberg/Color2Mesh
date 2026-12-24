@@ -722,10 +722,11 @@ function slicerUrls(data){
  const web=new URL(data.easyprint_url);
  const desktop=new URL(data.prusaslicer_url);
  const file=new URL(data.file_url);
- if(file.origin!=='https://slicer.printables.com'||!/^\/import\/temp\/[\w.-]+\.3mf$/i.test(file.pathname)||
+ // Printables can put the uploaded filename inside a per-transfer directory.
+ if(file.origin!=='https://slicer.printables.com'||!/^\/import\/temp\/(?:[\w-]+\/)?[\w.-]+\.3mf$/i.test(file.pathname)||
     web.origin!=='https://www.printables.com'||web.pathname!=='/slice'||web.searchParams.get('file_url')!==file.href||
     desktop.protocol!=='prusaslicer:'||desktop.host!=='open'||desktop.searchParams.get('file')!==file.href){
-  throw uiError('slicerError');
+  return null;
  }
  return {web,desktop};
 }
@@ -741,9 +742,10 @@ async function sendToPrintables(blob,request){
   const response=await fetch(importUrl,{method:'POST',body:form,headers:{Accept:'application/json'},
    credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal});
   if(response.status===413)throw uiError('slicerLimit');
-  if(!response.ok)throw uiError('slicerError');
-  const urls=slicerUrls(await response.json());
-  if(signal.aborted)throw uiError('slicerError');
+  if(!response.ok)throw responseError({error:response.statusText,messageKey:'slicerHttpError',messageArgs:[response.status]});
+  const urls=await response.json().then(slicerUrls).catch(()=>null);
+  if(signal.aborted)return;
+  if(!urls)throw uiError('slicerInvalidLink');
   $('easyprint').href=urls.web.href;
   $('prusaslicer').href=urls.desktop.href;
   $('slicerLinks').hidden=false;
@@ -753,6 +755,9 @@ async function sendToPrintables(blob,request){
    resetSlicer();
    showMessage('slicerStatus','slicerExpired');
   },30*60*1000);
+ }catch(error){
+  if(signal.aborted)throw uiError('slicerTimeout');
+  throw error;
  }finally{clearTimeout(timer)}
 }
 async function save(format,send=false){
