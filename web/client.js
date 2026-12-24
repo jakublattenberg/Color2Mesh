@@ -484,7 +484,7 @@ function syncControls(){
  const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading&&!state.detecting;
  const pending=pixelRefreshPending();
  $('originalTab').disabled=$('processedTab').disabled=!available;
- $('export').disabled=!ready||pending;$('downloadPng').disabled=!ready||pending;
+ $('export').disabled=$('slicer').disabled=$('downloadPng').disabled=!ready||pending;
  $('refresh').disabled=!available||busyWithEdit||state.loading||!!state.detecting;
  $('saveProject').disabled=!ready;$('openProject').disabled=busyWithEdit||state.loading;
  $('count').disabled=!available||busyWithEdit||state.loading;$('preset').disabled=busyWithEdit||state.loading||!!state.detecting;
@@ -696,22 +696,99 @@ $('refresh').onclick=$('refreshPixels').onclick=()=>{resetSelection();state.rev+
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function sourceStem(){return sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_')||'Color2Mesh'}
 function exportName(ext,settings){return sourceStem()+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
-async function save(format){
- if(state.closing||!state.preview||state.dirty||state.exporting||state.painting||state.detecting)return;
+const slicerDialog=$('slicerDialog');
+const importUrl='https://slicer.printables.com/import';
+const maxImportBytes=100_000_000;
+let slicerRequest, slicerExpiry;
+function resetSlicer(){
+ clearTimeout(slicerExpiry);
+ $('slicerLinks').hidden=true;
+ $('easyprint').removeAttribute('href');
+ $('prusaslicer').removeAttribute('href');
+ $('send3mf').hidden=false;
+}
+$('slicer').onclick=()=>{
+ resetSlicer();
+ showMessage('slicerStatus','slicerChoose');
+ slicerDialog.showModal();
+};
+slicerDialog.onclose=()=>{
+ slicerRequest?.abort();
+ resetSlicer();
+};
+$('send3mf').onclick=()=>save('3mf',true);
+
+function slicerUrls(data){
+ const web=new URL(data.easyprint_url);
+ const desktop=new URL(data.prusaslicer_url);
+ const file=new URL(data.file_url);
+ if(file.origin!=='https://slicer.printables.com'||!/^\/import\/temp\/[\w.-]+\.3mf$/i.test(file.pathname)||
+    web.origin!=='https://www.printables.com'||web.pathname!=='/slice'||web.searchParams.get('file_url')!==file.href||
+    desktop.protocol!=='prusaslicer:'||desktop.host!=='open'||desktop.searchParams.get('file')!==file.href){
+  throw uiError('slicerError');
+ }
+ return {web,desktop};
+}
+async function sendToPrintables(blob,request){
+ if(blob.size>maxImportBytes)throw uiError('slicerLimit');
+ const {signal}=request;
+ showMessage('slicerStatus','slicerSending');
+ const form=new FormData();
+ form.append('file',blob,'Color2Mesh.3mf');
+ form.append('file_source_name','Color2Mesh');
+ const timer=setTimeout(()=>request.abort(),120000);
+ try{
+  const response=await fetch(importUrl,{method:'POST',body:form,headers:{Accept:'application/json'},
+   credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal});
+  if(response.status===413)throw uiError('slicerLimit');
+  if(!response.ok)throw uiError('slicerError');
+  const urls=slicerUrls(await response.json());
+  if(signal.aborted)throw uiError('slicerError');
+  $('easyprint').href=urls.web.href;
+  $('prusaslicer').href=urls.desktop.href;
+  $('slicerLinks').hidden=false;
+  showMessage('slicerStatus','slicerReady');
+  $('easyprint').focus();
+  slicerExpiry=setTimeout(()=>{
+   resetSlicer();
+   showMessage('slicerStatus','slicerExpired');
+  },30*60*1000);
+ }finally{clearTimeout(timer)}
+}
+async function save(format,send=false){
+ if(state.closing||!state.preview||state.dirty||state.exporting||state.painting||state.detecting||state.loading)return;
  const project=format==='c2m';
  if(!project&&pixelRefreshPending())return;
+ if(send&&(!slicerDialog.open||format!=='3mf'))return;
+ if(send){
+  slicerRequest=new AbortController();
+  $('send3mf').hidden=true;
+  showMessage('slicerStatus','buildingMesh');
+ }
  const filename=project?sourceStem()+'.c2m':exportName(format,state.preview.settings);
  state.exporting=true;syncControls();busy(true,project?'savingProject':format==='3mf'?'buildingMesh':'savingPreview');
  try{
   const result=project
    ? await api('save-project',{sourceId:state.source.id,project:projectState()},true)
-   : await api('export',{previewId:state.preview.id,format,names:filamentNames()},true);
+   : await api('export',{previewId:state.preview.id,format,names:filamentNames(),forSlicer:send},true);
   if(state.closing)return;
-  downloadBlob(result.blob,filename);
   if(format==='3mf'){state.verified=true;showMessage('exportStatus','exportDone',Number(result.materials),Number(result.triangles))}
+  if(send){
+   if(slicerDialog.open&&!slicerRequest.signal.aborted)await sendToPrintables(result.blob,slicerRequest);
+   return;
+  }
+  downloadBlob(result.blob,filename);
   toast(project?'projectSaved':format==='3mf'?'exportDownloaded':'pngDownloaded');
- }catch(e){if(!state.closing){toast(e);showMessage('exportStatus',e)}}
+ }catch(e){
+  if(send){
+   if(slicerDialog.open){
+    $('send3mf').hidden=false;
+    showMessage('slicerStatus',e.messageKey?e:'slicerError');
+   }
+  }else if(!state.closing){toast(e);showMessage('exportStatus',e)}
+ }
  finally{
+  if(send)slicerRequest=null;
   state.exporting=false;
   if(!state.closing){
    busy(false);syncControls();
@@ -732,6 +809,13 @@ function projectState(){
  }};
 }
 $('export').onclick=()=>save('3mf');$('downloadPng').onclick=()=>save('png');
+// iPadOS can identify itself as desktop Safari, but has no PrusaSlicer handler.
+const mobileSlicer=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||
+ (/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+if(mobileSlicer){
+ $('slicer').textContent='EasyPrint…';
+ $('prusaslicer').hidden=$('slicerHint').hidden=true;
+}
 $('saveProject').onclick=()=>save('c2m');
 $('quit').onclick=async()=>{
  if(state.closing||!confirm(t('confirmQuit')))return;

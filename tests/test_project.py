@@ -52,6 +52,19 @@ class ProjectTests(unittest.TestCase):
             "settings": self.settings, **options,
         })
 
+    def test_slicer_export_omits_source_name_without_renaming_local_export(self):
+        preview = self.preview(self.session, self.source["id"])
+        for shared, title in [(True, "Color2Mesh"), (False, Path(self.source["name"]).stem)]:
+            result = self.session.request("export", {
+                "previewId": preview["id"], "format": "3mf", "forSlicer": shared,
+            })
+            with zipfile.ZipFile(io.BytesIO(result.data)) as archive:
+                model = archive.read("3D/3dmodel.model").decode()
+                self.assertIn(f'<metadata name="Title">{title}</metadata>', model)
+                self.assertEqual(archive.read("Metadata/thumbnail.png"), base64.b64decode(preview["image"]))
+                if shared:
+                    self.assertNotIn(Path(self.source["name"]).stem, model)
+
     def test_round_trip_restores_source_edits_view_and_export(self):
         baseline = self.preview(self.session, self.source["id"])
         edited = self.preview(self.session, self.source["id"], paint={

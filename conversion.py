@@ -16,7 +16,7 @@ from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
 
-VERSION = "1.14.5"
+VERSION = "1.15.0"
 PUBLIC_VERSION = "v1.0"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
@@ -152,8 +152,10 @@ class ConversionSession:
             if obj.get("format") == "png":
                 return Download(preview.png, "image/png")
             names = material_names(obj["names"]) if "names" in obj else preview.names
+            # Keep source filenames out of both the title and assembly name on hand-off.
+            title = "Color2Mesh" if obj.get("forSlicer") else preview.title
             data, materials = export_3mf(preview.labels, preview.colors, preview.settings,
-                                         preview.png, names, preview.title)
+                                         preview.png, names, title)
             return Download(data, "application/vnd.ms-package.3dmanufacturing-3dmodel+xml", {
                 "X-Mesh-Triangles": str(sum(part["triangles"] for part in materials)),
                 "X-Mesh-Materials": str(len(materials)),

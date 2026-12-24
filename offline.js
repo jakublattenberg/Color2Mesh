@@ -1,6 +1,6 @@
 "use strict";
 
-const cacheName = 'color2mesh-1.14.5';
+const cacheName = 'color2mesh-1.15.0';
 const runtime = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
 const base = self.registration.scope;
 const cachePrefix = 'color2mesh-' + base + '-';

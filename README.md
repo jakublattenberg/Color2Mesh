@@ -51,6 +51,12 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 3. Set the physical dimensions and colour depth and select a backing colour from the current palette. A depth equal to the full thickness produces a model without a backing layer. Choose **Detail level** to adjust the raster resolution and small-island threshold together.
 4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
 
+### EasyPrint and PrusaSlicer
+
+Select **EasyPrint / PrusaSlicer…** and confirm **Send 3MF to Printables**. Open the uploaded model in EasyPrint in a new tab or in the installed desktop PrusaSlicer with its downloader enabled. Mobile devices offer EasyPrint only. Review filament assignments in the slicer.
+
+Both shortcuts use the [Printables import service](https://slicer.printables.com/developers/import). Only the confirmed transfer sends the model, including its preview and material names, with a generic title and filename. The temporary link works for 30 minutes. Printables documents automatic storage cleanup within a day and a 100 MB size limit. **Export 3MF** stays local and works offline.
+
 Use **Save project** to keep working on the model later. **Open project** restores the original image, palette, settings, preview view and edit history, including applied merges. The project file contains the source image itself. Treat it like the image when sharing.
 
 The default requested pixel size matches the nozzle diameter. For example, a 0.30 mm nozzle gives a 0.30 mm pixel size. Uncheck **Match pixel size to nozzle** to use a manual value. Use **Single pixel → Zoom to pixels** for fine corrections.

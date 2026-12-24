@@ -50,6 +50,12 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Náhled lze zvětšit a přepnout na originál. PNG má maximálně 1400 px na delší straně. Při zapnutém vyhlazování může obsahovat mezilehlé odstíny na hranách. Barvy filamentů ve 3MF odpovídají paletě.
 - Exportujte **3MF**. Slicer by měl model načíst jako sestavu s pojmenovanými díly a barvami. Filamenty případně přiřaďte ručně; soubor neobsahuje tiskový profil konkrétní tiskárny.
 
+### EasyPrint a PrusaSlicer
+
+U výsledného modelu vyberte **EasyPrint / PrusaSlicer…** a potvrďte **Odeslat 3MF na Printables**. Potom otevřete model v nové kartě EasyPrint nebo v nainstalovaném PrusaSliceru s povoleným stahováním z webu. Na telefonu a tabletu se nabízí jen EasyPrint. Před slicováním zkontrolujte přiřazení filamentů.
+
+Obě zkratky využívají [službu Printables](https://slicer.printables.com/developers/import). Teprve po potvrzení se odešle model včetně náhledu a názvů materiálů pod obecným názvem bez jména zdrojového obrázku. Dočasný odkaz funguje 30 minut. Printables uvádí automatické smazání uložených dat do jednoho dne a limit 100 MB. Tlačítko **Exportovat 3MF** ukládá model místně a funguje i bez internetu.
+
 ## Detekce barev
 
 Když je zdroj barev nastavený na **Automaticky**, vyberte metodu detekce a stiskněte **Použít obarvení**.

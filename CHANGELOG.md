@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.0 · Public version v1.0
+
+- Open a 3MF in EasyPrint or desktop PrusaSlicer after an explicit transfer to Printables. Omit the source filename during transfer and keep local downloads available offline.
+
 ## 1.14.5 · Public version v1.0
 
 - Keep image details, PNG download and 3MF export reachable in short windows and on phones in landscape.
