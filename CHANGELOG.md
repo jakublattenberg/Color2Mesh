@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.4 · Public version v1.0
+
+- Added the Printables ownership meta tag to the static HTML entry point.
+
 ## 1.14.3 · Public version v1.0
 
 - Start in English on first use and remember the language selected by the user.

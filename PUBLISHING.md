@@ -2,7 +2,7 @@
 
 ## První veřejné vydání
 
-V rozhraní se vydání jmenuje **Color2Mesh v1.0**. Sestavení má číslo `1.14.3`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
+V rozhraní se vydání jmenuje **Color2Mesh v1.0**. Sestavení má číslo `1.14.4`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
 
 - Kód Color2Mesh je dostupný pod [licencí MIT](LICENSE). Podmínky přibaleného katalogu a Pillow platí samostatně.
 - Pro náhledy v GitHub repozitáři použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.png`](web/color2mesh-logo.png).
@@ -36,7 +36,26 @@ Pro kontrolu projektové adresy použijte export verzovaných souborů do dočas
 
 Přehled verzovaných cest vypíše `git ls-tree -r --name-only HEAD`. Patří sem zdrojový kód, dokumentace, testy, skripty pro Windows, přibalený katalog s licencí, knihovna Pillow, logo a vestavěná ukázka. Osobní fotografie, soubory projektů, modely, zálohy filamentů, virtuální prostředí a přihlašovací údaje patří mimo repozitář.
 
-## Až bude schválené zveřejnění
+## Nastavení GitHub Pages
 
 1. V repozitáři na GitHubu vyberte **Settings → Pages → Deploy from a branch → main → / (root)**. GitHub Pages použije `index.html` z kořene repozitáře. Soubor `.nojekyll` zajišťuje obsluhu statických souborů přímo z větve. Po aktivaci se další změny nahrané do `main` nasazují automaticky. Adresu uvidíte v nastavení Pages, u projektového webu obvykle ve tvaru `https://<vlastník>.github.io/<repozitář>/`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Statické soubory a .nojekyll](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site#static-site-generators)
    Po nasazení zopakujte rychlý převod a stažení 3MF z veřejné HTTPS adresy.
+
+## Trvalé ověření vlastnictví na Printables
+
+V části **Metoda ověření** vyberte **Meta tag**. Stránka projektu žije pod cestou `/Color2Mesh/`. Soubor pod `/.well-known/` by musel být v kořeni domény. Ověřovací značku `printables:app` ponechte trvale přímo v hlavičce souboru `index.html`. Printables ji i po schválení kontroluje každý den.
+
+Po nasazení spusťte v PowerShellu následující kontrolu. Používá požadavek bez přihlášení a odmítne přesměrování.
+
+```powershell
+$url = 'https://jakublattenberg.github.io/Color2Mesh/'
+$page = Invoke-WebRequest -UseBasicParsing -Uri $url -MaximumRedirection 0 -ErrorAction Stop
+$proof = '<meta name="printables:app" content="https://www.printables.com/app/XRVOKZd">'
+if ($page.StatusCode -eq 200 -and ($page.Content -split '</head>', 2)[0].Contains($proof)) {
+    'OK - Printables'
+} else {
+    'Overovaci znacka zatim chybi'
+}
+```
+
+Po úspěšné kontrole klikněte na **Ověřit**.

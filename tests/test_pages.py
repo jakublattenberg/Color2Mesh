@@ -13,6 +13,12 @@ from messages import ERRORS
 
 
 class PagesBuildTests(unittest.TestCase):
+    def test_printables_verification_is_in_the_static_head(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        proof = '<meta name="printables:app" content="https://www.printables.com/app/XRVOKZd">'
+        self.assertEqual(index.count('name="printables:app"'), 1)
+        self.assertIn(proof, index.split("<head>", 1)[1].split("</head>", 1)[0])
+
     def test_site_serves_assets_under_the_project_subpath(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         base = "https://example.github.io/Color2Mesh/"
