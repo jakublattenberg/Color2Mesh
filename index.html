@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://slicer.printables.com/import; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://slicer.printables.com/import; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://slicer.printables.com/import https://slicer.printables.com/import/error https://www.printables.com/slice">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="printables:app" content="https://www.printables.com/app/XRVOKZd">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.15.1">v1.0</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.15.2">v1.0</span></div>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Quit</button></div>
 </header>
 <main class="workspace">
@@ -156,11 +156,20 @@
 <dialog id="slicerDialog" aria-labelledby="slicerTitle" aria-describedby="slicerNotice">
   <div class="panel-head">
     <h2 id="slicerTitle" data-i18n="slicerTitle">Open in a slicer</h2>
+    <span id="slicerBuild" class="muted"></span>
     <form method="dialog"><button class="small-btn" autofocus data-i18n="closeFilamentLibrary">Close</button></form>
   </div>
   <p id="slicerNotice" data-i18n="slicerNotice">Printables temporarily stores the 3MF, including its preview and filament names. The link lasts 30 minutes. Use Export 3MF to keep the model on this device.</p>
   <p id="slicerStatus" class="muted" role="status"></p>
   <button id="send3mf" class="primary" data-i18n="send3mf">Send 3MF to Printables</button>
+  <div id="slicerFallback" hidden>
+    <form id="easyprintForm" action="https://slicer.printables.com/import" method="post" enctype="multipart/form-data" target="_blank" rel="noopener noreferrer" hidden>
+      <input id="easyprintFile" type="file" name="file" hidden>
+      <input type="hidden" name="file_source_name" value="Color2Mesh">
+      <button class="primary" data-i18n="slicerDirect">Send directly to EasyPrint ↗</button>
+    </form>
+    <button id="slicerDownload" class="small-btn" data-i18n="slicerDownload">Download 3MF</button>
+  </div>
   <div id="slicerLinks" hidden>
     <a class="primary" id="easyprint" target="_blank" rel="noopener noreferrer" data-i18n="openEasyPrint">Open in EasyPrint ↗</a>
     <a class="small-btn" id="prusaslicer" data-i18n="openPrusaSlicer">Open in PrusaSlicer</a>

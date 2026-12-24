@@ -53,6 +53,8 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 
 ### EasyPrint and PrusaSlicer
 
+If a transfer fails, **Send directly to EasyPrint** resubmits the generated 3MF using the Printables form in a new tab. **Download 3MF** saves that same model for manual import in PrusaSlicer without another upload or conversion.
+
 Select **EasyPrint / PrusaSlicer…** and confirm **Send 3MF to Printables**. Open the uploaded model in EasyPrint in a new tab or in the installed desktop PrusaSlicer with its downloader enabled. Mobile devices offer EasyPrint only. Review filament assignments in the slicer.
 
 Both shortcuts use the [Printables import service](https://slicer.printables.com/developers/import). Only the confirmed transfer sends the model, including its preview and material names, with a generic title and filename. The temporary link works for 30 minutes. Printables documents automatic storage cleanup within a day and a 100 MB size limit. **Export 3MF** stays local and works offline.

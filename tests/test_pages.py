@@ -44,7 +44,10 @@ class PagesBuildTests(unittest.TestCase):
         csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', index).group(1)
         self.assertIn("style-src 'self'", csp)
         self.assertIn("connect-src 'self' https://slicer.printables.com/import;", csp)
-        self.assertIn("form-action 'self'", csp)
+        forms = re.search(r"form-action ([^;]+)", csp).group(1).split()
+        self.assertCountEqual(forms, ["'self'", "https://slicer.printables.com/import",
+                                      "https://slicer.printables.com/import/error", "https://www.printables.com/slice"])
+        self.assertIn('action="https://slicer.printables.com/import" method="post" enctype="multipart/form-data"', index)
         self.assertIn("frame-src 'none'", csp)
         self.assertNotIn("'unsafe-inline'", csp)
 

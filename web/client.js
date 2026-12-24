@@ -697,11 +697,15 @@ function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a
 function sourceStem(){return sourceName().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*]/g,'_')||'Color2Mesh'}
 function exportName(ext,settings){return sourceStem()+'_Color2Mesh_'+num(settings.width)+'x'+num(settings.height)+'x'+num(settings.thickness)+'.'+ext}
 const slicerDialog=$('slicerDialog');
-const importUrl='https://slicer.printables.com/import';
+const importUrl=$('easyprintForm').action;
 const maxImportBytes=100_000_000;
-let slicerRequest, slicerExpiry;
+let slicerRequest, slicerExpiry, slicerFile;
+$('slicerBuild').textContent=document.querySelector('.version').dataset.build;
 function resetSlicer(){
  clearTimeout(slicerExpiry);
+ slicerFile=null;
+ $('easyprintFile').value='';
+ $('easyprintForm').hidden=$('slicerFallback').hidden=true;
  $('slicerLinks').hidden=true;
  $('easyprint').removeAttribute('href');
  $('prusaslicer').removeAttribute('href');
@@ -717,6 +721,24 @@ slicerDialog.onclose=()=>{
  resetSlicer();
 };
 $('send3mf').onclick=()=>save('3mf',true);
+$('slicerDownload').onclick=()=>{
+ if(slicerFile)downloadBlob(slicerFile,slicerFile.name);
+};
+
+function offerSlicerFallback(error){
+ $('slicerFallback').hidden=false;
+ // A normal form opens Printables in a new tab without requiring a readable CORS response.
+ // The user explicitly chooses whether to send the same model again.
+ if(error.messageKey==='slicerLimit'||!navigator.onLine)return;
+ try{
+  const transfer=new DataTransfer();
+  transfer.items.add(slicerFile);
+  $('easyprintFile').files=transfer.files;
+  $('easyprintForm').hidden=!$('easyprintFile').files.length;
+ }catch{
+  // Browsers without writable FileList support can still download the generated model.
+ }
+}
 
 function slicerUrls(data){
  const web=new URL(data.easyprint_url);
@@ -730,13 +752,12 @@ function slicerUrls(data){
  }
  return {web,desktop};
 }
-async function sendToPrintables(blob,request){
- if(blob.size>maxImportBytes)throw uiError('slicerLimit');
+async function sendToPrintables(file,request){
+ if(file.size>maxImportBytes)throw uiError('slicerLimit');
  const {signal}=request;
  showMessage('slicerStatus','slicerSending');
- const form=new FormData();
- form.append('file',blob,'Color2Mesh.3mf');
- form.append('file_source_name','Color2Mesh');
+ const form=new FormData($('easyprintForm'));
+ form.set('file',file);
  const timer=setTimeout(()=>request.abort(),120000);
  try{
   const response=await fetch(importUrl,{method:'POST',body:form,headers:{Accept:'application/json'},
@@ -766,6 +787,7 @@ async function save(format,send=false){
  if(!project&&pixelRefreshPending())return;
  if(send&&(!slicerDialog.open||format!=='3mf'))return;
  if(send){
+  resetSlicer();
   slicerRequest=new AbortController();
   $('send3mf').hidden=true;
   showMessage('slicerStatus','buildingMesh');
@@ -779,7 +801,10 @@ async function save(format,send=false){
   if(state.closing)return;
   if(format==='3mf'){state.verified=true;showMessage('exportStatus','exportDone',Number(result.materials),Number(result.triangles))}
   if(send){
-   if(slicerDialog.open&&!slicerRequest.signal.aborted)await sendToPrintables(result.blob,slicerRequest);
+   if(slicerDialog.open&&!slicerRequest.signal.aborted){
+    slicerFile=new File([result.blob],'Color2Mesh.3mf',{type:result.blob.type});
+    await sendToPrintables(slicerFile,slicerRequest);
+   }
    return;
   }
   downloadBlob(result.blob,filename);
@@ -787,6 +812,7 @@ async function save(format,send=false){
  }catch(e){
   if(send){
    if(slicerDialog.open){
+    if(slicerFile)offerSlicerFallback(e);
     $('send3mf').hidden=false;
     showMessage('slicerStatus',e.messageKey?e:'slicerError');
    }

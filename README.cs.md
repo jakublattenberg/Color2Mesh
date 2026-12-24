@@ -52,6 +52,8 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 
 ### EasyPrint a PrusaSlicer
 
+Pokud se předání nezdaří, tlačítkem **Odeslat přímo do EasyPrint** odešlete hotové 3MF znovu formulářem v nové kartě. **Stáhnout 3MF** uloží tentýž model pro ruční otevření v PrusaSliceru bez dalšího odesílání a přepočtu.
+
 U výsledného modelu vyberte **EasyPrint / PrusaSlicer…** a potvrďte **Odeslat 3MF na Printables**. Potom otevřete model v nové kartě EasyPrint nebo v nainstalovaném PrusaSliceru s povoleným stahováním z webu. Na telefonu a tabletu se nabízí jen EasyPrint. Před slicováním zkontrolujte přiřazení filamentů.
 
 Obě zkratky využívají [službu Printables](https://slicer.printables.com/developers/import). Teprve po potvrzení se odešle model včetně náhledu a názvů materiálů pod obecným názvem bez jména zdrojového obrázku. Dočasný odkaz funguje 30 minut. Printables uvádí automatické smazání uložených dat do jednoho dne a limit 100 MB. Tlačítko **Exportovat 3MF** ukládá model místně a funguje i bez internetu.

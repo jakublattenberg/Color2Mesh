@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.2 · Public version v1.0
+
+- Offer the official EasyPrint form and a local download of the generated 3MF after a transfer failure. Show the build number in the slicer dialog.
+
 ## 1.15.1 · Public version v1.0
 
 - Accept Printables import links with a transfer folder and distinguish unusable links from upload failures.
