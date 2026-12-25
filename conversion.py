@@ -14,10 +14,10 @@ from geometry import export_3mf
 from filaments import filament_operation
 from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
-from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, open_project, save_project
+from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.15.4"
-PUBLIC_VERSION = "v1.0"
+VERSION = "1.16.1"
+PUBLIC_VERSION = "v1.1-dev"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
 
@@ -33,6 +33,21 @@ class Source:
     image: Image.Image
     name: str
     original: bytes | None = None
+
+    def crop_bounds(self, crop):
+        rect = checked_crop(crop)
+        if rect is None:
+            return None
+        x, y = rect["x"], rect["y"]
+        right, bottom = x + rect["width"], y + rect["height"]
+        if right > self.image.width or bottom > self.image.height:
+            raise UserError("invalidCrop")
+        return x, y, right, bottom
+
+    def raster(self, crop):
+        """Resolve the active image from the immutable source for all conversion paths."""
+        bounds = self.crop_bounds(crop)
+        return self.image if bounds is None else self.image.crop(bounds)
 
 
 @dataclass(frozen=True)
@@ -82,12 +97,12 @@ class ConversionSession:
         self.sources = OrderedDict()
         self.previews = OrderedDict()
 
-    def register(self, source):
+    def register(self, source, palette=None):
         im = source.image
         response = {
             "name": source.name, "width": im.width, "height": im.height,
             "original": encode_png(original_preview(im)),
-            "palette": detect(im), "version": VERSION,
+            "palette": detect(im) if palette is None else palette, "version": VERSION,
         }
         response["id"] = cache_entry(self.sources, source)
         return response
@@ -101,24 +116,30 @@ class ConversionSession:
         project, original, name = open_project(raw)
         source = source_from_bytes(original, name)
         preview = self.preview(source, {
+            "crop": project.get("crop"), "includeOriginal": bool(project.get("crop")),
             "sourcePalette": [row["source"] for row in project["palette"]],
             "targetPalette": [row["target"] for row in project["palette"]],
             "names": {row["target"]: row["name"] for row in project["palette"] if row.get("name")},
             "settings": project["settings"],
             "regionEdits": project["edits"],
         })
-        return {"source": self.register(source), "project": project, "preview": preview}
+        palette = [row["source"] for row in project["palette"]]
+        return {"source": self.register(source, palette), "project": project, "preview": preview}
 
     def preview(self, source, obj):
+        image = source.raster(obj.get("crop"))
         result, regions = preview_data(
-            source.image, obj["sourcePalette"], obj["targetPalette"], obj["settings"],
+            image, obj["sourcePalette"], obj["targetPalette"], obj["settings"],
             region_edits=obj.get("regionEdits"), paint=obj.get("paint"),
         )
         labels, colors, settings, png, stats = result
         names = material_names(obj.get("names", {}))
         title = PurePosixPath(source.name).stem
-        key = cache_entry(self.previews, Preview(labels, colors, settings, png, names, title, regions))
-        return {"id": key, "image": encode_png(png), "stats": stats, "settings": settings}
+        response = {"image": encode_png(png), "stats": stats, "settings": settings}
+        if obj.get("includeOriginal"):
+            response["original"] = encode_png(original_preview(image))
+        response["id"] = cache_entry(self.previews, Preview(labels, colors, settings, png, names, title, regions))
+        return response
 
     def request(self, operation, obj):
         if not isinstance(obj, dict):
@@ -130,14 +151,16 @@ class ConversionSession:
             count = obj.get("count")
             if count is not None and (not isinstance(count, int) or not 2 <= count <= 9):
                 raise UserError("detectRange")
-            return {"palette": detect(source.image, count, obj.get("mode", "balanced"))}
+            return {"palette": detect(source.raster(obj.get("crop")), count, obj.get("mode", "balanced"))}
         if operation == "preview":
             return self.preview(cached(self.sources, obj.get("sourceId")), obj)
         if operation == "filaments":
-            image = cached(self.sources, obj.get("sourceId")).image if obj["action"] == "adapt" else None
+            image = cached(self.sources, obj.get("sourceId")).raster(obj.get("crop")) if obj["action"] == "adapt" else None
             return filament_operation(image, obj)
         if operation == "save-project":
             source = cached(self.sources, obj.get("sourceId"))
+            if isinstance(obj.get("project"), dict) and obj["project"].get("crop") is not None:
+                source.crop_bounds(obj["project"]["crop"])
             original = source.original if source.original is not None else png_bytes(source.image)
             return Download(save_project(obj["project"], original, source.name), "application/zip")
         if operation == "select-regions":

@@ -11,7 +11,7 @@ MAX_UPLOAD = 35 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
 MAX_PROJECT_UPLOAD = MAX_UPLOAD + MAX_MANIFEST + 4096
 FORMAT = "Color2Mesh"
-VERSION = 4
+VERSION = 5
 MANIFEST = "project.json"
 IMAGE = "source-image"
 PALETTE_LABELS = {"white", "black", "bloodRed", "skin", "grey", "colorName"}
@@ -69,6 +69,24 @@ def checked_palette(rows):
     return result
 
 
+def checked_crop(crop):
+    """Source pixel coordinates after EXIF orientation, before any resizing."""
+    if crop is None:
+        return None
+    fields = ("x", "y", "width", "height")
+    if not isinstance(crop, dict) or any(type(crop.get(k)) is not int for k in fields):
+        raise UserError("invalidCrop")
+    if min(crop["x"], crop["y"]) < 0 or min(crop["width"], crop["height"]) < 1:
+        raise UserError("invalidCrop")
+    result = {key: crop[key] for key in fields}
+    if "aspect" in crop:
+        aspect = crop["aspect"]
+        if aspect not in ("1:1", "2:3", "3:4", "4:5", "9:16", "3:2", "4:3", "5:4", "16:9"):
+            raise UserError("invalidCrop")
+        result["aspect"] = aspect
+    return result
+
+
 def checked_view(view):
     if not isinstance(view, dict):
         raise UserError("invalidProject")
@@ -79,6 +97,11 @@ def checked_view(view):
     for key, choices in VIEW_CHOICES.items():
         if result[key] not in choices:
             raise UserError("invalidProject")
+    for field in ("autoPalette", "backPinned"):
+        if field in view:
+            if type(view[field]) is not bool:
+                raise UserError("invalidProject")
+            result[field] = view[field]
     if "detectionMode" in view:
         mode = view["detectionMode"]
         if mode not in DETECTION_MODES:
@@ -108,6 +131,8 @@ def checked_project(project):
             "edits": [checked_region_edit(edit) for edit in raw_edits],
             "view": checked_view(project["view"]),
         }
+        if project.get("crop") is not None:
+            result["crop"] = checked_crop(project["crop"])
         filament_view = project.get("filamentView")
         if filament_view is not None:
             mode, limit = (filament_view[key] for key in ("mode", "limit"))

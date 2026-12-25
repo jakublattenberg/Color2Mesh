@@ -1,11 +1,12 @@
 "use strict";
 
-const cacheName = 'color2mesh-1.15.4';
+const cacheName = 'color2mesh-1.16.1';
 const runtime = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
 const base = self.registration.scope;
 const cachePrefix = 'color2mesh-' + base + '-';
 const versionedCache = cachePrefix + cacheName;
 const appFiles = [
+ 'web/crop.js', 'web/releases.js',
  './', 'index.html', 'web/style.css', 'web/i18n.js', 'web/client.js', 'web/filament-catalog.js',
  'web/filament-ui.js', 'web/color2mesh-logo.png', 'web/sample-mountains.jpeg',
  'web/data/filaments.json', 'web/data/OFDB-LICENSE.txt', 'web/browser-worker.js',

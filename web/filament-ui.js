@@ -359,7 +359,7 @@ const filamentUI = (() => {
    return;
   }
   const body = {action, candidates:[...records.keys()], source:rows.map(row => row.source),
-   target:rows.map(row => row.target), locked:rows.map(row => !!row.locked), sourceId:state.source.id};
+   target:rows.map(row => row.target), locked:rows.map(row => !!row.locked), sourceId:state.source.id, crop:state.source.crop};
   if (adapting) {
    body.count = Math.min(requested, maxColors);
    body.fixed = locked;

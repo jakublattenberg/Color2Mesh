@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.1 · Public version v1.1 (in development)
+
+- Expand the bilingual v1.0 feature overview in What’s New and organise it by task.
+
+## 1.16.0 · Public version v1.1 (in development)
+
+- Add non-destructive rectangular cropping with free selection, nine fixed ratios, touch, mouse and keyboard controls, reset and cancellation. Rebuild detection, filament adaptation, preview and exports from the selected source pixels.
+- Store the original and the confirmed crop in project format 5. Continue opening earlier projects. Preserve user palettes, filament assignments and print settings, with an explicit warning about coordinate-based paint edits.
+- Add bilingual offline release notes with a local unread indicator. The public history lives in `web/releases.js`.
+
 ## 1.15.4 · Public version v1.0
 
 - Show a tip next to the 3MF export controls about using the Arachne perimeter generator for thin lines.

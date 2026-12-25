@@ -62,6 +62,18 @@ U výsledného modelu vyberte **EasyPrint / PrusaSlicer…** a potvrďte **Odesl
 
 Obě zkratky využívají [službu Printables](https://slicer.printables.com/developers/import). Teprve po potvrzení se odešle model včetně náhledu a názvů materiálů pod obecným názvem bez jména zdrojového obrázku. Dočasný odkaz funguje 30 minut. Printables uvádí automatické smazání uložených dat do jednoho dne a limit 100 MB. Tlačítko **Exportovat 3MF** ukládá model místně a funguje i bez internetu.
 
+## Ořez obrázku
+
+Po načtení obrázku nebo ukázky vyberte vedle tlačítek projektu **Oříznout obrázek**. Editor vždy ukáže celý originál. Zvolte **Volný ořez** nebo poměr 1:1, 2:3, 3:4, 4:5, 9:16, 3:2, 4:3, 5:4 či 16:9. Tažením výřez posunete, za rohy a hrany změníte velikost. Šipky posouvají výřez, Alt + šipky upravují velikost a Shift zvětšuje krok. Rozměry jsou v pixelech původního obrázku.
+
+Po stisknutí **Potvrdit** se z výřezu přepočítá náhled i podklady pro PNG a 3MF. Delší strana si zachová aktuální rozměr v milimetrech. Tloušťka, hloubka probarvení a ručně vybraná barva podkladu zůstanou zachované. Automatická detekce vychází z výřezu, ruční palety, zamčené odstíny a přiřazené filamenty se zachovají. Změnou výřezu se odstraní ruční úpravy oblastí a pixelů, protože jejich souřadnice platily pro předchozí obraz. Pokud je chcete uchovat, uložte si předem projekt.
+
+**Zrušit** nebo Escape zahodí rozepsanou změnu. Pro odstranění ořezu zvolte **Obnovit původní obrázek** nebo **Bez ořezu** a potvrďte. Projekt `.c2m` obsahuje **celý původní soubor** včetně částí mimo výřez. Formát projektu 5 navíc ukládá souřadnice výřezu ve zdrojových pixelech. Verze 1–4 se otevřou bez ořezu s uloženou paletou.
+
+## Co je nového
+
+Tlačítko **Co je nového** v horní liště otevře přehled vývojové verze 1.1 a veřejné verze 1.0. Tečka zmizí po přečtení. Stav si pamatuje místní profil prohlížeče. Přehled funguje i v aplikaci uložené pro práci offline. Další verze přidávejte v souboru `web/releases.js` od nejnovější, s českým a anglickým seznamem, číslem revize a případně ověřeným datem vydání. Při změně textů zvyšte revizi záznamu.
+
 ## Detekce barev
 
 Když je zdroj barev nastavený na **Automaticky**, vyberte metodu detekce a stiskněte **Použít obarvení**.

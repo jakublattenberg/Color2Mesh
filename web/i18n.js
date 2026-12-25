@@ -2,6 +2,19 @@
 
 // Each pair contains the Czech and English text.
 const translations = {
+ whatsNew: ['Co je nového', 'What’s New'],
+ developmentVersion: ['Vývojová verze', 'In development'],
+ cropTitle: ['Oříznout obrázek', 'Crop image'],
+ cropNone: ['Bez ořezu', 'No crop'],
+ cropFree: ['Volný ořez', 'Free crop'],
+ cropRatio: ['Poměr stran výřezu', 'Crop aspect ratio'],
+ cropSelection: ['Výřez obrázku', 'Crop selection'],
+ cropHelp: ['Táhněte za výřez nebo jeho úchyty. Šipky posouvají výřez, Alt + šipky mění velikost.', 'Drag the selection or its handles. Use arrow keys to move and Alt + arrows to resize.'],
+ cropEdits: ['Potvrzením změny výřezu se odstraní ruční úpravy oblastí a pixelů.', 'Changing the crop clears manual region and pixel edits.'],
+ cropReset: ['Obnovit původní obrázek', 'Restore original image'],
+ cropConfirm: ['Potvrdit', 'Apply crop'],
+ cropCancel: ['Zrušit', 'Cancel'],
+ invalidCrop: ['Výřez musí ležet uvnitř původního obrázku.', 'The crop must be inside the original image.'],
  authorCredit: ['Vytvořil Jakub Lattenberg prostřednictvím ChatGPT Codex.', 'Created by Jakub Lattenberg using ChatGPT Codex.'],
  filamentTools: ['Katalog a párování filamentů', 'Filament catalog and matching'],
  palettes: ['Palety', 'Palettes'],

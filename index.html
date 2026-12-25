@@ -8,11 +8,12 @@
   <meta name="description" content="Convert images into multicolor 3MF models for 3D printing. Match real filament colours and refine the result in your browser.">
   <!-- Local app token -->
   <title>Color2Mesh</title>
-  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/client.js"></script>
+  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/crop.js"></script><script defer src="web/releases.js"></script><script defer src="web/client.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.15.4">v1.0</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.16.1">v1.1-dev</span></div>
+  <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew"><span aria-hidden="true">✦</span> <span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Quit</button></div>
 </header>
 <main class="workspace">
@@ -21,6 +22,7 @@
     <div class="inline-actions project-actions">
       <button class="small-btn" id="openProject" data-i18n="openProject">Open project</button>
       <button class="small-btn" id="saveProject" data-i18n="saveProject" disabled>Save project</button>
+      <button class="small-btn" id="crop" disabled aria-haspopup="dialog"><span aria-hidden="true">◩</span> <span data-i18n="cropTitle">Crop image</span></button>
       <input id="projectInput" type="file" accept=".c2m" hidden>
     </div>
     <div class="canvas-card">
@@ -154,6 +156,38 @@
     </section>
   </aside>
 </main>
+<dialog id="newsDialog" class="feature-dialog" aria-labelledby="newsTitle">
+  <div class="panel-head"><h2 id="newsTitle" data-i18n="whatsNew">What's New</h2>
+    <form method="dialog"><button class="small-btn" autofocus data-i18n="closeFilamentLibrary">Close</button></form>
+  </div>
+  <div id="releaseList"></div>
+</dialog>
+<dialog id="cropDialog" class="feature-dialog" aria-labelledby="cropTitle">
+  <div class="panel-head">
+    <h2 id="cropTitle" data-i18n="cropTitle">Crop image</h2>
+    <select id="cropMode" data-i18n-aria-label="cropRatio" aria-label="Aspect ratio">
+      <option value="none" data-i18n="cropNone">No crop</option>
+      <option value="free" data-i18n="cropFree">Free crop</option>
+      <option>1:1</option><option>2:3</option><option>3:4</option><option>4:5</option><option>9:16</option>
+      <option>3:2</option><option>4:3</option><option>5:4</option><option>16:9</option>
+    </select>
+    <output id="cropSize"></output>
+  </div>
+  <div id="cropArea">
+    <div id="cropStage">
+      <img id="cropImage" alt="Original" data-i18n-alt="original" draggable="false">
+      <div id="cropBox" tabindex="0" role="group" aria-describedby="cropHelp" data-i18n-aria-label="cropSelection" aria-label="Crop selection"></div>
+    </div>
+  </div>
+  <p id="cropHelp" class="muted" data-i18n="cropHelp">Drag the selection or its handles. Use arrow keys to move and Alt + arrows to resize.</p>
+  <p id="cropEdits" class="warning" hidden data-i18n="cropEdits">Changing the crop clears manual region and pixel edits.</p>
+  <p id="cropError" role="status" hidden></p>
+  <div class="inline-actions">
+    <button class="small-btn" id="cropReset" data-i18n="cropReset">Restore original image</button>
+    <button class="small-btn" id="cropCancel" data-i18n="cropCancel">Cancel</button>
+    <button class="primary" id="cropConfirm" data-i18n="cropConfirm">Apply crop</button>
+  </div>
+</dialog>
 <dialog id="slicerDialog" aria-labelledby="slicerTitle" aria-describedby="slicerNotice easyprintHint">
   <div class="panel-head">
     <h2 id="slicerTitle" data-i18n="slicerTitle">Open in a slicer</h2>

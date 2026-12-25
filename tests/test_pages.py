@@ -24,6 +24,10 @@ class PagesBuildTests(unittest.TestCase):
         base = "https://example.github.io/Color2Mesh/"
         assets = [url for url in re.findall(r'(?:href|src)="([^"]+)"', index) if not urlsplit(url).scheme]
         self.assertIn("web/client.js", assets)
+        offline = (ROOT / "offline.js").read_text(encoding="utf-8")
+        for script in ("web/crop.js", "web/releases.js"):
+            self.assertIn(script, assets)
+            self.assertIn(f"'{script}'", offline)
         self.assertIn("web/i18n.js", assets)
         self.assertIn("web/style.css", assets)
         self.assertIn("web/color2mesh-logo.png", assets)

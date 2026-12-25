@@ -52,6 +52,69 @@ class ProjectTests(unittest.TestCase):
             "settings": self.settings, **options,
         })
 
+    def test_crop_round_trip_keeps_original_and_export(self):
+        source_id = self.source["id"]
+        crop = {"x": 1, "y": 2, "width": 18, "height": 24, "aspect": "3:4"}
+        settings = dict(self.settings, width=9, height=12, smooth=False)
+        preview = self.preview(self.session, source_id, crop=crop, includeOriginal=True, settings=settings)
+        with Image.open(io.BytesIO(self.original)) as full:
+            expected = full.crop((1, 2, 19, 26)).convert("RGB")
+        with Image.open(io.BytesIO(base64.b64decode(preview["original"]))) as actual:
+            self.assertEqual(actual.size, (18, 24))
+            self.assertEqual(actual.tobytes(), expected.tobytes())
+        self.assertEqual(preview["stats"]["grid"], [18, 24])
+        project = {
+            "crop": crop, "settings": settings, "edits": [], "palette": self.rows,
+            "view": dict(self.view, autoPalette=False, backPinned=True),
+        }
+        saved = self.session.request("save-project", {"sourceId": source_id, "project": project})
+        self.assertEqual(open_project(saved.data)[1], self.original)
+        fresh = ConversionSession()
+        restored = fresh.open_project(saved.data)
+        self.assertEqual(restored["project"]["crop"], crop)
+        self.assertFalse(restored["project"]["view"]["autoPalette"])
+        self.assertTrue(restored["project"]["view"]["backPinned"])
+        self.assertEqual(restored["preview"]["original"], preview["original"])
+        for fmt in ("png", "3mf"):
+            def export(session, result):
+                return session.request("export", {"previewId": result["id"], "format": fmt}).data
+            with self.subTest(format=fmt):
+                before, after = export(self.session, preview), export(fresh, restored["preview"])
+                if fmt == "png":
+                    self.assertEqual(before, after)
+                else:
+                    with zipfile.ZipFile(io.BytesIO(before)) as a, zipfile.ZipFile(io.BytesIO(after)) as b:
+                        self.assertEqual(a.read("3D/3dmodel.model"), b.read("3D/3dmodel.model"))
+        full = self.preview(fresh, restored["source"]["id"], crop=None)
+        self.assertEqual(full["image"], self.preview(self.session, source_id)["image"])
+
+    def test_crop_detection_and_rejection_of_bad_rectangles(self):
+        def detect(crop):
+            return self.session.request("palette", {"sourceId": self.source["id"], "crop": crop})["palette"]
+
+        self.assertEqual(detect(dict(x=5, y=6, width=8, height=10)), ["#000000"])
+        self.assertEqual(detect(dict(x=41, y=27, width=1, height=1)), ["#FFFFFF"])
+        self.assertEqual(detect(None), self.source["palette"])
+        for bad in [False, {}, {"x": -1}, {"y": -2}, {"x": True},
+                    {"width": 0}, {"width": 1.5}, {"height": 29}, {"x": 42}]:
+            with self.subTest(value=bad), self.assertRaises(UserError):
+                detect(dict({"x": 0, "y": 0, "width": 1, "height": 1}, **bad) if bad else bad)
+
+    def test_filament_adaptation_ignores_pixels_outside_the_crop(self):
+        image = Image.new("RGB", (240, 40), "#00FF00")
+        image.paste("#FF0000", (0, 0, 20, 40))
+        image.paste("#0000FF", (20, 0, 40, 40))
+        raw = io.BytesIO()
+        image.save(raw, format="PNG")
+        source = self.session.upload(raw.getvalue(), "stripes.png")
+        args = {
+            "action": "adapt", "sourceId": source["id"], "count": 2, "fixed": [],
+            "candidates": ["#0000FF", "#FF0000", "#00FF00"],
+        }
+        self.assertIn("#00FF00", self.session.request("filaments", args)["colors"])
+        args["crop"] = dict(x=0, y=0, width=40, height=40)
+        self.assertEqual(set(self.session.request("filaments", args)["colors"]), {"#0000FF", "#FF0000"})
+
     def test_slicer_export_omits_source_name_without_renaming_local_export(self):
         preview = self.preview(self.session, self.source["id"])
         for shared, title in [(True, "Color2Mesh"), (False, Path(self.source["name"]).stem)]:

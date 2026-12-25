@@ -69,6 +69,18 @@ The default requested pixel size matches the nozzle diameter. For example, a 0.3
 
 The Windows server listens only on `127.0.0.1`. The website uses a worker on the current device. Unsaved source images, previews and manual edits last for the current session. Uploads are limited to 35 MiB and source images to 40 megapixels. Fine details below the extrusion width may be difficult to print. If a detailed image exceeds the mesh complexity limit, increase the pixel size or the small-island threshold.
 
+## Crop an image
+
+After opening a file or the sample, select **Crop image** next to the project controls. The editor always shows the full original. Choose **Free crop** or 1:1, 2:3, 3:4, 4:5, 9:16, 3:2, 4:3, 5:4 or 16:9. Drag the selection to move it. Drag a corner or an edge to resize it. You can also use the arrow keys to move, Alt + arrows to resize and Shift for larger steps. The size is measured in original pixels.
+
+**Apply crop** recalculates the preview, PNG and 3MF from the selected area. The longer side retains its current size in millimetres. Thickness, colour depth and a manually selected backing stay in place. Automatic colour detection uses the crop, while manual palettes, locked shades and assigned filaments are preserved. Changing the crop clears manual region and pixel edits because their coordinates belong to the previous image. Save a project first if you want to keep those edits.
+
+**Cancel** or Escape discards the selection. To remove an existing crop, choose **Restore original image** or **No crop**, then confirm. A cropped `.c2m` project includes the **full original file**, including areas outside the crop. Project format 5 also records the crop in source pixels. Versions 1–4 open without a crop and keep their stored palettes.
+
+## What's New
+
+Open **What’s New** in the top bar to see the development notes for v1.1 and the public v1.0 features. A dot marks updated notes until you open them. The read status stays in the browser profile. The notes work offline with the cached app. Add entries newest first in `web/releases.js`, with Czech and English lists, a revision and an optional confirmed release date. Increment the revision when editing an entry.
+
 ## Colour detection
 
 With **Automatically** as the colour source, select a detection method and choose **Apply colouring**.
