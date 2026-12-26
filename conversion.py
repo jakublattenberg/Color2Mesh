@@ -19,7 +19,7 @@ from masks import usable_alpha
 from palette import settings_checked
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.18.0"
+VERSION = "1.18.2"
 PUBLIC_VERSION = "v1.1-dev"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
@@ -209,7 +209,8 @@ class ConversionSession:
             # Keep source filenames out of both the title and assembly name on hand-off.
             title = "Color2Mesh" if obj.get("forSlicer") else preview.title
             data, materials = export_3mf(preview.labels, preview.colors, preview.settings,
-                                         preview.png, names, title, outline=preview.outline)
+                                         preview.png, names, title, outline=preview.outline,
+                                         easyprint=obj.get("forSlicer") is True)
             return Download(data, "application/vnd.ms-package.3dmanufacturing-3dmodel+xml", {
                 "X-Mesh-Triangles": str(sum(part["triangles"] for part in materials)),
                 "X-Mesh-Materials": str(len(materials)),

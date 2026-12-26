@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.18.2 · Public version v1.1 (in development)
+
+- Simplify the EasyPrint dialog after successful import testing. Remove the separate EasyPrint download and the colour warning. Keep standard local export and the download fallback after a failed transfer.
+
+## 1.18.1 · Public version v1.1 (in development)
+
+- Add an EasyPrint hand-off and local download with one build object, per-triangle base materials and named PrusaSlicer volumes. Map one logical extruder to each used target colour and include both HEX colour lists.
+- Preserve the standard local 3MF assembly, thumbnail, orientation, physical interfaces and layer depths. Retain the generic transfer filename and title.
+- Add a 95-shell regression fixture. Verify names, assignments, face ranges and contour geometry. Document the web import limitations and the desktop project fallback.
+
 ## 1.18.0 · Public version v1.1 (in development)
 
 - Add a model outline selector and an image transparency provider. Preserve the source alpha through crops, settings, preview and 3MF export.

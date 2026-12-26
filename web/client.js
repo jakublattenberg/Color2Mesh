@@ -905,6 +905,7 @@ async function save(format,send=false){
   showMessage('slicerStatus','buildingMesh');
  }
  const filename=project?sourceStem()+'.c2m':exportName(format,masks.dimensions(state.preview.settings,state.preview.stats));
+ $('send3mf').disabled=true;
  state.exporting=true;syncControls();busy(true,project?'savingProject':format==='3mf'?'buildingMesh':'savingPreview');
  try{
   const result=project
@@ -932,6 +933,7 @@ async function save(format,send=false){
  }
  finally{
   if(send)slicerRequest=null;
+  $('send3mf').disabled=false;
   state.exporting=false;
   if(!state.closing){
    busy(false);syncControls();

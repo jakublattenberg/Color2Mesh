@@ -55,7 +55,9 @@ For thin lines in PrusaSlicer, select **Print Settings → Layers and perimeters
 
 ### EasyPrint and PrusaSlicer
 
-**The model opens in EasyPrint without colours.** Add the filament colours you want to use, then manually assign the matching material to each part.
+**Export 3MF** saves the standard assembly locally. **Send 3MF to Printables** sends a single 3MF with parts grouped by colour. Both slicer links refer to that file.
+
+The EasyPrint file uses one object and one named volume per used colour. Each volume carries the target HEX shade, filament name and a logical tool number. Disconnected islands keep their original positions. Colour information is also stored on the triangles. The model includes no printer profile. Check actual spools after import.
 
 If a transfer fails, **Send directly to EasyPrint** resubmits the generated 3MF using the Printables form in a new tab. **Download 3MF** saves that same model for manual import in PrusaSlicer without another upload or conversion.
 

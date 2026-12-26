@@ -54,7 +54,9 @@ Pro tisk tenkých linek zvolte v PrusaSliceru **Nastavení tisku → Vrstvy a pe
 
 ### EasyPrint a PrusaSlicer
 
-**V EasyPrint se model otevře neobarvený.** Přidejte požadované barvy filamentů a pak každému dílu ručně přiřaďte odpovídající materiál.
+**Exportovat 3MF** uloží standardní sestavu do počítače. Tlačítko **Odeslat 3MF na Printables** odešle jeden soubor 3MF s díly seskupenými podle barev. Oba odkazy na slicery používají tentýž soubor.
+
+Soubor pro EasyPrint obsahuje jeden objekt a jeden pojmenovaný díl pro každou použitou barvu. Díl nese cílovou barvu HEX, název filamentu a číslo nástroje. Oddělené ostrůvky zůstávají na původních místech. Barvy jsou také přiřazené trojúhelníkům. Tiskový profil nastavíte ve sliceru. Po importu zkontrolujte skutečné cívky.
 
 Pokud se předání nezdaří, tlačítkem **Odeslat přímo do EasyPrint** odešlete hotové 3MF znovu formulářem v nové kartě. **Stáhnout 3MF** uloží tentýž model pro ruční otevření v PrusaSliceru bez dalšího odesílání a přepočtu.
 
