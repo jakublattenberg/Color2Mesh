@@ -161,3 +161,12 @@
  #cropBox [data-edge]{width:34px;height:34px}
  #cropBox [data-edge]::before{width:14px;height:14px}
 }
+.corner-panel{border-block:1px solid var(--line);padding-block:12px}
+.corner-panel h3{margin:0;font-size:14px}
+.corner-panel .inline-actions{gap:5px}
+.corner-panel .small-btn{padding:5px 8px}
+.corner-panel .check{margin:10px 0}
+#radiusControls{display:grid;gap:10px}
+.radius-control{display:grid;grid-template-columns:1fr 96px;align-items:center;gap:3px 8px}
+.radius-control input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent);cursor:pointer}
+@media(max-width:370px){.corner-panel .panel-head{flex-wrap:wrap}}

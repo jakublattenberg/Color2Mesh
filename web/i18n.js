@@ -2,6 +2,16 @@
 
 // Each pair contains the Czech and English text.
 const translations = {
+ cornerRadius: ['Zaoblení rohů', 'Corner Radius'],
+ cornerMax: ['Maximum', 'Maximum'],
+ cornerReset: ['Vynulovat', 'Reset'],
+ cornerLink: ['Propojit všechny čtyři rohy', 'Link all four corners'],
+ allCorners: ['Poloměr', 'Radius'],
+ topLeft: ['Levý horní', 'Top left'],
+ topRight: ['Pravý horní', 'Top right'],
+ bottomRight: ['Pravý dolní', 'Bottom right'],
+ bottomLeft: ['Levý dolní', 'Bottom left'],
+ invalidRadii: ['Zadejte čtyři nezáporné poloměry rohů v milimetrech.', 'Enter four non-negative corner radii in millimetres.'],
  whatsNew: ['Co je nového', 'What’s New'],
  developmentVersion: ['Vývojová verze', 'In development'],
  cropTitle: ['Oříznout obrázek', 'Crop image'],

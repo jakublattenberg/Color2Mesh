@@ -4,6 +4,7 @@ import io, re, math
 from functools import cached_property
 import numpy as np
 from messages import UserError
+from footprint import checked_radii, footprint
 from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
@@ -119,11 +120,16 @@ def photo_palette(rgb, perceptual, bins, weights, centres, neighbours, count, ch
         residual = np.minimum(residual, np.sum((centres - centres[selected]) ** 2, axis=1))
     return palette
 
-def detect(im,n=None,mode="balanced"):
+def detect(im,n=None,mode="balanced",*,outline=None,inset=0):
     if mode not in DETECTION_MODES:
         raise UserError("invalidDetectionMode")
     # Read exact flat colours first; only use adaptive palette when genuinely needed.
     sample=im.copy();sample.thumbnail((640,640),Image.Resampling.NEAREST)
+    if outline:
+        pixels = np.asarray(sample)
+        visible = outline.coverage(sample.size, (inset, inset), border=inset) > 0
+        # Both exact detection and perceptual reduction see only the confirmed footprint.
+        sample = Image.fromarray(pixels[visible].reshape(-1, 1, 3))
     exact=sample.getcolors(10)
     if exact is not None and 1<=len(exact)<=9 and (n is None or n>=len(exact)):
         return [hex_color(c) for _,c in sorted(exact,reverse=True)]
@@ -204,6 +210,10 @@ def settings_checked(s):
             raise UserError("frameSize")
         out["frameWidth"] = frame
         out["frameColor"] = valid_color(s.get("frameColor", "#FFA000"))
+    if "cornerRadii" in s or "cornersLinked" in s:
+        linked = s.get("cornersLinked", True)
+        out["cornerRadii"] = checked_radii(s.get("cornerRadii", [0]*4), out["width"], out["height"], linked)
+        out["cornersLinked"] = linked
     out['backColor']=valid_color(s.get('backColor','#0B0B0A'))
     out['orientation']='up' if s.get('orientation')=='up' else 'down'
     if 'smooth' in s:
@@ -557,11 +567,34 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
         # Full geometry remains on the refined grid; preview is limited for display.
         thumb=Image.fromarray(rgb[labels])
         thumb.thumbnail((1400,1400),Image.Resampling.NEAREST)
+    shape=footprint(s)
+    area=width*height
+    if shape:
+        area=shape.area()
+        # Rasterise only for the preview. Use an independent display resolution
+        # even if the native image is a single solid pixel.
+        size=max(512,max(thumb.size))
+        size=(max(1,round(size*width/max(width,height))),max(1,round(size*height/max(width,height))))
+        if thumb.size!=size:
+            thumb=thumb.resize(size,Image.Resampling.NEAREST)
+        if frame:
+            thumb.paste(frame_color, mask=Image.fromarray(255-shape.coverage(size,border=frame)))
+        regions.unmasked=png_bytes(thumb)
+        thumb.putalpha(Image.fromarray(shape.coverage(size,antialias=True)))
+        weights=shape.coverage((labels.shape[1],labels.shape[0]),antialias=True)
+        visible=labels
+        if frame:
+            visible=labels.copy()
+            visible[shape.coverage((labels.shape[1],labels.shape[0]),border=frame)==0]=remap[frame_index]
+        counts=np.bincount(visible.ravel(), weights=weights.ravel(), minlength=len(unique))
+        counts=counts*(labels.size/counts.sum())
     full=png_bytes(thumb)
-    area=width*height;dep=s['depth'];base=s['thickness']-dep
+    dep=s['depth'];base=s['thickness']-dep
     stats=[]
     for i,c in enumerate(unique):
         surface=counts[i]/labels.size
+        if not surface and not (base>0 and c==s['backColor']):
+            continue
         stats.append({"color":c,"surface":round(float(surface)*100,2),"volume":round(float(surface*area*dep+(area*base if base>0 and c==s['backColor'] else 0)),3),"backing":c==s['backColor'] and base>0})
     if base>0 and s['backColor'] not in unique:
         stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True,"backingOnly":True})

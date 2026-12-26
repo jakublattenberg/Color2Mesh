@@ -88,6 +88,21 @@ class ProjectTests(unittest.TestCase):
         full = self.preview(fresh, restored["source"]["id"], crop=None)
         self.assertEqual(full["image"], self.preview(self.session, source_id)["image"])
 
+    def test_rounded_crop_restores_independent_radii_and_preview(self):
+        crop = {"x": 1, "y": 2, "width": 18, "height": 24, "aspect": "3:4"}
+        settings = dict(self.settings, width=9, height=12, cornersLinked=False,
+                        cornerRadii=[7.75, 1.25, 4, 3])
+        source_id = self.source["id"]
+        preview = self.preview(self.session, source_id, crop=crop, settings=settings)
+        project = {"crop": crop, "settings": settings, "edits": [], "palette": self.rows,
+                   "view": dict(self.view, autoPalette=False, backPinned=True)}
+        saved = self.session.request("save-project", {"sourceId": source_id, "project": project})
+        restored = ConversionSession().open_project(saved.data)
+        self.assertEqual(open_project(saved.data)[1], self.original)
+        self.assertEqual(restored["project"]["crop"], crop)
+        self.assertEqual(restored["preview"]["settings"], settings)
+        self.assertEqual(restored["preview"]["image"], preview["image"])
+
     def test_crop_detection_and_rejection_of_bad_rectangles(self):
         def detect(crop):
             return self.session.request("palette", {"sourceId": self.source["id"], "crop": crop})["palette"]

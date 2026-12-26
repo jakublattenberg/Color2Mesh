@@ -68,7 +68,15 @@ Po načtení obrázku nebo ukázky vyberte vedle tlačítek projektu **Oříznou
 
 Po stisknutí **Potvrdit** se z výřezu přepočítá náhled i podklady pro PNG a 3MF. Delší strana si zachová aktuální rozměr v milimetrech. Tloušťka, hloubka probarvení a ručně vybraná barva podkladu zůstanou zachované. Automatická detekce vychází z výřezu, ruční palety, zamčené odstíny a přiřazené filamenty se zachovají. Změnou výřezu se odstraní ruční úpravy oblastí a pixelů, protože jejich souřadnice platily pro předchozí obraz. Pokud je chcete uchovat, uložte si předem projekt.
 
-**Zrušit** nebo Escape zahodí rozepsanou změnu. Pro odstranění ořezu zvolte **Obnovit původní obrázek** nebo **Bez ořezu** a potvrďte. Projekt `.c2m` obsahuje **celý původní soubor** včetně částí mimo výřez. Formát projektu 5 navíc ukládá souřadnice výřezu ve zdrojových pixelech. Verze 1–4 se otevřou bez ořezu s uloženou paletou.
+**Zrušit** nebo Escape zahodí rozepsanou změnu. Pro odstranění ořezu zvolte **Obnovit původní obrázek** nebo **Bez ořezu** a potvrďte. Projekt `.c2m` obsahuje **celý původní soubor** včetně částí mimo výřez. Formát projektu 6 ukládá souřadnice výřezu ve zdrojových pixelech, poloměry i stav propojení rohů. Starší projekty se otevřou s ostrými rohy. Verze 5 zachová výřez, verze 1–4 se otevřou bez ořezu.
+
+## Zaoblení rohů
+
+Po potvrzení výřezu zadejte v části **Zaoblení rohů** poloměr v milimetrech nebo použijte posuvník. Tlačítko **Maximum** nastaví všem rohům polovinu kratší strany. Ze čtverce 100 × 100 mm tak vznikne kruh o poloměru 50 mm, z obdélníku 200 × 100 mm kapsle. Tlačítko **Vynulovat** obnoví obdélník se stejným výřezem.
+
+Po vypnutí volby **Propojit všechny čtyři rohy** můžete každý roh nastavit zvlášť. Součet sousedních poloměrů smí dosáhnout nejvýše délky společné strany. Při zmenšení modelu aplikace příliš velké poloměry automaticky omezí.
+
+Obrys v náhledu se mění už při tažení. Po krátké pauze automatická detekce vybere barvy z viditelné části obrázku. Ručně nastavené odstíny a přiřazené filamenty se zachovají. Po ručním přebarvení si projekt ponechá paletu, aby úpravy dál odpovídaly stejným barvám. PNG má mimo obrys průhledné pozadí. V modelu 3MF kopírují stejný obrys barevné oblasti, volitelný rámeček i podklad. Tloušťka a hloubka probarvení zůstávají stejné.
 
 ## Co je nového
 
@@ -117,6 +125,7 @@ Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.
 - `filaments.py`, `color_distance.py` – přiřazení filamentů, CIEDE2000 a redukce podle dostupných barev
 - `web/data/filaments.json` – přibalený výběr z katalogu Open Filament Database
 - `project.py` – formát a ověření souborů projektů
+- `footprint.py`, `web/corners.js` – obrys v rovině XY, ovládání poloměrů a oříznutí náhledu
 - `geometry.py` – obrysy, triangulace, validace a export 3MF
 - `web/` – GUI (HTML, CSS, JavaScript)
 - `tests/test_core.py` – automatické testy převodu, spustit `.venv\Scripts\python.exe tests\test_core.py`

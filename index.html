@@ -8,11 +8,11 @@
   <meta name="description" content="Convert images into multicolor 3MF models for 3D printing. Match real filament colours and refine the result in your browser.">
   <!-- Local app token -->
   <title>Color2Mesh</title>
-  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/crop.js"></script><script defer src="web/releases.js"></script><script defer src="web/client.js"></script>
+  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/corners.js"></script><script defer src="web/crop.js"></script><script defer src="web/releases.js"></script><script defer src="web/client.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.16.1">v1.1-dev</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.17.0">v1.1-dev</span></div>
   <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew"><span aria-hidden="true">✦</span> <span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Quit</button></div>
 </header>
@@ -135,6 +135,13 @@
       <div class="section-line"></div>
       <label for="backChoice" data-i18n="backColor">Backing colour</label><div class="back-color"><i class="chip-color" id="backSwatch" aria-hidden="true"></i><select id="backChoice" disabled><option value="" data-i18n="backingNoPalette">Open an image first</option></select><code id="backHex">—</code></div>
       <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Colour depth: 0.6 mm</span><span id="backLabel">Backing: 0.4 mm</span></div></div>
+      <div class="corner-panel">
+        <div class="panel-head"><h3 data-i18n="cornerRadius">Corner Radius</h3>
+          <div class="inline-actions"><button class="small-btn" id="radiusMax" data-i18n="cornerMax">Maximum</button><button class="small-btn" id="radiusReset" data-i18n="cornerReset">Reset</button></div>
+        </div>
+        <label class="check"><input type="checkbox" id="cornersLinked" checked> <span data-i18n="cornerLink">Link all four corners</span></label>
+        <div id="radiusControls"></div>
+      </div>
       <div class="two-fields frame-fields">
         <label><span data-i18n="frameWidth">Frame (mm)</span><input id="frameWidth" type="number" min="0" step="0.1" value="0"></label>
         <label><span data-i18n="frameColor">Frame colour</span><select id="frameColor" disabled><option value="" data-i18n="backingNoPalette">Open an image first</option></select></label>

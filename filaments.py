@@ -36,7 +36,7 @@ def match_colors(source, target, locked, candidates):
     return result
 
 
-def adapt_colors(image, count, fixed, candidates):
+def adapt_colors(image, count, fixed, candidates, *, outline=None, inset=0):
     if type(count) is not int or not 2 <= count <= 9:
         raise UserError("detectRange")
     if not all(isinstance(row, dict) and "source" in row and "target" in row for row in fixed):
@@ -59,11 +59,17 @@ def adapt_colors(image, count, fixed, candidates):
     sample.thumbnail((64, 64), Image.Resampling.NEAREST)
     pixels = lab(np.asarray(sample))
     edge = np.zeros(pixels.shape[:2], dtype=np.float32)
+    visible = outline.coverage(sample.size, (inset, inset), border=inset)>0 if outline else None
     for axis in (0, 1):
         contrast = np.linalg.norm(np.diff(pixels, axis=axis), axis=-1)
+        if outline:
+            a,b = (visible[:-1],visible[1:]) if axis==0 else (visible[:,:-1],visible[:,1:])
+            contrast *= a & b
         first, second = (edge[:-1], edge[1:]) if axis == 0 else (edge[:, :-1], edge[:, 1:])
         np.maximum(first, contrast, out=first)
         np.maximum(second, contrast, out=second)
+    if outline:
+        edge,pixels=edge[visible],pixels[visible]
     weights = (1 + np.minimum(edge, 60) / 20).ravel()
     pixels = pixels.reshape(-1, 3)
     fixed_cost = np.full(len(pixels), np.inf)
@@ -97,7 +103,7 @@ def adapt_colors(image, count, fixed, candidates):
     return [available[i] for i in chosen]
 
 
-def filament_operation(image, data):
+def filament_operation(image, data, *, outline=None, inset=0):
     raw = data["candidates"]
     if not isinstance(raw, list) or len(raw) > 5000:
         raise UserError("invalidFilamentData")
@@ -107,7 +113,7 @@ def filament_operation(image, data):
         fixed = data["fixed"]
         if not isinstance(fixed, list):
             raise UserError("invalidFilamentData")
-        return {"colors": adapt_colors(image, data["count"], fixed, candidates)}
+        return {"colors": adapt_colors(image, data["count"], fixed, candidates, outline=outline, inset=inset)}
     if action == "match":
         return {"colors": match_colors(data["source"], data["target"], data["locked"], candidates)}
     if action == "rank":

@@ -1,6 +1,7 @@
 """Stable user-facing error codes shared by both API transports."""
 
 ERRORS = {
+    "invalidRadii": "Zadejte čtyři nezáporné poloměry rohů v milimetrech.",
     "invalidCrop": "Výřez musí ležet uvnitř původního obrázku.",
     "invalidLocalRequest": "Neplatný lokální požadavek.",
     "requestError": "Požadavek se nepodařilo zpracovat.",

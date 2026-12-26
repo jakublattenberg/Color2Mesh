@@ -75,7 +75,15 @@ After opening a file or the sample, select **Crop image** next to the project co
 
 **Apply crop** recalculates the preview, PNG and 3MF from the selected area. The longer side retains its current size in millimetres. Thickness, colour depth and a manually selected backing stay in place. Automatic colour detection uses the crop, while manual palettes, locked shades and assigned filaments are preserved. Changing the crop clears manual region and pixel edits because their coordinates belong to the previous image. Save a project first if you want to keep those edits.
 
-**Cancel** or Escape discards the selection. To remove an existing crop, choose **Restore original image** or **No crop**, then confirm. A cropped `.c2m` project includes the **full original file**, including areas outside the crop. Project format 5 also records the crop in source pixels. Versions 1–4 open without a crop and keep their stored palettes.
+**Cancel** or Escape discards the selection. To remove an existing crop, choose **Restore original image** or **No crop**, then confirm. A cropped `.c2m` project includes the **full original file**, including areas outside the crop. Project format 6 saves the crop in source pixels, all four radii and the link setting. Older projects open with square corners. Version 5 retains its crop and versions 1–4 open without one.
+
+## Corner Radius
+
+After applying a crop, enter a radius in millimetres or drag the slider in **Corner Radius**. **Maximum** sets all four radii to half the shorter side. A 100 × 100 mm square becomes a circle with a 50 mm radius. A 200 × 100 mm rectangle becomes a capsule. **Reset** sets all radii to zero and restores the rectangle with the same crop.
+
+Clear **Link all four corners** to edit each corner separately. Two neighbouring radii can add up to at most the length of their shared side. If you shrink the model, the controls reduce any oversized radii to fit.
+
+The preview updates as you drag. Automatic detection samples the visible image after you pause. Manual colours and assigned filaments are preserved. Projects with manual recolouring keep their palette so edits still match the same colours. The PNG is transparent outside the outline. The 3MF follows the same outline through the coloured regions, optional frame and backing. Thickness and colour depth stay the same.
 
 ## What's New
 
@@ -116,6 +124,7 @@ Set **Frame (mm)** and select **Frame colour** from the image palette in **Model
 | `filaments.py`, `color_distance.py` | Filament assignment, CIEDE2000 and constrained image reduction |
 | `web/data/filaments.json` | Bundled Open Filament Database subset |
 | `project.py` | Versioned project file format and validation |
+| `footprint.py`, `web/corners.js` | Physical XY outline, radius controls and preview clipping |
 | `geometry.py` | Contours, mesh validation and 3MF packaging |
 | `index.html`, `web/` | Shared browser interface and browser worker |
 | `tests/` | Unit tests and an end-to-end HTTP smoke test |

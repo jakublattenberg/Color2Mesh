@@ -9,7 +9,7 @@ async function initialize() {
  const {loadPyodide} = await import(runtimeUrl);
  const pyodide = await loadPyodide();
  await pyodide.loadPackage(['numpy', 'scipy', pillowWheel, 'shapely']);
- const modules = ['../conversion.py', '../palette.py', '../geometry.py', '../messages.py', '../project.py',
+ const modules = ['../conversion.py', '../footprint.py', '../palette.py', '../geometry.py', '../messages.py', '../project.py',
                   '../filaments.py', '../color_distance.py', 'browser-api.py'];
  pyodide.FS.mkdir('/color2mesh');
  pyodide.FS.mkdir('/color2mesh/web');

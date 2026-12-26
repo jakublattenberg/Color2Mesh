@@ -14,9 +14,11 @@ from geometry import export_3mf
 from filaments import filament_operation
 from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
+from footprint import footprint
+from palette import settings_checked
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.16.1"
+VERSION = "1.17.0"
 PUBLIC_VERSION = "v1.1-dev"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
@@ -136,6 +138,9 @@ class ConversionSession:
         names = material_names(obj.get("names", {}))
         title = PurePosixPath(source.name).stem
         response = {"image": encode_png(png), "stats": stats, "settings": settings}
+        if hasattr(regions, "unmasked"):
+            response["unmasked"] = encode_png(regions.unmasked)
+            del regions.unmasked
         if obj.get("includeOriginal"):
             response["original"] = encode_png(original_preview(image))
         response["id"] = cache_entry(self.previews, Preview(labels, colors, settings, png, names, title, regions))
@@ -151,12 +156,15 @@ class ConversionSession:
             count = obj.get("count")
             if count is not None and (not isinstance(count, int) or not 2 <= count <= 9):
                 raise UserError("detectRange")
-            return {"palette": detect(source.raster(obj.get("crop")), count, obj.get("mode", "balanced"))}
+            settings = settings_checked(obj.get("shape", {}))
+            return {"palette": detect(source.raster(obj.get("crop")), count, obj.get("mode", "balanced"),
+                                      outline=footprint(settings), inset=settings.get("frameWidth", 0))}
         if operation == "preview":
             return self.preview(cached(self.sources, obj.get("sourceId")), obj)
         if operation == "filaments":
             image = cached(self.sources, obj.get("sourceId")).raster(obj.get("crop")) if obj["action"] == "adapt" else None
-            return filament_operation(image, obj)
+            settings = settings_checked(obj.get("shape", {})) if image is not None else {}
+            return filament_operation(image, obj, outline=footprint(settings), inset=settings.get("frameWidth", 0))
         if operation == "save-project":
             source = cached(self.sources, obj.get("sourceId"))
             if isinstance(obj.get("project"), dict) and obj["project"].get("crop") is not None:

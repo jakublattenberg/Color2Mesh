@@ -113,6 +113,7 @@ function currentSettings(){
  for(const k of numericSettings)s[k]=Number($(k).value);
  s.backColor=state.backColor||'#0B0B0A';s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
  s.autoPitch=$('autoPitch').checked;s.style=$('style').value;
+ Object.assign(s,corners.settings(s.width,s.height));
  s.frameColor=state.frameColor||'#FFA000';
  if(state.paletteDistance)s.paletteDistance=state.paletteDistance;
  return s;
@@ -274,7 +275,7 @@ async function detectPalette(requested,{reset=false}={}){
  const sourceId=state.source.id, revision=state.rev, pending={};
  state.detecting=pending;busy(true,'detecting');syncControls();
  try{
-  const result=await api('palette',{sourceId,crop:state.source.crop,count,mode});
+  const result=await api('palette',{sourceId,crop:state.source.crop,count,mode,shape:currentSettings()});
   if(state.closing||sourceId!==state.source?.id||state.detecting!==pending)return;
   if(revision!==state.rev||(!reset&&requested!==$('count').value)){setColorCount(state.activeCount||'auto');return}
   if(reset){
@@ -317,7 +318,8 @@ function showImage(){
  $('empty').hidden=true;$('stage').hidden=false;
  const pixels=pixelEditing()&&pixelView?.id===state.preview.id;
  if(pixelEditing()&&!pixels)loadPixelPreview(state.preview.id);
- const data=state.mode==='original'||!state.preview?(state.source.croppedOriginal||state.source.original):pixels?pixelView.image:state.preview.image;
+ corners.clip();
+ const data=state.mode==='original'||!state.preview?(state.source.croppedOriginal||state.source.original):pixels?pixelView.image:state.preview.unmasked||state.preview.image;
  const img=$('previewImage');const src='data:image/png;base64,'+data;if(img.src!==src)img.src=src;else fitImage();
  img.classList.toggle('pixel-preview',pixels);
  for(const [mode,id] of [['processed','processedTab'],['original','originalTab']]){
@@ -465,9 +467,11 @@ $('previewImage').onclick=event=>{
  const y=(event.clientY-rect.top-(rect.height-height)/2)/height;
  if(x<0||x>=1||y<0||y>=1)return;
  const {settings,stats}=state.preview;
+ if(!corners.contains(x,y,settings))return;
  if(stats.frame){
   const [horizontal,vertical]=stats.frame.width;
-  if(Math.min(x,1-x)*settings.width<horizontal||Math.min(y,1-y)*settings.height<vertical){
+  if(!corners.contains(x,y,settings,settings.frameWidth)||
+     Math.min(x,1-x)*settings.width<horizontal||Math.min(y,1-y)*settings.height<vertical){
    toast('frameEditHint');return;
   }
  }
@@ -496,6 +500,7 @@ function syncControls(){
 }
 function markDirty(){
  if(state.closing)return;
+ corners.sync();corners.clip();
  if(pixelDraft.length)manualPixelRefresh=true;
  resetSelection();state.dirty=true;state.rev++;syncControls();renderDiagram();
  clearTimeout(state.timer);if(!state.source||state.exporting||state.painting||pixelRefreshPending())return;
@@ -512,7 +517,13 @@ async function updatePreview(paint=null,manual=false){
  if(editing){state.painting=true;syncControls()}
  busy(true,paint?'recoloring':'creatingRegions');showMessage('exportStatus','preparingPreview');
  try{
-  const request={sourceId,crop:state.source.crop,sourcePalette:state.rows.map(r=>r.source),targetPalette:state.rows.map(r=>r.target),settings,names:filamentNames()};
+  const previous=state.preview?.settings;
+  const shapeChanged=previous && outlineKey(settings)!==outlineKey(previous);
+  // Region and pixel edits refer to exact palette colours. Keep their mapping while reshaping.
+  const rows=shapeChanged&&!state.edits.length&&!pixelDraft.length?
+   await cropPalette(state.source.crop,settings):state.rows;
+  if(state.closing||rev!==state.rev||sourceId!==state.source?.id)return;
+  const request={sourceId,crop:state.source.crop,sourcePalette:rows.map(r=>r.source),targetPalette:rows.map(r=>r.target),settings,names:filamentNames(rows)};
   const edits=editsForPreview();
   if(edits.length||paint)request.regionEdits=edits;
   if(paint)request.paint=paint;
@@ -520,6 +531,10 @@ async function updatePreview(paint=null,manual=false){
   if(state.closing||sourceId!==state.source?.id)return;
   if(paint)state.edits=result.stats.recolor.edits;
   if(rev!==state.rev)return;
+  if(rows!==state.rows){
+   state.rows=rows;state.backColor=settings.backColor;state.frameColor=settings.frameColor;
+   paletteRows();
+  }
   if(applyDraft){state.edits=result.stats.recolor?.edits||[];clearPixelDraft()}
   resetSelection();state.preview=result;state.dirty=false;state.verified=false;showImage();renderStats(result);
   showMessage('exportStatus','previewValidated');
@@ -584,16 +599,21 @@ function paletteRowsFor(colors,locked,count){
   source:color,target:color,label:labelByColor[color]||'colorName',number:locked.length+index+1
  }))];
 }
+function outlineKey(settings){
+ const radii=settings.cornerRadii;
+ if(!radii?.some(Boolean))return '';
+ return JSON.stringify([settings.width,settings.height,settings.frameWidth,...radii]);
+}
 async function cropPalette(crop,settings){
  // Automatic detection may only replace generated colours, never user assignments.
  if(!state.autoPalette||state.filamentBaseline||state.rows.some(r=>r.filament))return state.rows;
  const count=state.activeCount==='auto'?null:Number(state.activeCount);
  const mode=$('detectionMode').value;
- const {palette}=await api('palette',{sourceId:state.source.id,crop,count,mode});
+ const {palette}=await api('palette',{sourceId:state.source.id,crop,count,mode,shape:settings});
  const keep=state.rows.filter(row=>row.locked||
   (state.backPinned&&row.target===settings.backColor)||
   (settings.frameWidth>0&&row.target===settings.frameColor));
- const rows=paletteRowsFor(palette,keep,count??Math.max(palette.length,keep.length));
+ const rows=paletteRowsFor(palette,keep,count??Math.min(9,palette.length+keep.length));
  const colors=rows.map(row=>row.target);
  for(const key of Object.keys(paletteColorFields))settings[key]=choosePaletteColor(colors,settings[key]);
  return rows;
@@ -602,6 +622,7 @@ async function applyCrop(crop){
  const source=state.source;
  const settings=currentSettings();
  const size=modelSize(crop||source,Math.max(settings.width,settings.height));
+ Object.assign(settings,corners.settings(Number(size.width),Number(size.height)));
  settings.width=Number(size.width);settings.height=Number(size.height);
  validateSettings(settings);
  state.loading=true;syncControls();
@@ -619,7 +640,7 @@ async function applyCrop(crop){
   state.rows=rows;state.edits=[];
   if(state.filamentBaseline)state.filamentBaseline.edits=[];
   state.backColor=settings.backColor;state.frameColor=settings.frameColor;
-  $('width').value=size.width;$('height').value=size.height;
+  $('width').value=size.width;$('height').value=size.height;corners.restore(settings);
   state.preview=preview;state.mode='processed';state.zoom=1;state.dirty=false;state.verified=false;
   renderFileMeta();paletteRows();showImage();renderStats(preview);
   showMessage('exportStatus','previewValidated');
@@ -627,6 +648,7 @@ async function applyCrop(crop){
   state.loading=false;syncControls();
  }
 }
+corners.setup();
 setupCrop(applyCrop);
 setupReleases();
 function sourceName(){return state.source.demo?t('sampleFile'):state.source.name}
@@ -651,6 +673,7 @@ function restoreProject({source,project,preview}){
  $('preserveRegions').checked=view.preserveRegions??true;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]??0);
+ corners.restore(settings);
  state.frameColor=preview.settings.frameColor;
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
  $('autoPitch').checked=!!settings.autoPitch;$('style').value=settings.style||'original';syncPitch();
@@ -675,8 +698,11 @@ async function loadSource(request,demo=false,project=false){
   if(state.closing)return;
   if(project){restoreProject(result);return}
   const mode=$('detectionMode').value;
-  const {palette}=mode!=='balanced'&&$('filamentMode').value==='auto'?
-   await api('palette',{sourceId:result.id,mode}):result;
+  const size=modelSize(result,Number($('width').defaultValue));
+  const shape={...currentSettings(),width:Number(size.width),height:Number(size.height),
+   ...corners.settings(Number(size.width),Number(size.height))};
+  const {palette}=shape.cornerRadii.some(Boolean)||(mode!=='balanced'&&$('filamentMode').value==='auto')?
+   await api('palette',{sourceId:result.id,mode,shape}):result;
   if(state.closing)return;
   resetSelection();clearPixelDraft();
   state.backPinned=false;
@@ -684,9 +710,8 @@ async function loadSource(request,demo=false,project=false){
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
   renderFileMeta();setColorCount('auto');setAppliedPreset('');
-  const size=modelSize(result,Number($('width').defaultValue));
   $('width').value=size.width;$('height').value=size.height;
-  rowsFromPalette(palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
+  corners.restore(shape);rowsFromPalette(palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
   $('frameFootprint').hidden=true;$('filamentBudget').hidden=true;
   state.loading=false;markDirty();return;
  }catch(e){failed=true;toast(e)}

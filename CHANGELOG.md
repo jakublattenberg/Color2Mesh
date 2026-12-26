@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.0 · Public version v1.1 (in development)
+
+- Add linked and independent corner radii in millimetres with live preview, dimension limits, maximum and reset in both languages.
+- Apply the outline after cropping. Sample visible colours for automatic palettes and filament adaptation, preserve manual assignments and export transparent PNG corners.
+- Clip the coloured meshes, frame and backing to a common XY profile. Approximate arcs to within 0.001 mm independently of the raster grid. Keep the original rectangular export at zero.
+- Store radii and linking in project format 6. Older projects open with zero radii. Include the outline modules in the offline cache.
+
 ## 1.16.1 · Public version v1.1 (in development)
 
 - Expand the bilingual v1.0 feature overview in What’s New and organise it by task.
