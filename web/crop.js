@@ -40,6 +40,12 @@ const cropGeometry=(()=>{
 function setupCrop(apply){
  const dialog=$('cropDialog'), area=$('cropArea'), image=$('cropImage'), box=$('cropBox'), mode=$('cropMode');
  let bounds,rect,gesture;
+ // Reflect both ways. Store rectangles in full, original pixel coordinates.
+ function reflected(area){
+  if(!area)return null;
+  return {...area,x:state.flipX?bounds.width-area.x-area.width:area.x,
+                  y:state.flipY?bounds.height-area.y-area.height:area.y};
+ }
  const ratio=()=>mode.value.includes(':')?mode.value.split(':').map(Number):null;
  for(const edge of ['nw','n','ne','e','se','s','sw','w']){
   const grip=document.createElement('span');
@@ -62,7 +68,7 @@ function setupCrop(apply){
   $('cropStage').style.height=bounds.height*scale+'px';
  }
  function unchanged(){
-  const previous=state.source.crop||bounds;
+  const previous=reflected(state.source.crop)||bounds;
   return Object.keys(bounds).every(key=>previous[key]===rect[key]);
  }
  function restore(){
@@ -75,7 +81,8 @@ function setupCrop(apply){
   const source=state.source;
   if(!source||$('crop').disabled)return;
   bounds={x:0,y:0,width:source.width,height:source.height};
-  rect={...(source.crop||bounds)};
+  rect=reflected(source.crop||bounds);
+  showFlips(image);
   mode.value=source.crop?(source.crop.aspect||'free'):'none';
   image.src='data:image/png;base64,'+source.original;
   $('cropError').textContent='';
@@ -122,7 +129,7 @@ function setupCrop(apply){
  $('cropCancel').onclick=()=>dialog.close();
  $('cropConfirm').onclick=async()=>{
   const full=rect.width===bounds.width&&rect.height===bounds.height;
-  const crop=full?null:{...rect};
+  const crop=full?null:reflected(rect);
   if(crop&&ratio())crop.aspect=mode.value;
   if(unchanged()){
    state.source.crop=crop;

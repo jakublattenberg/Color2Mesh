@@ -13,13 +13,13 @@ from PIL import Image
 from geometry import export_3mf
 from filaments import filament_operation
 from messages import UserError
-from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
+from palette import (RegionSelection, detect, load_image, orient, original_preview,
+                     png_bytes, preview_data, settings_checked, source_point)
 from footprint import footprint
 from masks import usable_alpha
-from palette import settings_checked
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.18.2"
+VERSION = "1.19.1"
 PUBLIC_VERSION = "v1.1-dev"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
@@ -126,7 +126,7 @@ class ConversionSession:
         source = source_from_bytes(original, name)
         preview = self.preview(source, {
             "crop": project.get("crop"), "includeOriginal": bool(project.get("crop")),
-            "sourcePalette": [row["source"] for row in project["palette"]],
+            "sourcePalette": [None if row.get("manual") else row["source"] for row in project["palette"]],
             "targetPalette": [row["target"] for row in project["palette"]],
             "names": {row["target"]: row["name"] for row in project["palette"] if row.get("name")},
             "settings": project["settings"],
@@ -189,17 +189,23 @@ class ConversionSession:
             return Download(save_project(obj["project"], original, source.name), "application/zip")
         if operation == "select-regions":
             preview = cached(self.previews, obj.get("previewId"))
-            selection, overlay = preview.regions.toggle(obj.get("selection", []), obj["point"])
+            point=source_point(obj["point"],preview.settings)
+            selection, overlay = preview.regions.toggle(obj.get("selection", []), point)
+            if overlay and (preview.settings.get("flipX") or preview.settings.get("flipY")):
+                overlay=Image.fromarray(orient(np.asarray(overlay),preview.settings))
             if overlay and preview.outline is not None:
                 overlay = preview.outline.render(overlay,overlay=True)[0]
             return {"selection": selection, "overlay": encode_png(png_bytes(overlay)) if overlay else None}
         if operation == "pixel-preview":
             preview = cached(self.previews, obj.get("previewId"))
             pixels=preview.regions.pixel_preview
-            if preview.outline is not None:
+            if preview.outline is not None or preview.settings.get("flipX") or preview.settings.get("flipY"):
                 import io
                 with Image.open(io.BytesIO(pixels)) as image:
-                    return {"image": encode_png(png_bytes(preview.outline.render(image)[0]))}
+                    image=Image.fromarray(orient(np.asarray(image),preview.settings))
+                    if preview.outline is not None:
+                        image=preview.outline.render(image)[0]
+                    return {"image": encode_png(png_bytes(image))}
             return {"image": encode_png(pixels)}
         if operation == "export":
             preview = cached(self.previews, obj.get("previewId"))

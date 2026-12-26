@@ -260,7 +260,7 @@ const filamentUI = (() => {
   const available = records.size > 0;
   const count = targetColorCount();
   const canPreserve = !automatic && !!state.source &&
-   ($('count').value === 'auto' || count === uniqueTargets().length);
+   ($('count').value === 'auto' || count === new Set(state.rows.filter(row=>!row.manual).map(row=>row.target)).size);
   $('preserveRegionsOption').hidden = !canPreserve;
   $('preserveRegions').disabled = blocked;
   $('detectColors').disabled = blocked || (!automatic && !available);
@@ -289,13 +289,7 @@ const filamentUI = (() => {
    while (mapping.has(last)) last = mapping.get(last);
    mapping.set(last, first);
   }
-  const lookup = color => mapping.get(color) || color;
-  return edits.map(edit => {
-   const result = {...edit, to:lookup(edit.to)};
-   if (edit.mode === 'merge') result.regions = edit.regions.map(region => ({...region, from:lookup(region.from)}));
-   else result.from = lookup(edit.from);
-   return result;
-  });
+  return mapEditColors(edits, color => mapping.get(color) || color);
  }
 
  function baseline() {
@@ -323,7 +317,7 @@ const filamentUI = (() => {
  function originalEdits(previous) {
   const rows = state.rows;
   const original = previous.palette;
-  const sameSources = rows.length === original.length && rows.every((row,i) => row.source === original[i].source);
+  const sameSources = rows.length === original.length && rows.every((row,i) => (row.manual && original[i].manual) || row.source === original[i].source);
   const mapping = new Map(rows.map((row,i) => [row.target, original[i]?.target]));
   const inverse = new Map(original.map((row,i) => [row.target, rows[i]?.target]));
   const sameGroups = rows.every((row,i) => mapping.get(row.target) === original[i]?.target) &&
@@ -394,7 +388,7 @@ const filamentUI = (() => {
     const remaining = colors.map(color => assigned({source:color}, records.get(color)));
     const updated = [];
     for (const row of rows) {
-     if (row.locked) updated.push(row);
+     if (row.locked) updated.push(activateRow(row));
      else if (remaining.length) updated.push(remaining.shift());
     }
     setColorCount($('count').value);
@@ -428,7 +422,14 @@ const filamentUI = (() => {
    status('filamentStatus', 'filamentGroupLocked');
    return;
   }
-  replaceTargets(state.rows.map(other => other.target === row.target ? assigned(other, item) : other));
+  if (row.manual && !hasReferences(row.target) && !state.rows.some(other=>other!==row&&other.target===row.target)) {
+   baseline();
+   Object.assign(row, assigned(row,item));
+   paletteRows();
+   paletteOnly();
+  } else {
+   replaceTargets(state.rows.map(other => other.target === row.target ? assigned(other, item) : other));
+  }
   setAppliedPreset('');
   status('filamentStatus', 'filamentMatched');
  }
@@ -441,7 +442,8 @@ const filamentUI = (() => {
    const row = state.rows.find(row=>row.target===state[key]);
    state[key] = previous.palette.find(previousRow=>previousRow.source===row?.source)?.target || state[key];
   }
-  if ($('count').value !== 'auto' && previous.palette.length >= 2) setColorCount(String(previous.palette.length));
+  const restoredCount = previous.palette.filter(row=>!row.manual).length;
+  if ($('count').value !== 'auto' && restoredCount >= 2) setColorCount(String(restoredCount));
   state.filamentBaseline = null;
   state.paletteDistance = previous.distance;
   updateRows(previous.palette, edits);
@@ -505,7 +507,11 @@ const filamentUI = (() => {
    const checkbox = document.createElement('input');
    checkbox.type = 'checkbox';
    checkbox.checked = !!row.locked;
-   checkbox.onchange = () => {if (!working) row.locked = checkbox.checked; else checkbox.checked = !!row.locked};
+   checkbox.onchange = () => {
+    if (working) {checkbox.checked=!!row.locked;return}
+    row.locked=checkbox.checked;
+    if (row.manual) paletteRows();
+   };
    lock.append(checkbox, ' ' + t('filamentLock'));
    const select = document.createElement('select');
    select.setAttribute('aria-label', t('chooseFilament'));

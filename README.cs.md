@@ -66,11 +66,24 @@ Obě zkratky využívají [službu Printables](https://slicer.printables.com/dev
 
 ## Ořez obrázku
 
-Po načtení obrázku nebo ukázky vyberte vedle tlačítek projektu **Oříznout obrázek**. Editor vždy ukáže celý originál. Zvolte **Volný ořez** nebo poměr 1:1, 2:3, 3:4, 4:5, 9:16, 3:2, 4:3, 5:4 či 16:9. Tažením výřez posunete, za rohy a hrany změníte velikost. Šipky posouvají výřez, Alt + šipky upravují velikost a Shift zvětšuje krok. Rozměry jsou v pixelech původního obrázku.
+Po načtení obrázku nebo ukázky klikněte vedle tlačítek projektu na ikonu dvou překřížených rohů **Oříznout obrázek**. Editor vždy ukáže celý originál. Zvolte **Volný ořez** nebo poměr 1:1, 2:3, 3:4, 4:5, 9:16, 3:2, 4:3, 5:4 či 16:9. Tažením výřez posunete, za rohy a hrany změníte velikost. Šipky posouvají výřez, Alt + šipky upravují velikost a Shift zvětšuje krok. Rozměry jsou v pixelech původního obrázku.
 
 Po stisknutí **Potvrdit** se z výřezu přepočítá náhled i podklady pro PNG a 3MF. Delší strana si zachová aktuální rozměr v milimetrech. Tloušťka, hloubka probarvení a ručně vybraná barva podkladu zůstanou zachované. Automatická detekce vychází z výřezu, ruční palety, zamčené odstíny a přiřazené filamenty se zachovají. Změnou výřezu se odstraní ruční úpravy oblastí a pixelů, protože jejich souřadnice platily pro předchozí obraz. Pokud je chcete uchovat, uložte si předem projekt.
 
-**Zrušit** nebo Escape zahodí rozepsanou změnu. Pro odstranění ořezu zvolte **Obnovit původní obrázek** nebo **Bez ořezu** a potvrďte. Projekt `.c2m` obsahuje **celý původní soubor** včetně částí mimo výřez. Formát projektu 7 ukládá souřadnice výřezu ve zdrojových pixelech, poloměry i stav propojení rohů. Projekty z verze 6 zachovají poloměry rohů. Verze 5 zachová výřez, verze 1–4 se otevřou bez ořezu.
+**Zrušit** nebo Escape zahodí rozepsanou změnu. Pro odstranění ořezu zvolte **Obnovit původní obrázek** nebo **Bez ořezu** a potvrďte. Projekt `.c2m` obsahuje **celý původní soubor** včetně částí mimo výřez. Formát projektu 8 ukládá také obě překlopení, ručně přidané barvy, zvolený i použitý počet barev, obrys, poloměry i stav propojení rohů. Starší projekty se otevřou bez překlopení a s původním přiřazením barev. Projekty z verze 6 zachovají poloměry rohů. Verze 5 zachová výřez, verze 1–4 se otevřou bez ořezu.
+
+## Překlopení motivu
+
+Vedle ořezu zvolte **Překlopit vodorovně** nebo **Překlopit svisle**. Opakovaným stiskem vypnete příslušný směr. Oba směry lze kombinovat. Při dalším otevření ořezu uvidíte celý obrázek ve zvolené orientaci a vybrané stejné pixely. Zrušení dialogu ponechá potvrzený výřez.
+
+S motivem se překlopí průhlednost i ruční úpravy. Původní soubor, rozměry modelu, nezávislé poloměry rohů a přiřazení filamentů zůstanou zachované. Náhled výsledku, PNG i oba způsoby exportu 3MF používají stejnou orientaci.
+
+## Přidání barvy bez změny obrázku
+
+1. Po obarvení čtyřmi barvami klikněte na **＋ Přidat barvu**. Pátý řádek má označení **Ruční**. Zadejte název, HEX nebo vyberte filament. Obrázek dál používá původní čtyři zdrojové barvy i po změně rozměrů.
+2. Další barvou můžete upravit pixely, přebarvit nebo sloučit oblasti, vytvořit podklad, rámeček nebo odsazení obrysu. Výplň otvorů používá odstín podkladu. Přehled materiálů ukazuje využití jednotlivých barev. Nepoužité odstíny nezabírají místo v 3MF.
+3. Chcete-li pátý odstín zahrnout do detekce, uzamkněte ho kliknutím na **Ruční**, vyberte **5 barev** a klikněte na **Použít obarvení**. Při párování filamentů vypněte pro nový výpočet oblastí volbu **Zachovat stávající oblasti a přebarvení**. Nová redukce může nahradit odemčené řádky.
+4. Nepoužitý řádek odstraníte tlačítkem **×**. Nejprve jej odemkněte. Aplikace chrání barvy potřebné pro obrázek, geometrii nebo historii úprav. Paleta pojme až devět řádků včetně nepoužitých. Shodné cílové HEX sdílejí jeden materiál.
 
 ## Obrys modelu
 
@@ -84,7 +97,7 @@ Volba **Obrys modelu** určuje půdorys výtisku. **Obdélník** zachová původ
 4. **Vyhlazení obrysu** (0–100) zjemní schody na hranách. Nula zachová původní obrys. **Minimální plocha objektu** odstraní samostatné ostrůvky podle plochy v mm². Volba **Pouze největší objekt** ponechá největší souvislou část. Pro čištění barevných oblastí uvnitř motivu slouží samostatná volba.
 5. Volba **Zachovat vnitřní otvory** vytvoří skutečné průchozí otvory. Po vypnutí se vyplní barvou podkladu. Rámeček, barevné vrstvy i podklad kopírují stejný obrys. Výsledný tvar se projeví v PNG i 3MF. Více oddělených částí může při tisku vyžadovat samostatnou manipulaci.
 
-Automatická detekce vybírá barvy z viditelné části motivu. Odsazení využívá stávající paletu. Ruční přebarvení, uzamčené barvy i přiřazené filamenty se zachovají. Projekt uloží původní obrázek, výřez i nastavení obrysu. Formát 7 otevírá také starší projekty s obdélníkem nebo uloženými poloměry rohů.
+Automatická detekce vybírá barvy z viditelné části motivu. Odsazení využívá stávající paletu. Ruční přebarvení, uzamčené barvy i přiřazené filamenty se zachovají. Projekt uloží původní obrázek, výřez i nastavení obrysu. Formát 8 otevírá také starší projekty s obdélníkem nebo uloženými poloměry rohů.
 
 Aplikace vzorkuje obrys do 1400 pixelů na delší straně a zpracovává ho v milimetrech. Velmi drobné detaily mohou po změně měřítka, odsazení či vyhlazení zaniknout. Náhled a výsledné rozměry odpovídají vnějším hranicím hotového modelu. Tenké prvky zkontrolujte ve sliceru.
 

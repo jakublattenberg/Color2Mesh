@@ -11,7 +11,7 @@ MAX_UPLOAD = 35 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
 MAX_PROJECT_UPLOAD = MAX_UPLOAD + MAX_MANIFEST + 4096
 FORMAT = "Color2Mesh"
-VERSION = 7
+VERSION = 8
 MANIFEST = "project.json"
 IMAGE = "source-image"
 PALETTE_LABELS = {"white", "black", "bloodRed", "skin", "grey", "colorName"}
@@ -50,10 +50,11 @@ def checked_palette(rows):
             if type(number) is not int or not 1 <= number <= 9:
                 raise UserError("invalidProject")
             entry["number"] = number
-        if "locked" in row:
-            if type(row["locked"]) is not bool:
-                raise UserError("invalidProject")
-            entry["locked"] = row["locked"]
+        for field in ("locked","manual"):
+            if field in row:
+                if type(row[field]) is not bool:
+                    raise UserError("invalidProject")
+                entry[field] = row[field]
         if "filament" in row:
             filament = row["filament"]
             if not isinstance(filament, dict) or valid_color(filament["hex"]) != entry["target"]:
@@ -66,6 +67,8 @@ def checked_palette(rows):
             entry["filament"] = {key: filament[key][:350 if key == "source" else 150] for key in fields}
             entry["filament"]["hex"] = entry["target"]
         result.append(entry)
+    if all(row.get("manual") for row in result):
+        raise UserError("paletteRange")
     return result
 
 
@@ -102,6 +105,10 @@ def checked_view(view):
             if type(view[field]) is not bool:
                 raise UserError("invalidProject")
             result[field] = view[field]
+    if "appliedCount" in view:
+        if view["appliedCount"] not in VIEW_CHOICES["count"]:
+            raise UserError("invalidProject")
+        result["appliedCount"] = view["appliedCount"]
     if "detectionMode" in view:
         mode = view["detectionMode"]
         if mode not in DETECTION_MODES:

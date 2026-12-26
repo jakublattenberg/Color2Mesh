@@ -188,6 +188,11 @@ def cleanup(labels,min_pixels):
 
 def settings_checked(s):
     out={}
+    for axis in ("flipX","flipY"):
+        if axis in s:
+            if type(s[axis]) is not bool:
+                raise UserError("invalidProject")
+            out[axis]=s[axis]
     auto_pitch = s.get('autoPitch', False)
     if not isinstance(auto_pitch, bool):
         raise UserError("autoPitchBoolean")
@@ -376,6 +381,22 @@ def pick_cell(labels, x, y, smooth, refined=None):
         return (row-2)//scale, (col-2)//scale
     return base_row, base_col
 
+def orient(array, settings):
+    """Reflect XY cells from the canonical crop. This operation is its own inverse."""
+    return array[::(-1 if settings.get("flipY") else 1), ::(-1 if settings.get("flipX") else 1)]
+
+
+def source_point(point, settings):
+    """New clicks are in view space. Saved seeds always belong to the unflipped crop."""
+    x,y = edit_position(point)
+    # The click domain is half open. Its first pixel must map to the last one.
+    def reverse(value):
+        return math.nextafter(1-value,0.0)
+
+    return dict(point, x=reverse(x) if settings.get("flipX") else x,
+                y=reverse(y) if settings.get("flipY") else y)
+
+
 class RegionSelection:
     """Editable components behind one immutable material preview."""
 
@@ -522,8 +543,13 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     s=settings_checked(s)
     shape=footprint(s,im)
     masked=hasattr(shape, "outer")
-    src=list(map(valid_color,source_palette));target=list(map(valid_color,target_palette))
-    if len(src)!=len(target) or not 1<=len(src)<=9:raise UserError("paletteRange")
+    # Null sources are material-only rows. They can paint pixels or form geometry,
+    # but must never compete for the nearest source colour, even on a later resize.
+    target=list(map(valid_color,target_palette))
+    if len(source_palette)!=len(target) or not 1<=len(target)<=9:raise UserError("paletteRange")
+    sources=[(valid_color(c),i) for i,c in enumerate(source_palette) if c is not None]
+    if not sources:raise UserError("paletteRange")
+    src=[color for color,_ in sources]
     width,height=s['width'],s['height']
     # Preserve the physical aspect, never upsample past the source's native resolution.
     frame=s.get("frameWidth", 0)
@@ -547,7 +573,11 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     labels=closest(np.asarray(r),src,s.get('paletteDistance'))
     # Source colour classification and target filament colors are independent.
     unique=list(dict.fromkeys(target))
-    mapping=np.array([unique.index(c) for c in target],np.uint8)
+    assigned=np.bincount(labels.ravel(),minlength=len(src))
+    source_usage=[0]*len(target)
+    for count,(_,index) in zip(assigned,sources):
+        source_usage[index]=int(count)
+    mapping=np.array([unique.index(target[i]) for _,i in sources],np.uint8)
     labels=mapping[labels]
     if style == 'geometric':
         labels = geometric_regions(labels, len(unique))
@@ -563,6 +593,8 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
         frame_index=unique.index(frame_color)
         labels=np.pad(labels, ((fy,fy),(fx,fx)), constant_values=frame_index)
     recolor = None
+    if paint is not None and paint.get("mode")!="merge":
+        paint=source_point(paint,s)
     if region_edits is not None or paint is not None:
         recolor = apply_region_edits(labels, unique, [] if region_edits is None else region_edits,
                                      paint, s.get('smooth', False))
@@ -570,7 +602,13 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
             labels[:fy,:]=labels[-fy:,:]=frame_index
             labels[:,:fx]=labels[:,-fx:]=frame_index
     regions = RegionSelection(labels, unique, s.get("smooth", False))
+    # Resolve asymmetric diagonal junctions in source space too. Flipping before
+    # classification, cleanup or corner repair would change colour assignments.
     labels,corners=resolve_corners(labels)
+    if s.get("flipX") or s.get("flipY"):
+        labels=orient(labels,s)
+        if masked:
+            shape.reflect(s)
     active=sorted(np.unique(labels).tolist())
     if masked:
         for color in shape.regions:
@@ -633,6 +671,14 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     if base>0 and s['backColor'] not in unique:
         stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True,"backingOnly":True})
     info = {"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}
+    info["sourceUsage"]=source_usage
+    info["imageColors"]=[unique[i] for i in np.unique(labels[weights] if masked else labels)]
+    info["geometryRoles"]=shape.roles if masked else {}
+    if frame:
+        # The frame is geometry, not part of the converted image.
+        scale=labels.shape[0]//h
+        inner=labels[fy*scale:-fy*scale,fx*scale:-fx*scale]
+        info["imageColors"]=[unique[i] for i in np.unique(inner)]
     if masked:
         info["outline"]={"size":list(shape.size),"viewport":list(view),
                          "objects":len(list(shape.outer.geoms)) if hasattr(shape.outer,"geoms") else 1}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.19.1 · Public version v1.1 (in development)
+
+- Use a conventional crop icon alongside the two flip buttons, with matching outlines and localised tooltips.
+
+## 1.19.0 · Public version v1.1 (in development)
+
+- Flip the confirmed crop horizontally and vertically. Keep the original file, palette, edit history and model-space corner radii. Reflect the alpha outline and its cut-outs with the artwork.
+- Add material-only rows for painting and geometry without reclassifying the image. Keep the detection count independent, lock a shade for the next reduction, protect referenced colours and show material roles.
+- Save orientation, manual rows and colour counts in project format 8. Continue reading versions 1–7. Refresh the offline application cache.
+
 ## 1.18.2 · Public version v1.1 (in development)
 
 - Simplify the EasyPrint dialog after successful import testing. Remove the separate EasyPrint download and the colour warning. Keep standard local export and the download fallback after a failed transfer.

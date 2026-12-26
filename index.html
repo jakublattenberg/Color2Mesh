@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.18.2">v1.1-dev</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.19.1">v1.1-dev</span></div>
   <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew"><span aria-hidden="true">✦</span> <span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Quit</button></div>
 </header>
@@ -22,7 +22,17 @@
     <div class="inline-actions project-actions">
       <button class="small-btn" id="openProject" data-i18n="openProject">Open project</button>
       <button class="small-btn" id="saveProject" data-i18n="saveProject" disabled>Save project</button>
-      <button class="small-btn" id="crop" disabled aria-haspopup="dialog"><span aria-hidden="true">◩</span> <span data-i18n="cropTitle">Crop image</span></button>
+      <div class="image-tools">
+        <button class="small-btn" id="crop" type="button" disabled aria-haspopup="dialog" aria-label="Crop image" title="Crop image" data-i18n-title="cropTitle" data-i18n-aria-label="cropTitle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
+        </button>
+        <button class="small-btn flip" id="flipX" type="button" disabled aria-pressed="false" aria-label="Flip horizontally" title="Flip horizontally" data-i18n-title="flipX" data-i18n-aria-label="flipX">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20" stroke-dasharray="3 2"/><path d="M9 5v14H2zM15 5v14h7z"/></svg>
+        </button>
+        <button class="small-btn flip" id="flipY" type="button" disabled aria-pressed="false" aria-label="Flip vertically" title="Flip vertically" data-i18n-title="flipY" data-i18n-aria-label="flipY">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20" stroke-dasharray="3 2"/><path d="M5 9h14V2zM5 15h14v7z"/></svg>
+        </button>
+      </div>
       <input id="projectInput" type="file" accept=".c2m" hidden>
     </div>
     <div class="canvas-card">

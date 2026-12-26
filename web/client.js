@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name=app-token]')?.content;
-const state={source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,verified:false,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
+const state={flipX:false,flipY:false,source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,verified:false,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
 let regionSelection={regions:[],overlay:null}, selecting=false;
 let pixelView, pixelRequest;
 let pixelDraft=[], manualPixelRefresh=false;
@@ -114,6 +114,7 @@ function currentSettings(){
  s.backColor=state.backColor||'#0B0B0A';s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
  s.autoPitch=$('autoPitch').checked;s.style=$('style').value;
  Object.assign(s,corners.settings(s.width,s.height),masks.settings());
+ s.flipX=state.flipX;s.flipY=state.flipY;
  s.frameColor=state.frameColor||'#FFA000';
  if(state.paletteDistance)s.paletteDistance=state.paletteDistance;
  return s;
@@ -165,35 +166,97 @@ function renderDiagram(){
 }
 $('paletteRows').addEventListener('input',()=>{state.autoPalette=false});
 $('paletteRows').addEventListener('change',()=>{state.autoPalette=false});
+function materialRoles(colour,preview){
+ if(!preview)return [];
+ const roles=[], {settings:s,stats}=preview;
+ if(stats.imageColors?.includes(colour))roles.push('colourImage');
+ if(s.depth<s.thickness&&s.backColor===colour)roles.push('backing');
+ if(!stats.outline&&s.frameWidth>0&&s.frameColor===colour)roles.push('colourFrame');
+ for(const [role,color] of Object.entries(stats.geometryRoles||{}))if(color===colour)roles.push(role);
+ return roles;
+}
+function hasReferences(colour){
+ const referenced=edit=>edit.to===colour||edit.from===colour||edit.regions?.some(r=>r.from===colour);
+ const s=currentSettings();
+ return materialRoles(colour,state.preview).length||
+  (s.frameWidth>0&&s.frameColor===colour)||
+  (s.outlineType==='alpha'&&s.outlineOffset>0&&s.offsetColor===colour)||
+  (s.backColor===colour&&(s.depth<s.thickness||(s.outlineType==='alpha'&&!s.preserveHoles)))||
+  editsForPreview().some(referenced)||regionSelection.regions.some(r=>r.from===colour);
+}
+function removeRow(row){
+ const i=state.rows.indexOf(row);
+ if(i<0||state.dirty||state.loading||state.painting||state.exporting||state.detecting)return;
+ if(!row.manual&&state.rows.filter(r=>!r.manual).length<2){toast('keepOne');return}
+ if(row.locked||state.preview.stats.sourceUsage[i]||
+    (!state.rows.some(r=>r!==row&&r.target===row.target)&&hasReferences(row.target))){
+  toast('colourInUse');return;
+ }
+ state.rows.splice(i,1);
+ if(state.filamentBaseline&&!state.filamentBaseline.adapted)state.filamentBaseline.palette.splice(i,1);
+ state.preview.stats.sourceUsage.splice(i,1);
+ state.autoPalette=false;
+ setAppliedPreset('');paletteRows();
+ paletteOnly();
+}
+function paletteOnly(){
+ // No uploaded source, preview or geometry is replaced by palette bookkeeping.
+ const stats=state.preview?.stats;
+ if(stats){
+  while(stats.sourceUsage.length<state.rows.length)stats.sourceUsage.push(0);
+  renderStats(state.preview);
+ }
+ syncControls();
+}
 function paletteRows(){
  const root=$('paletteRows');root.replaceChildren();
  state.rows.forEach((row,i)=>{
   const div=document.createElement('div');div.className='palette-row';
   const src=document.createElement('input');src.type='color';src.value=row.source.toLowerCase();src.title=t('sourceColor',row.source);src.setAttribute('aria-label',t('sourceColor',i+1));
   src.addEventListener('change',()=>{row.source=cs(src.value);filamentUI.renderMatches();markDirty()});
+  const manual=document.createElement('button');
+  if(row.manual){
+   manual.type='button';manual.className='manual-source';manual.title=t('manualOnlyHint');
+   manual.textContent=t(row.locked?'manualLocked':'manualOnly');
+   manual.setAttribute('aria-pressed',String(!!row.locked));
+   manual.setAttribute('aria-label',t('useManual',rowName(row)||row.target));
+   manual.onclick=()=>{
+    if(state.detecting||state.loading||state.painting||state.exporting)return;
+    row.locked=!row.locked;paletteRows();
+   };
+  }
   const target=document.createElement('input');target.type='color';target.value=row.target.toLowerCase();target.title=t('filamentColor',row.target);target.setAttribute('aria-label',t('filamentColor',i+1));
   target.addEventListener('change',()=>{
    const previous=row.target;
+   const used=hasReferences(previous)&&!state.rows.some(r=>r!==row&&r.target===previous);
    row.target=cs(target.value);delete row.filament;
+   if(row.manual)row.source=row.target;
    if(!uniqueTargets().includes(previous)){
     for(const key of Object.keys(paletteColorFields))if(state[key]===previous)state[key]=row.target;
+    if(used){
+     const replace=color=>color===previous?row.target:color;
+     state.edits=mapEditColors(state.edits,replace);
+     pixelDraft=mapEditColors(pixelDraft,replace);
+    }
    }
-   $('paletteCount').textContent=plural('colors',uniqueTargets().length);
-   refreshPaletteChoices();refreshPaintTargets();filamentUI.renderMatches();markDirty();
+   $('paletteCount').textContent=plural('colors',state.rows.length);
+   refreshPaletteChoices();refreshPaintTargets();filamentUI.renderMatches();
+   if(row.manual&&!used)paletteOnly();
+   else markDirty();
   });
   const name=document.createElement('input');name.type='text';name.value=rowName(row);name.maxLength=70;name.placeholder=t('name');name.setAttribute('aria-label',t('filamentName',i+1));
-  name.addEventListener('input',()=>{row.name=name.value;refreshPaletteChoices();refreshPaintTargets();markDirty()});
-  const del=document.createElement('button');del.className='remove';del.textContent='×';del.title=t('remove');del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length<=2;
-  del.onclick=()=>{state.autoPalette=false;state.rows.splice(i,1);setColorCount('auto');setAppliedPreset('');paletteRows();markDirty()};
-  div.append(src,target,name,del);root.append(div);
+  name.addEventListener('input',()=>{row.name=name.value;refreshPaletteChoices();refreshPaintTargets();paletteOnly()});
+  const del=document.createElement('button');del.className='remove';del.textContent='×';del.title=t('remove');del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length===1||!!row.locked;
+  del.onclick=()=>removeRow(row);
+  div.append(row.manual?manual:src,target,name,del);root.append(div);
  });
  if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent=t('paletteEmpty');root.append(p)}
- $('paletteCount').textContent=plural('colors',uniqueTargets().length);$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
+ $('paletteCount').textContent=plural('colors',state.rows.length);$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
  refreshPaletteChoices();refreshPaintTargets();renderDiagram();filamentUI.renderMatches();
 }
 function resetFilamentPalette(){state.paletteDistance=null;state.filamentBaseline=null}
 function setColorCount(value){$('count').value=value;state.activeCount=value}
-function targetColorCount(){return $('count').value==='auto'?Math.max(2,state.rows.length):Number($('count').value)}
+function targetColorCount(){return $('count').value==='auto'?Math.max(2,state.rows.filter(row=>!row.manual||row.locked).length):Number($('count').value)}
 function rowsFromPalette(colors,locked=[],count=9){
  resetFilamentPalette();
  state.autoPalette=true;
@@ -256,10 +319,19 @@ $('applyPalette').onclick=()=>{
  setAppliedPreset(p);setColorCount(String(cols.length));paletteRows();markDirty();
 };
 $('addColor').onclick=()=>{
- if(state.rows.length>=9)return;
- const candidate=['#FFFFFF','#000000','#FBBB8B','#880203','#888686','#3366AA','#DD9444','#225533','#AA3388'].find(c=>!state.rows.some(r=>r.source===c))||'#404040';
+ if($('addColor').disabled||state.rows.length>=9)return;
+ const used=new Set(state.rows.flatMap(row=>[row.source,row.target]));
+ let candidate=['#FFFFFF','#000000','#FBBB8B','#880203','#888686','#3366AA','#DD9444','#225533','#AA3388'].find(c=>!used.has(c));
+ for(let n=1;!candidate;n++){
+  const color='#'+n.toString(16).padStart(6,'0').toUpperCase();
+  if(!used.has(color))candidate=color;
+ }
  state.autoPalette=false;
- state.rows.push({source:candidate,target:candidate,label:'colorName',number:state.rows.length+1});setAppliedPreset('');setColorCount('auto');paletteRows();markDirty();
+ const number=Array.from({length:9},(_,i)=>i+1).find(n=>!state.rows.some(r=>r.number===n));
+ const row={manual:true,source:candidate,target:candidate,label:'colorName',number};
+ state.rows.push(row);
+ if(state.filamentBaseline&&!state.filamentBaseline.adapted)state.filamentBaseline.palette.push({...row});
+ setAppliedPreset('');paletteRows();paletteOnly();
 };
 $('count').onchange=()=>filamentUI.sync();
 function renderDetectionHelp(){
@@ -286,7 +358,7 @@ async function detectPalette(requested,{reset=false}={}){
    filamentUI.setMode('auto');
   }
   setColorCount(requested);setAppliedPreset('');
-  rowsFromPalette(result.palette,locked,count??Math.max(result.palette.length,locked.length));
+  rowsFromPalette(result.palette,locked.map(activateRow),count??Math.max(result.palette.length,locked.length));
   markDirty();
   return true;
  }catch(e){
@@ -303,6 +375,14 @@ function pixelEditing(){
 }
 function pixelRefreshPending(){return manualPixelRefresh||pixelDraft.length>0}
 function clearPixelDraft(){pixelDraft=[];manualPixelRefresh=false}
+function mapEditColors(edits,lookup){
+ return edits.map(edit=>{
+  const mapped={...edit,to:lookup(edit.to)};
+  if(edit.mode==='merge')mapped.regions=edit.regions.map(region=>({...region,from:lookup(region.from)}));
+  else mapped.from=lookup(edit.from);
+  return mapped;
+ });
+}
 function editsForPreview(){return [...state.edits,...pixelDraft]}
 async function loadPixelPreview(id){
  if(pixelRequest===id)return;
@@ -313,6 +393,27 @@ async function loadPixelPreview(id){
  }catch(error){if(pixelEditing()&&state.preview?.id===id)toast(error)}
  finally{if(pixelRequest===id)pixelRequest=null}
 }
+const flipAxes=['flipX','flipY'];
+function showFlips(image,original=true){
+ image.classList.toggle('flip-x',original&&state.flipX);
+ image.classList.toggle('flip-y',original&&state.flipY);
+}
+function restoreFlips(settings={}){
+ for(const axis of flipAxes){
+  state[axis]=!!settings[axis];
+  $(axis).setAttribute('aria-pressed',String(state[axis]));
+ }
+}
+for(const axis of flipAxes)$(axis).onclick=()=>{
+ state[axis]=!state[axis];
+ $(axis).setAttribute('aria-pressed',String(state[axis]));
+ // Commit queued pixels once in their source grid when changing orientation.
+ const pending=pixelRefreshPending();
+ markDirty();
+ clearTimeout(state.timer);
+ if(state.mode==='original')showImage();
+ updatePreview(null,pending);
+};
 function showImage(){
  if(!state.source){$('empty').hidden=false;$('stage').hidden=true;return}
  $('empty').hidden=true;$('stage').hidden=false;
@@ -322,6 +423,7 @@ function showImage(){
  corners.clip();
  const data=state.mode==='original'||!state.preview?(state.preview?.alphaOriginal||state.source.croppedOriginal||state.source.original):pixels?pixelView.image:state.preview.unmasked||state.preview.image;
  const img=$('previewImage');const src='data:image/png;base64,'+data;if(img.src!==src)img.src=src;else fitImage();
+ showFlips(img,state.mode==='original'||!state.preview);
  img.classList.toggle('pixel-preview',pixels);
  for(const [mode,id] of [['processed','processedTab'],['original','originalTab']]){
   const active=state.mode===mode;
@@ -378,7 +480,9 @@ function paintPixel(x,y,target){
  const before='#'+[...rgba.slice(0,3)].map(channel=>channel.toString(16).padStart(2,'0')).join('').toUpperCase();
  if(before===target)return;
  ctx.fillStyle=target;ctx.fillRect(col,row,1,1);
- pixelDraft.push({x:(col+.5)/w,y:(row+.5)/h,from:before,to:target,mode:'pixel',grid:[w,h]});
+ // Save seeds in the same source-relative coordinates as region and merge edits.
+ const {flipX,flipY}=state.preview.settings;
+ pixelDraft.push({x:((flipX?w-1-col:col)+.5)/w,y:((flipY?h-1-row:row)+.5)/h,from:before,to:target,mode:'pixel',grid:[w,h]});
  syncControls();
 }
 function syncPaintControls(){
@@ -434,7 +538,8 @@ $('paintUndo').onclick=()=>{
  if(pixelDraft.length){
   const {x,y,from,grid:[w,h]}=pixelDraft.pop();
   const ctx=$('pixelDraft').getContext('2d');
-  ctx.fillStyle=from;ctx.fillRect(Math.floor(x*w),Math.floor(y*h),1,1);
+  const {flipX,flipY}=state.preview.settings;
+  ctx.fillStyle=from;ctx.fillRect(Math.floor((flipX?1-x:x)*w),Math.floor((flipY?1-y:y)*h),1,1);
   syncControls();
   return;
  }
@@ -492,6 +597,8 @@ function syncControls(){
  const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading&&!state.detecting;
  const pending=pixelRefreshPending();
  $('crop').disabled=!available||state.loading||busyWithEdit||!!state.detecting||selecting;
+ $('addColor').disabled=!ready||state.rows.length>=9;
+ for(const id of flipAxes)$(id).disabled=$('crop').disabled;
  $('originalTab').disabled=$('processedTab').disabled=!available;
  $('export').disabled=$('slicer').disabled=$('downloadPng').disabled=!ready||pending;
  $('refresh').disabled=!available||busyWithEdit||state.loading||!!state.detecting;
@@ -529,14 +636,14 @@ async function updatePreview(paint=null,manual=false){
   const rows=shapeChanged&&!state.edits.length&&!pixelDraft.length?
    await cropPalette(state.source.crop,settings):state.rows;
   if(state.closing||rev!==state.rev||sourceId!==state.source?.id)return;
-  const request={sourceId,crop:state.source.crop,sourcePalette:rows.map(r=>r.source),targetPalette:rows.map(r=>r.target),settings,names:filamentNames(rows)};
+  const request={sourceId,crop:state.source.crop,sourcePalette:sourceColours(rows),targetPalette:rows.map(r=>r.target),settings,names:filamentNames(rows)};
   const edits=editsForPreview();
   if(edits.length||paint)request.regionEdits=edits;
   if(paint)request.paint=paint;
   const result=await api('preview',request);
   if(state.closing||sourceId!==state.source?.id)return;
-  if(paint)state.edits=result.stats.recolor.edits;
   if(rev!==state.rev)return;
+  if(paint)state.edits=result.stats.recolor.edits;
   if(rows!==state.rows){
    state.rows=rows;state.backColor=settings.backColor;state.frameColor=settings.frameColor;state.offsetColor=settings.offsetColor;
    paletteRows();
@@ -553,7 +660,14 @@ async function updatePreview(paint=null,manual=false){
   else if(editing&&state.source&&state.dirty)markDirty();
  }
 }
-function filamentNames(rows=state.rows){return Object.fromEntries(rows.map(r=>[cs(r.target),rowName(r)||r.target]))}
+function filamentNames(rows=state.rows){
+ const names={};
+ for(const row of rows){
+  const color=cs(row.target);
+  if(!names[color])names[color]=rowName(row)||color;
+ }
+ return names;
+}
 function renderStats(p){
  const s=p.settings,stats=p.stats;
  const actualSize=masks.dimensions(s,stats);
@@ -566,7 +680,14 @@ function renderStats(p){
  const root=$('materialList');root.hidden=false;root.replaceChildren();
  for(const v of stats.materials){
   const chip=document.createElement('div');chip.className='material-chip';const sw=document.createElement('i');sw.className='chip-color';sw.style.background=v.color;
-  const span=document.createElement('span');span.textContent=(rowName(state.rows.find(r=>cs(r.target)===v.color))||v.color)+(v.backing?' + '+t('backing'):'')+' · '+num(v.volume/1000)+' cm³';chip.append(sw,span);root.append(chip);
+  const span=document.createElement('span');span.textContent=(rowName(state.rows.find(r=>cs(r.target)===v.color))||v.color)+' · '+materialRoles(v.color,p).map(key=>t(key)).join(' + ')+' · '+num(v.volume/1000)+' cm³';chip.append(sw,span);root.append(chip);
+ }
+ for(const color of uniqueTargets()){
+  if(stats.materials.some(v=>v.color===color))continue;
+  const chip=document.createElement('div'),sw=document.createElement('i');
+  chip.className='material-chip';sw.className='chip-color';sw.style.background=color;
+  chip.append(sw,(rowName(state.rows.find(r=>r.target===color))||color)+' · '+t('colourUnused'));
+  root.append(chip);
  }
  const warns=[];
  if(stats.recolor?.skipped)warns.push(t('skippedEdits',stats.recolor.skipped));
@@ -601,6 +722,12 @@ function choosePaletteColor(colors,current){
  const channels=[1,3,5].map(i=>parseInt(current.slice(i,i+2),16));
  const distance=color=>channels.reduce((sum,value,i)=>sum+(value-parseInt(color.slice(2*i+1,2*i+3),16))**2,0);
  return colors.reduce((best,color)=>distance(color)<distance(best)?color:best);
+}
+function sourceColours(rows){return rows.map(r=>r.manual?null:r.source)}
+function activateRow(row){
+ if(!row.manual)return row;
+ const {manual,...active}=row;
+ return {...active,source:row.target};
 }
 function paletteRowsFor(colors,locked,count){
  const available=colors.map(cs).filter(color=>!locked.some(row=>row.source===color||row.target===color));
@@ -645,7 +772,7 @@ async function applyCrop(crop){
   }
   const rows=await cropPalette(crop,settings);
   const preview=await api('preview',{sourceId:source.id,crop,includeOriginal:!!crop,settings,
-   sourcePalette:rows.map(r=>r.source),targetPalette:rows.map(r=>r.target),names:filamentNames(rows)});
+   sourcePalette:sourceColours(rows),targetPalette:rows.map(r=>r.target),names:filamentNames(rows)});
   if(state.closing||state.source!==source)return;
   // Commit only a fully converted selection. Failed attempts leave the current project usable.
   clearTimeout(state.timer);state.rev++;
@@ -680,7 +807,7 @@ function restoreProject({source,project,preview}){
  resetSelection();clearPixelDraft();
  state.source={...source,demo:view.demo,crop:project.crop||null,croppedOriginal:preview.original};
  delete preview.original;
- state.autoPalette=view.autoPalette??false;state.backPinned=view.backPinned??false;
+ state.autoPalette=!palette.some(row=>row.manual)&&(view.autoPalette??false);state.backPinned=view.backPinned??false;
  state.rows=palette;state.edits=edits;
  state.paletteDistance=settings.paletteDistance;state.filamentBaseline=project.filamentBaseline||null;
  const filamentView=project.filamentView;
@@ -690,12 +817,13 @@ function restoreProject({source,project,preview}){
  $('preserveRegions').checked=view.preserveRegions??true;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]??0);
+ restoreFlips(settings);
  corners.restore(settings);masks.restore(settings,preview.hasAlpha);
  state.frameColor=preview.settings.frameColor;
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
  $('autoPitch').checked=!!settings.autoPitch;$('style').value=settings.style||'original';syncPitch();
  state.backColor=settings.backColor;$('orientation').value=settings.orientation;
- setColorCount(view.count);setAppliedPreset(view.preset);
+ setColorCount(view.appliedCount??view.count);$('count').value=view.count;setAppliedPreset(view.preset);
  for(const key of ['detailPreset','paintMode'])$(key).value=view[key];
  $('paintControls').hidden=!view.paintOpen;$('paintToggle').setAttribute('aria-expanded',String(view.paintOpen));
  renderFileMeta();paletteRows();showImage();renderStats(preview);
@@ -724,6 +852,7 @@ async function loadSource(request,demo=false,project=false){
   if(state.closing)return;
   resetSelection();clearPixelDraft();
   state.backPinned=false;
+  restoreFlips();
   state.source={...result,demo,crop:null};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
@@ -943,11 +1072,11 @@ async function save(format,send=false){
 }
 function projectState(){
  const preset=state.appliedPreset||'';
- const count=state.activeCount||'auto';
+ const count=$('count').value;
  return {crop:state.source.crop,settings:state.preview.settings,palette:state.rows,edits:editsForPreview(),
  filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,setId:$('filamentSet').value,limit:Number(count)||9},view:{
   demo:state.source.demo,autoPalette:state.autoPalette,backPinned:state.backPinned,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
-  autoIsland:$('autoIsland').checked,count,detectionMode:$('detectionMode').value,preserveRegions:$('preserveRegions').checked,
+  autoIsland:$('autoIsland').checked,count,appliedCount:state.activeCount||'auto',detectionMode:$('detectionMode').value,preserveRegions:$('preserveRegions').checked,
   preset:preset.startsWith('custom:')?'':preset,
   detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,
   paintMode:$('paintMode').value,paintTarget:$('paintTarget').value

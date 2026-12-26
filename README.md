@@ -73,11 +73,24 @@ The Windows server listens only on `127.0.0.1`. The website uses a worker on the
 
 ## Crop an image
 
-After opening a file or the sample, select **Crop image** next to the project controls. The editor always shows the full original. Choose **Free crop** or 1:1, 2:3, 3:4, 4:5, 9:16, 3:2, 4:3, 5:4 or 16:9. Drag the selection to move it. Drag a corner or an edge to resize it. You can also use the arrow keys to move, Alt + arrows to resize and Shift for larger steps. The size is measured in original pixels.
+After opening a file or the sample, select **Crop image** (two overlapping corners) next to the project controls. The editor always shows the full original. Choose **Free crop** or 1:1, 2:3, 3:4, 4:5, 9:16, 3:2, 4:3, 5:4 or 16:9. Drag the selection to move it. Drag a corner or an edge to resize it. You can also use the arrow keys to move, Alt + arrows to resize and Shift for larger steps. The size is measured in original pixels.
 
 **Apply crop** recalculates the preview, PNG and 3MF from the selected area. The longer side retains its current size in millimetres. Thickness, colour depth and a manually selected backing stay in place. Automatic colour detection uses the crop, while manual palettes, locked shades and assigned filaments are preserved. Changing the crop clears manual region and pixel edits because their coordinates belong to the previous image. Save a project first if you want to keep those edits.
 
-**Cancel** or Escape discards the selection. To remove an existing crop, choose **Restore original image** or **No crop**, then confirm. A cropped `.c2m` project includes the **full original file**, including areas outside the crop. Project format 7 saves the crop in source pixels, all four radii and the link setting. Projects from version 6 retain their corner radii. Version 5 retains its crop and versions 1–4 open without one.
+**Cancel** or Escape discards the selection. To remove an existing crop, choose **Restore original image** or **No crop**, then confirm. A cropped `.c2m` project includes the **full original file**, including areas outside the crop. Project format 8 also saves both flips, manual colours, the selected and applied colour counts, the outline and linked or independent corner radii. Older projects open with both flips off and their existing palette assignments. Projects from version 6 retain their corner radii. Version 5 retains its crop and versions 1–4 open without one.
+
+## Flip the artwork
+
+Use **Flip horizontally** or **Flip vertically** beside Crop. Press the same button again to undo that axis. Both can be active. Reopening Crop shows the full image in the selected orientation, with the same pixels selected. Cancelling leaves the last confirmed crop intact.
+
+The artwork, transparency and manual edits move together. The original file, model dimensions, individual corner radii and filament assignments stay in place. The result preview, PNG and both 3MF paths use the same orientation.
+
+## Add a colour without changing the image
+
+1. Apply a four-colour palette, then click **＋ Add colour**. The fifth row is **Manual**. Set its name, HEX or filament. The four source colours still determine the image, including after resizing.
+2. Use the extra colour to paint pixels, recolour or merge regions, or choose it for backing, a frame or an outline offset. Filling holes uses the backing shade. Check the material list for each colour’s role. Unused rows take no space in the 3MF.
+3. To use the fifth shade in detection, click **Manual** to lock it, choose **5 colours** and click **Apply colouring**. When matching filaments, clear **Keep existing regions and recolouring** to recompute the regions. A fresh reduction can replace unlocked rows.
+4. Remove an unused row with **×**. Unlock it first. Rows needed by the image, model or edit history are protected. The palette holds up to nine rows, including unused ones. Identical target HEX values share a material.
 
 ## Model outline
 
@@ -91,7 +104,7 @@ After opening a file or the sample, select **Crop image** next to the project co
 4. Use **Outline smoothing** (0–100) to soften stair steps. Zero preserves the original outline. **Minimum object area** removes separate islands by area in mm². **Keep largest object only** limits the model to the largest island. Colour clean-up inside the artwork has separate controls.
 5. Keep **Preserve internal holes** enabled for real through-holes. Disable it to fill them with the backing colour. The same geometry clips the frame, coloured layers and backing. PNG and 3MF use the same outline. Multiple disconnected objects may require separate handling during printing.
 
-Automatic detection reads visible artwork only. The offset uses the existing palette. Manual recolouring, locked colours and filament assignments are preserved. Save a project to reopen the original, crop and outline parameters together. Format 7 also reads earlier projects, using the original rectangle or stored corner radii.
+Automatic detection reads visible artwork only. The offset uses the existing palette. Manual recolouring, locked colours and filament assignments are preserved. Save a project to reopen the original, crop and outline parameters together. Format 8 also reads earlier projects, using the original rectangle or stored corner radii.
 
 The contour is sampled at up to 1400 pixels along the longest side and processed in millimetres. Very small details can disappear after resizing, offsetting or smoothing. The preview and size readout use the final cropped bounds. Check thin features in your slicer.
 

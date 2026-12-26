@@ -4,8 +4,10 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.1', development:true, revision:6,
+  version:'1.1', development:true, revision:7,
   cs:[
+   'Překlopte motiv vodorovně, svisle nebo oběma směry. Potvrzený ořez, ruční přebarvení a poloměry rohů zůstanou uložené.',
+   'Přidejte barvu pro ruční úpravy, rámeček nebo podklad bez změny barev obrázku. Počet barev pro automatickou detekci zůstane stejný.',
    'Ořízněte obrázek před převodem. Výřez můžete posouvat, měnit jeho velikost nebo zvolit jeden z devíti poměrů stran.',
    'Projekt uchová celý původní obrázek. Výřez můžete kdykoli upravit nebo zrušit i po opětovném otevření projektu.',
    'Zaoblete všechny rohy společně nebo každý zvlášť. Volba Maximum vytvoří ze čtverce kruh a z obdélníku kapsli. Obrys se promítne do náhledu, PNG i modelu 3MF.',
@@ -14,6 +16,8 @@ const releases = [
    'Přehled novinek je dostupný i offline. Tečka u tlačítka upozorní na nové informace.'
   ],
   en:[
+   'Flip the artwork horizontally, vertically or both ways. The project keeps the crop, manual edits and corner radii.',
+   'Add a colour for painting, framing or backing without changing the image or the detection count.',
    'Crop your image before conversion. Move and resize the selection freely or choose one of nine aspect ratios.',
    'Projects keep the full original image. Change or remove the crop at any time, even after reopening a project.',
    'Round the corners together or individually. Maximum turns a square into a circle or a rectangle into a capsule. The preview, PNG and 3MF all follow the same outline.',

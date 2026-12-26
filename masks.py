@@ -134,6 +134,7 @@ class PolygonMask:
         self.frame = settings.get("frameWidth", 0)
         self.frame_color = settings.get("frameColor")
         self.regions = {}
+        self.roles = {}
         self.offset = settings["outlineOffset"]
         self.threshold = max(1,settings["alphaThreshold"])
         motif = clean(motif)
@@ -153,23 +154,45 @@ class PolygonMask:
             raise UserError("emptyMask")
         self.visible = self.window
         self.source = motif
-        self.add(self.frame_color, shapely.difference(self.outer, inner, grid_size=1))
-        self.add(settings["offsetColor"], shapely.difference(inner, motif, grid_size=1))
+        self.add('colourFrame', self.frame_color, shapely.difference(self.outer, inner, grid_size=1))
+        self.add('colourOffset', settings["offsetColor"], shapely.difference(inner, motif, grid_size=1))
         if not settings["preserveHoles"]:
             filled = clean(shapely.union_all([shapely.Polygon(p.exterior) for p in polygons_only(self.outer)]))
-            self.add(settings["backColor"], shapely.difference(filled, self.outer, grid_size=1))
+            self.add('colourHoles', settings["backColor"], shapely.difference(filled, self.outer, grid_size=1))
             self.outer = filled
         self.regions = {color:clean(shape) for color,shape in self.regions.items()}
         for shape in [self.outer,self.window,*self.regions.values()]:
             shapely.prepare(shape)
+
+    def reflect(self, settings):
+        """Reflect the final XY layers around the crop, not their trimmed bounds."""
+        from shapely.affinity import scale
+        x=-1 if settings.get("flipX") else 1
+        y=-1 if settings.get("flipY") else 1
+        origin=(self.width*UNITS/2,self.height*UNITS/2)
+
+        def reflected(part):
+            result=shapely.set_precision(scale(part,xfact=x,yfact=y,origin=origin),1)
+            shapely.prepare(result)
+            return result
+
+        self.source_bounds=self.bounds
+        self.flip_x=x<0
+        self.flip_y=y<0
+        self.outer=reflected(self.outer)
+        self.window=reflected(self.window)
+        self.visible=self.window
+        self.regions={colour:reflected(part) for colour,part in self.regions.items()}
+        self.bounds=self.outer.bounds
 
     def mask_image(self, size):
         ratio=min(1,MAX_SIDE/max(size))
         size=tuple(max(1,round(n*ratio)) for n in size)
         return Image.fromarray(self.coverage(size))
 
-    def add(self, color, shape):
+    def add(self, role, color, shape):
         if shape.area:
+            self.roles[role]=color
             self.regions[color] = shapely.union_all([self.regions.get(color),shape],grid_size=1)
 
     def area(self):
@@ -209,8 +232,18 @@ class PolygonMask:
         x1,y1,x2,y2 = self.bounds
         view = (x1/self.width/UNITS,1-y2/self.height/UNITS,
                 x2/self.width/UNITS,1-y1/self.height/UNITS)
-        source = image.transform(size, Image.Transform.EXTENT,
-                                 (view[0]*w,view[1]*h,view[2]*w,view[3]*h))
+        # Always resolve half-pixel ties in the original direction.
+        def mirror(raster):
+            if getattr(self,"flip_x",False):
+                raster=raster.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            if getattr(self,"flip_y",False):
+                raster=raster.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+            return raster
+
+        left,bottom,right,top=getattr(self,"source_bounds",self.bounds)
+        extent=(left/self.width/UNITS*w,(1-top/self.height/UNITS)*h,
+                right/self.width/UNITS*w,(1-bottom/self.height/UNITS)*h)
+        source = mirror(mirror(image).transform(size, Image.Transform.EXTENT, extent))
         preview = source.convert("RGBA")
         if overlay:
             preview.putalpha(Image.fromarray(np.where(self.raster(self.window,size),
