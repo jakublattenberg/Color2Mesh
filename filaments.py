@@ -55,6 +55,8 @@ def adapt_colors(image, count, fixed, candidates, *, outline=None, inset=0):
     if not needed:
         return []
     # Sample actual colours and weight local edges so thin features can influence selection.
+    if hasattr(outline,"artwork"):
+        image=outline.artwork(image)
     sample = image.copy()
     sample.thumbnail((64, 64), Image.Resampling.NEAREST)
     pixels = lab(np.asarray(sample))

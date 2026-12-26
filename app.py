@@ -13,6 +13,7 @@ SESSION=ConversionSession()
 LOCK=threading.RLock()
 MAX_JSON_REQUEST = 4 * 1024 * 1024
 STATIC_FILES = {
+    "/web/masks.js": ("web/masks.js", "application/javascript; charset=utf-8"),
     "/web/corners.js": ("web/corners.js", "application/javascript; charset=utf-8"),
     "/web/crop.js": ("web/crop.js", "application/javascript; charset=utf-8"),
     "/web/releases.js": ("web/releases.js", "application/javascript; charset=utf-8"),

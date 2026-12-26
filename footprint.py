@@ -88,7 +88,13 @@ class RoundedRectangle:
         return self.width*self.height - (1-math.pi/4)*sum(r*r for r in self.radii)
 
 
-def footprint(settings):
+def footprint(settings, image=None):
+    """Resolve the live outline from a validated project and its confirmed crop."""
+    if settings.get("outlineType") == "alpha":
+        from masks import image_mask
+        return image_mask(image, settings)
+    if settings.get("outlineType") == "rectangle":
+        return None
     radii = settings.get("cornerRadii")
     if radii and any(radii):
         return RoundedRectangle(settings["width"], settings["height"], radii,

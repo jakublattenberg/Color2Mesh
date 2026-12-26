@@ -15,10 +15,11 @@ from filaments import filament_operation
 from messages import UserError
 from palette import RegionSelection, detect, load_image, original_preview, png_bytes, preview_data
 from footprint import footprint
+from masks import usable_alpha
 from palette import settings_checked
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.17.0"
+VERSION = "1.18.0"
 PUBLIC_VERSION = "v1.1-dev"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
@@ -46,10 +47,14 @@ class Source:
             raise UserError("invalidCrop")
         return x, y, right, bottom
 
-    def raster(self, crop):
+    def raster(self, crop, settings=None):
         """Resolve the active image from the immutable source for all conversion paths."""
         bounds = self.crop_bounds(crop)
-        return self.image if bounds is None else self.image.crop(bounds)
+        image = self.image if bounds is None else self.image.crop(bounds)
+        if image.mode=="RGBA" and (settings or {}).get("outlineType")!="alpha":
+            from palette import flatten_image
+            return flatten_image(image)
+        return image
 
 
 @dataclass(frozen=True)
@@ -61,6 +66,7 @@ class Preview:
     names: dict[str, str]
     title: str
     regions: RegionSelection
+    outline: object = None
 
 
 def encode_png(data):
@@ -84,7 +90,7 @@ def cached(cache, key):
 def source_from_bytes(raw, filename):
     name = PurePosixPath(filename.replace("\\", "/")).name[:180] or "obrazek"
     try:
-        image = load_image(raw)
+        image = load_image(raw, keep_alpha=True)
     except Image.DecompressionBombError as exc:
         raise UserError("imageTooLarge") from exc
     except OSError as exc:
@@ -100,8 +106,9 @@ class ConversionSession:
         self.previews = OrderedDict()
 
     def register(self, source, palette=None):
-        im = source.image
+        im = source.raster(None)
         response = {
+            "hasAlpha": usable_alpha(source.image),
             "name": source.name, "width": im.width, "height": im.height,
             "original": encode_png(original_preview(im)),
             "palette": detect(im) if palette is None else palette, "version": VERSION,
@@ -129,7 +136,7 @@ class ConversionSession:
         return {"source": self.register(source, palette), "project": project, "preview": preview}
 
     def preview(self, source, obj):
-        image = source.raster(obj.get("crop"))
+        image = source.raster(obj.get("crop"), obj["settings"])
         result, regions = preview_data(
             image, obj["sourcePalette"], obj["targetPalette"], obj["settings"],
             region_edits=obj.get("regionEdits"), paint=obj.get("paint"),
@@ -138,12 +145,16 @@ class ConversionSession:
         names = material_names(obj.get("names", {}))
         title = PurePosixPath(source.name).stem
         response = {"image": encode_png(png), "stats": stats, "settings": settings}
+        response["hasAlpha"]=usable_alpha(source.raster(obj.get("crop"), {"outlineType":"alpha"}))
         if hasattr(regions, "unmasked"):
             response["unmasked"] = encode_png(regions.unmasked)
             del regions.unmasked
         if obj.get("includeOriginal"):
-            response["original"] = encode_png(original_preview(image))
-        response["id"] = cache_entry(self.previews, Preview(labels, colors, settings, png, names, title, regions))
+            response["original"] = encode_png(original_preview(source.raster(obj.get("crop"))))
+        if stats.get("outline"):
+            response["alphaOriginal"]=encode_png(original_preview(image))
+            response["editMask"]=encode_png(png_bytes(regions.outline.mask_image(image.size)))
+        response["id"] = cache_entry(self.previews, Preview(labels, colors, settings, png, names, title, regions, getattr(regions, "outline", None)))
         return response
 
     def request(self, operation, obj):
@@ -151,20 +162,25 @@ class ConversionSession:
             raise UserError("requestError")
         if operation == "demo":
             return self.register(source_from_bytes(SAMPLE_IMAGE.read_bytes(), "Color2Mesh_mountains.jpeg"))
+        if operation == "outline":
+            source=cached(self.sources,obj.get("sourceId"))
+            return {"hasAlpha":usable_alpha(source.raster(obj.get("crop"), {"outlineType":"alpha"}))}
         if operation == "palette":
             source = cached(self.sources, obj.get("sourceId"))
             count = obj.get("count")
             if count is not None and (not isinstance(count, int) or not 2 <= count <= 9):
                 raise UserError("detectRange")
             settings = settings_checked(obj.get("shape", {}))
-            return {"palette": detect(source.raster(obj.get("crop")), count, obj.get("mode", "balanced"),
-                                      outline=footprint(settings), inset=settings.get("frameWidth", 0))}
+            image = source.raster(obj.get("crop"), settings)
+            outline = footprint(settings,image)
+            return {"palette": detect(image,count,obj.get("mode", "balanced"),
+                                      outline=outline, inset=settings.get("frameWidth", 0))}
         if operation == "preview":
             return self.preview(cached(self.sources, obj.get("sourceId")), obj)
         if operation == "filaments":
-            image = cached(self.sources, obj.get("sourceId")).raster(obj.get("crop")) if obj["action"] == "adapt" else None
+            image = cached(self.sources, obj.get("sourceId")).raster(obj.get("crop"),obj.get("shape")) if obj["action"] == "adapt" else None
             settings = settings_checked(obj.get("shape", {})) if image is not None else {}
-            return filament_operation(image, obj, outline=footprint(settings), inset=settings.get("frameWidth", 0))
+            return filament_operation(image, obj, outline=footprint(settings,image), inset=settings.get("frameWidth", 0))
         if operation == "save-project":
             source = cached(self.sources, obj.get("sourceId"))
             if isinstance(obj.get("project"), dict) and obj["project"].get("crop") is not None:
@@ -174,10 +190,17 @@ class ConversionSession:
         if operation == "select-regions":
             preview = cached(self.previews, obj.get("previewId"))
             selection, overlay = preview.regions.toggle(obj.get("selection", []), obj["point"])
+            if overlay and preview.outline is not None:
+                overlay = preview.outline.render(overlay,overlay=True)[0]
             return {"selection": selection, "overlay": encode_png(png_bytes(overlay)) if overlay else None}
         if operation == "pixel-preview":
             preview = cached(self.previews, obj.get("previewId"))
-            return {"image": encode_png(preview.regions.pixel_preview)}
+            pixels=preview.regions.pixel_preview
+            if preview.outline is not None:
+                import io
+                with Image.open(io.BytesIO(pixels)) as image:
+                    return {"image": encode_png(png_bytes(preview.outline.render(image)[0]))}
+            return {"image": encode_png(pixels)}
         if operation == "export":
             preview = cached(self.previews, obj.get("previewId"))
             if obj.get("format") == "png":
@@ -186,7 +209,7 @@ class ConversionSession:
             # Keep source filenames out of both the title and assembly name on hand-off.
             title = "Color2Mesh" if obj.get("forSlicer") else preview.title
             data, materials = export_3mf(preview.labels, preview.colors, preview.settings,
-                                         preview.png, names, title)
+                                         preview.png, names, title, outline=preview.outline)
             return Download(data, "application/vnd.ms-package.3dmanufacturing-3dmodel+xml", {
                 "X-Mesh-Triangles": str(sum(part["triangles"] for part in materials)),
                 "X-Mesh-Materials": str(len(materials)),

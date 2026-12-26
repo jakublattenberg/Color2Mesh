@@ -68,7 +68,23 @@ Po načtení obrázku nebo ukázky vyberte vedle tlačítek projektu **Oříznou
 
 Po stisknutí **Potvrdit** se z výřezu přepočítá náhled i podklady pro PNG a 3MF. Delší strana si zachová aktuální rozměr v milimetrech. Tloušťka, hloubka probarvení a ručně vybraná barva podkladu zůstanou zachované. Automatická detekce vychází z výřezu, ruční palety, zamčené odstíny a přiřazené filamenty se zachovají. Změnou výřezu se odstraní ruční úpravy oblastí a pixelů, protože jejich souřadnice platily pro předchozí obraz. Pokud je chcete uchovat, uložte si předem projekt.
 
-**Zrušit** nebo Escape zahodí rozepsanou změnu. Pro odstranění ořezu zvolte **Obnovit původní obrázek** nebo **Bez ořezu** a potvrďte. Projekt `.c2m` obsahuje **celý původní soubor** včetně částí mimo výřez. Formát projektu 6 ukládá souřadnice výřezu ve zdrojových pixelech, poloměry i stav propojení rohů. Starší projekty se otevřou s ostrými rohy. Verze 5 zachová výřez, verze 1–4 se otevřou bez ořezu.
+**Zrušit** nebo Escape zahodí rozepsanou změnu. Pro odstranění ořezu zvolte **Obnovit původní obrázek** nebo **Bez ořezu** a potvrďte. Projekt `.c2m` obsahuje **celý původní soubor** včetně částí mimo výřez. Formát projektu 7 ukládá souřadnice výřezu ve zdrojových pixelech, poloměry i stav propojení rohů. Projekty z verze 6 zachovají poloměry rohů. Verze 5 zachová výřez, verze 1–4 se otevřou bez ořezu.
+
+## Obrys modelu
+
+Volba **Obrys modelu** určuje půdorys výtisku. **Obdélník** zachová původní postup, **Zaoblený obdélník** zpřístupní poloměry rohů. **Podle průhlednosti obrázku** vychází z alfa kanálu potvrzeného výřezu. Původní obrázek zůstane uložený celý. Volba je dostupná, když výřez obsahuje různé hodnoty průhlednosti a viditelné i průhledné části.
+
+### Podle průhlednosti obrázku
+
+1. Otevřete průhledný PNG, WebP nebo jiný podporovaný obrázek s alfa kanálem. Potvrďte výřez a nastavte šířku a výšku v milimetrech. Ty určují měřítko **celého výřezu** včetně průhledných okrajů.
+2. Vyberte **Podle průhlednosti obrázku**. Šachovnice ukazuje prostor mimo model. **Práh průhlednosti** ponechá pixely s hodnotou alfa rovnou prahu nebo vyšší (0–255, výchozí 128). Pixely s nulovou hodnotou alfa se vždy vynechají.
+3. Zadejte **Odsazení obrysu** v mm. Kladné hodnoty přidají pás v barvě z palety, záporné hodnoty uberou materiál z okraje. Výchozí hodnota je 0. Výsledné rozměry uvidíte pod nastavením obrysu. Model může přesáhnout původní rozměry a motiv si přitom zachová měřítko. Maximální délka výsledné strany je 2000 mm.
+4. **Vyhlazení obrysu** (0–100) zjemní schody na hranách. Nula zachová původní obrys. **Minimální plocha objektu** odstraní samostatné ostrůvky podle plochy v mm². Volba **Pouze největší objekt** ponechá největší souvislou část. Pro čištění barevných oblastí uvnitř motivu slouží samostatná volba.
+5. Volba **Zachovat vnitřní otvory** vytvoří skutečné průchozí otvory. Po vypnutí se vyplní barvou podkladu. Rámeček, barevné vrstvy i podklad kopírují stejný obrys. Výsledný tvar se projeví v PNG i 3MF. Více oddělených částí může při tisku vyžadovat samostatnou manipulaci.
+
+Automatická detekce vybírá barvy z viditelné části motivu. Odsazení využívá stávající paletu. Ruční přebarvení, uzamčené barvy i přiřazené filamenty se zachovají. Projekt uloží původní obrázek, výřez i nastavení obrysu. Formát 7 otevírá také starší projekty s obdélníkem nebo uloženými poloměry rohů.
+
+Aplikace vzorkuje obrys do 1400 pixelů na delší straně a zpracovává ho v milimetrech. Velmi drobné detaily mohou po změně měřítka, odsazení či vyhlazení zaniknout. Náhled a výsledné rozměry odpovídají vnějším hranicím hotového modelu. Tenké prvky zkontrolujte ve sliceru.
 
 ## Zaoblení rohů
 
@@ -125,7 +141,7 @@ Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.
 - `filaments.py`, `color_distance.py` – přiřazení filamentů, CIEDE2000 a redukce podle dostupných barev
 - `web/data/filaments.json` – přibalený výběr z katalogu Open Filament Database
 - `project.py` – formát a ověření souborů projektů
-- `footprint.py`, `web/corners.js` – obrys v rovině XY, ovládání poloměrů a oříznutí náhledu
+- `footprint.py`, `masks.py`, `web/corners.js`, `web/masks.js` – obrysy v rovině XY, geometrické masky a oříznutí náhledu
 - `geometry.py` – obrysy, triangulace, validace a export 3MF
 - `web/` – GUI (HTML, CSS, JavaScript)
 - `tests/test_core.py` – automatické testy převodu, spustit `.venv\Scripts\python.exe tests\test_core.py`

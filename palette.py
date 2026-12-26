@@ -28,15 +28,18 @@ def lab(a):
     xyz/=np.array([.95047,1.,1.08883],np.float32)
     f=np.where(xyz>.008856,np.cbrt(xyz),7.787*xyz+16/116)
     return np.stack([116*f[...,1]-16,500*(f[...,0]-f[...,1]),200*(f[...,1]-f[...,2])],axis=-1)
-def load_image(raw,background="#FFFFFF"):
+def load_image(raw,background="#FFFFFF",*,keep_alpha=False):
     with Image.open(io.BytesIO(raw), formats=IMAGE_FORMATS) as im:
         if im.width*im.height>MAX_PIXELS:raise UserError("imageTooLarge")
         im=ImageOps.exif_transpose(im)
         if 'A' in im.getbands() or 'transparency' in im.info:
             rgba=im.convert('RGBA')
-            bg=Image.new('RGBA',im.size,rgb_tuple(background)+(255,))
-            return Image.alpha_composite(bg,rgba).convert('RGB')
+            return rgba if keep_alpha else flatten_image(rgba,background)
         return im.convert('RGB')
+def flatten_image(im,background="#FFFFFF"):
+    bg=Image.new('RGBA',im.size,rgb_tuple(background)+(255,))
+    return Image.alpha_composite(bg,im).convert('RGB')
+
 def png_bytes(image):
     buf=io.BytesIO();image.save(buf,format="PNG",optimize=True);return buf.getvalue()
 def original_preview(im):
@@ -124,10 +127,17 @@ def detect(im,n=None,mode="balanced",*,outline=None,inset=0):
     if mode not in DETECTION_MODES:
         raise UserError("invalidDetectionMode")
     # Read exact flat colours first; only use adaptive palette when genuinely needed.
+    if hasattr(outline, "artwork"):
+        im=outline.artwork(im)
     sample=im.copy();sample.thumbnail((640,640),Image.Resampling.NEAREST)
     if outline:
         pixels = np.asarray(sample)
         visible = outline.coverage(sample.size, (inset, inset), border=inset) > 0
+        if not visible.any() and hasattr(outline, "artwork"):
+            # Tiny motifs can fit between the centres of a reduced sample.
+            sample=im
+            visible=outline.coverage(sample.size)
+            pixels=np.asarray(sample)
         # Both exact detection and perceptual reduction see only the confirmed footprint.
         sample = Image.fromarray(pixels[visible].reshape(-1, 1, 3))
     exact=sample.getcolors(10)
@@ -220,6 +230,9 @@ def settings_checked(s):
         if not isinstance(s['smooth'], bool):
             raise UserError("smoothBoolean")
         out['smooth'] = s['smooth']
+    if "outlineType" in s:
+        from masks import mask_settings
+        mask_settings(s, out, valid_color)
     return out
 
 def style_raster(im, size, style):
@@ -507,11 +520,15 @@ def process(im, source_palette, target_palette, s, *, region_edits=None, paint=N
 
 def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=None):
     s=settings_checked(s)
+    shape=footprint(s,im)
+    masked=hasattr(shape, "outer")
     src=list(map(valid_color,source_palette));target=list(map(valid_color,target_palette))
     if len(src)!=len(target) or not 1<=len(src)<=9:raise UserError("paletteRange")
     width,height=s['width'],s['height']
     # Preserve the physical aspect, never upsample past the source's native resolution.
     frame=s.get("frameWidth", 0)
+    if masked:
+        frame=0
     if frame:
         w=max(3,round(width/s['pitch']))
         h=max(3,round(height/s['pitch']))
@@ -524,6 +541,8 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     fx=min((w-1)//2,max(1,round(frame*w/width))) if frame else 0
     fy=min((h-1)//2,max(1,round(frame*h/height))) if frame else 0
     style = s.get('style', 'original')
+    if masked:
+        im=shape.artwork(im)
     r=style_raster(im, (w-2*fx,h-2*fy), style)
     labels=closest(np.asarray(r),src,s.get('paletteDistance'))
     # Source colour classification and target filament colors are independent.
@@ -553,6 +572,12 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     regions = RegionSelection(labels, unique, s.get("smooth", False))
     labels,corners=resolve_corners(labels)
     active=sorted(np.unique(labels).tolist())
+    if masked:
+        for color in shape.regions:
+            if color not in unique:
+                unique.append(color)
+            if unique.index(color) not in active:
+                active.append(unique.index(color))
     remap=np.zeros(len(unique),dtype=np.uint8)
     for j,k in enumerate(active):remap[k]=j
     labels=remap[labels]
@@ -567,9 +592,18 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
         # Full geometry remains on the refined grid; preview is limited for display.
         thumb=Image.fromarray(rgb[labels])
         thumb.thumbnail((1400,1400),Image.Resampling.NEAREST)
-    shape=footprint(s)
     area=width*height
-    if shape:
+    if masked:
+        area=shape.area()
+        thumb,view=shape.render(thumb)
+        regions.outline=shape
+        weights=shape.coverage((labels.shape[1],labels.shape[0]))
+        counts=np.bincount(labels[weights], minlength=len(unique)).astype(float)
+        counts*=shape.window.area/max(1,counts.sum())
+        for color,part in shape.regions.items():
+            counts[unique.index(color)]+=part.area
+        counts*=labels.size/counts.sum()
+    elif shape:
         area=shape.area()
         # Rasterise only for the preview. Use an independent display resolution
         # even if the native image is a single solid pixel.
@@ -599,6 +633,9 @@ def preview_data(im,source_palette,target_palette,s,*,region_edits=None,paint=No
     if base>0 and s['backColor'] not in unique:
         stats.append({"color":s['backColor'],"surface":0,"volume":round(area*base,3),"backing":True,"backingOnly":True})
     info = {"grid":[w,h],"meshGrid":[labels.shape[1],labels.shape[0]],"pitch":[width/w,height/h],"correctedCorners":int(corners),"removedPixels":removed,"materials":stats,"totalVolume":round(area*s['thickness'],3)}
+    if masked:
+        info["outline"]={"size":list(shape.size),"viewport":list(view),
+                         "objects":len(list(shape.outer.geoms)) if hasattr(shape.outer,"geoms") else 1}
     if frame:
         info["frame"] = {"width": [fx*width/w, fy*height/h], "color": frame_color}
     if recolor is not None:

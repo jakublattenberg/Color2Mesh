@@ -75,7 +75,23 @@ After opening a file or the sample, select **Crop image** next to the project co
 
 **Apply crop** recalculates the preview, PNG and 3MF from the selected area. The longer side retains its current size in millimetres. Thickness, colour depth and a manually selected backing stay in place. Automatic colour detection uses the crop, while manual palettes, locked shades and assigned filaments are preserved. Changing the crop clears manual region and pixel edits because their coordinates belong to the previous image. Save a project first if you want to keep those edits.
 
-**Cancel** or Escape discards the selection. To remove an existing crop, choose **Restore original image** or **No crop**, then confirm. A cropped `.c2m` project includes the **full original file**, including areas outside the crop. Project format 6 saves the crop in source pixels, all four radii and the link setting. Older projects open with square corners. Version 5 retains its crop and versions 1–4 open without one.
+**Cancel** or Escape discards the selection. To remove an existing crop, choose **Restore original image** or **No crop**, then confirm. A cropped `.c2m` project includes the **full original file**, including areas outside the crop. Project format 7 saves the crop in source pixels, all four radii and the link setting. Projects from version 6 retain their corner radii. Version 5 retains its crop and versions 1–4 open without one.
+
+## Model outline
+
+**Model outline** selects the printable footprint. **Rectangle** keeps the original rectangular workflow. **Rounded rectangle** uses four configurable corner radii. **Image transparency** traces the alpha channel of the confirmed crop. The source stays intact. The UI enables this option when the crop contains varying alpha values with both visible and transparent pixels.
+
+### Image transparency
+
+1. Open a transparent PNG, WebP or another supported image with an alpha channel. Confirm the crop and set the width and height in millimetres. They define the scale of the *whole cropped canvas*, including transparent margins.
+2. Select **Image transparency**. The chequerboard shows the space outside the part. **Alpha threshold** keeps pixels at or above the selected alpha (0–255, default 128). Alpha zero is always excluded.
+3. Adjust **Outline offset** in mm. Positive values add a strip in a palette colour, negative values cut into the silhouette. The default is 0. Check the final dimensions below the controls. The model can grow past the source and still retain its original scale. The maximum final side is 2000 mm.
+4. Use **Outline smoothing** (0–100) to soften stair steps. Zero preserves the original outline. **Minimum object area** removes separate islands by area in mm². **Keep largest object only** limits the model to the largest island. Colour clean-up inside the artwork has separate controls.
+5. Keep **Preserve internal holes** enabled for real through-holes. Disable it to fill them with the backing colour. The same geometry clips the frame, coloured layers and backing. PNG and 3MF use the same outline. Multiple disconnected objects may require separate handling during printing.
+
+Automatic detection reads visible artwork only. The offset uses the existing palette. Manual recolouring, locked colours and filament assignments are preserved. Save a project to reopen the original, crop and outline parameters together. Format 7 also reads earlier projects, using the original rectangle or stored corner radii.
+
+The contour is sampled at up to 1400 pixels along the longest side and processed in millimetres. Very small details can disappear after resizing, offsetting or smoothing. The preview and size readout use the final cropped bounds. Check thin features in your slicer.
 
 ## Corner Radius
 
@@ -124,7 +140,7 @@ Set **Frame (mm)** and select **Frame colour** from the image palette in **Model
 | `filaments.py`, `color_distance.py` | Filament assignment, CIEDE2000 and constrained image reduction |
 | `web/data/filaments.json` | Bundled Open Filament Database subset |
 | `project.py` | Versioned project file format and validation |
-| `footprint.py`, `web/corners.js` | Physical XY outline, radius controls and preview clipping |
+| `footprint.py`, `masks.py`, `web/corners.js`, `web/masks.js` | XY outlines, mask providers, radius controls and preview clipping |
 | `geometry.py` | Contours, mesh validation and 3MF packaging |
 | `index.html`, `web/` | Shared browser interface and browser worker |
 | `tests/` | Unit tests and an end-to-end HTTP smoke test |

@@ -235,7 +235,19 @@ class FootprintClip:
         from footprint import UNITS
         self.xs = [round(i*outline.width*UNITS/w) for i in range(w+1)]
         self.ys = [round(i*outline.height*UNITS/h) for i in range(h+1)]
+        self.layers = {}
         # Raster rows were reversed above. Convert the top-left image outline to Cartesian Y.
+        if hasattr(outline, "outer"):
+            # Avoid coincident edges in the material and mask grids. If a
+            # material junction touches a mask corner exactly it can create a
+            # four-way wall. Keep the displacement below the mesh tolerance.
+            self.xs[1:-1] = [x+101 for x in self.xs[1:-1]]
+            self.ys[1:-1] = [y+103 for y in self.ys[1:-1]]
+            self.outer = outline.outer
+            self.window = outline.window
+            self.layers = outline.regions
+            self.border = None
+            return
         top = self.ys[-1]
         self.outer = shapely.Polygon([(x, top-y) for x,y in outline.boundary()])
         self.window = self.outer
@@ -245,7 +257,7 @@ class FootprintClip:
             self.window = shapely.set_precision(self.outer.buffer(-outline.frame*UNITS), 1)
             self.border = shapely.difference(self.outer, self.window, grid_size=1)
 
-    def clip(self, paths, include_frame):
+    def clip(self, paths, include_frame, layers=()):
         import shapely
         pieces = []
         for outer, *holes in polygons(paths):
@@ -254,7 +266,10 @@ class FootprintClip:
             cut = shapely.intersection(part, self.window, grid_size=1)
             pieces.extend(p for p in shapely.get_parts(cut) if p.geom_type=="Polygon" and p.area)
         if include_frame and self.border is not None:
-            pieces = shapely.get_parts(shapely.union_all([self.border, *pieces], grid_size=1))
+            pieces.append(self.border)
+        if include_frame or layers:
+            from masks import polygons_only
+            pieces = list(polygons_only(shapely.union_all([*pieces,*layers], grid_size=1)))
         result = []
         for piece in pieces:
             for index,ring in enumerate([piece.exterior, *piece.interiors]):
@@ -265,7 +280,7 @@ class FootprintClip:
         return result
 
 
-def shared_perimeter(paths):
+def shared_loops(paths):
     """Cancel opposite interface edges; keep every outer junction for the backing."""
     edges = set()
     for ring in paths:
@@ -277,12 +292,22 @@ def shared_perimeter(paths):
     following = dict(edges)
     if not following or len(following) != len(edges):
         raise UserError("meshOpen")
-    loop = [min(following)]
-    while loop[-1] in following:
-        loop.append(following.pop(loop[-1]))
-    if loop.pop() != loop[0] or following:
+    loops = []
+    while following:
+        loop = [next(iter(following))]
+        while loop[-1] in following:
+            loop.append(following.pop(loop[-1]))
+        if loop.pop() != loop[0]:
+            raise UserError("meshOpen")
+        loops.append(loop)
+    return loops
+
+
+def shared_perimeter(paths):
+    loops = shared_loops(paths)
+    if len(loops)!=1:
         raise UserError("meshOpen")
-    return loop
+    return loops[0]
 
 
 def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth=False,outline=None):
@@ -301,14 +326,21 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth
         from footprint import UNITS
         x_size,y_size=round(width*UNITS),round(height*UNITS)
         sx,sy=width/x_size,height/y_size
-        footprint_area=area2(outline.boundary())*sx*sy/2
         clipper=FootprintClip(w,h,outline)
+        footprint_area=clipper.outer.area*sx*sy
+        if hasattr(outline, "outer"):
+            # Preserve source pitch even when the bounds extend beyond the original.
+            x_size,y_size=outline.size
+            x_size,y_size=round(x_size*UNITS),round(y_size*UNITS)
+            sx=sy=1/UNITS
     else:
         x_size,y_size=w,h
         sx,sy=width/w,height/h
         footprint_area=width*height
     base=thickness-depth
     colors=list(palette)
+    if outline:
+        colors.extend(c for c in clipper.layers if c not in colors)
     backing=None
     if base>1e-9:
         if back_color in colors: backing=colors.index(back_color)
@@ -320,19 +352,20 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth
             mask=labels==i
             area=int(mask.sum())
             is_frame = outline and outline.frame and col==outline.frame_color
-            if not area and i!=backing and not is_frame:continue
+            layers = clipper.layers if outline else {}
+            if not area and i!=backing and not is_frame and col not in layers:continue
             r=rings(mask)
             if corners is not None:
                 r = bevel_rings(r, corners)
                 area = sum(map(area2, r)) / 2
             if outline:
-                r=clipper.clip(r,is_frame)
+                r=clipper.clip(r,is_frame, [layers[col]] if col in layers else [])
                 area=Fraction(sum(map(area2,r)),2)
                 if not area and i!=backing:
                     continue
             ts=tri.tris(r,area)
             m=Mesh()
-            if outline and i==backing and mask.all():
+            if outline and i==backing and mask.all() and not hasattr(outline, "outer"):
                 m.horizontal(ts,0,False)
                 m.horizontal(ts,thickness,True)
                 for ring in r:m.walls(ring,0,thickness)
@@ -344,13 +377,24 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth
                 else:
                     other_area = int(other.sum())
                 if outline:
-                    ri=clipper.clip(ri,not is_frame)
+                    ri=clipper.clip(ri,not is_frame, [part for c,part in layers.items() if c!=col])
                     other_area=Fraction(sum(map(area2,ri)),2)
                 ti=tri.tris(ri,other_area)
-                perimeter=shared_perimeter(r+ri) if outline else perimeter_of(r+ri,w,h)
-                center=(x_size/2,y_size/2)
-                m.horizontal([(center,a,b) for a,b in zip(perimeter,perimeter[1:]+perimeter[:1])],0,False)
-                m.walls(perimeter,0,base)
+                if outline and hasattr(outline, "outer"):
+                    # Use every boundary vertex from the material interfaces. A mask can
+                    # have multiple islands, holes or concavities with no common centre.
+                    loops = shared_loops(r+ri)
+                    # Retain interface vertices on the bottom as well. A second
+                    # triangulation of the union can drop collinear seam endpoints.
+                    m.horizontal(ts,0,False)
+                    m.horizontal(ti,0,False)
+                    for loop in loops:
+                        m.walls(loop,0,base)
+                else:
+                    perimeter=shared_perimeter(r+ri) if outline else perimeter_of(r+ri,w,h)
+                    center=(x_size/2,y_size/2)
+                    m.horizontal([(center,a,b) for a,b in zip(perimeter,perimeter[1:]+perimeter[:1])],0,False)
+                    m.walls(perimeter,0,base)
                 m.horizontal(ti,base,True)
                 m.horizontal(ts,thickness,True)
                 for ring in r:m.walls(ring,base,thickness)
@@ -358,6 +402,9 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth
                 m.horizontal(ts,base,False);m.horizontal(ts,thickness,True)
                 for ring in r:m.walls(ring,base,thickness)
             expected=area*sx*sy*depth+(footprint_area*base if i==backing else 0)
+            if outline and hasattr(outline, "bounds"):
+                left, bottom = outline.bounds[:2]
+                m.verts = [(x-left,y-bottom,z) for x,y,z in m.verts]
             vol=m.check(sx,sy,expected)
             result.append((col,m,vol,i==backing))
     finally: tri.close()
@@ -365,11 +412,11 @@ def build_meshes(labels,palette,width,height,thickness,depth,back_color,*,smooth
         raise UserError("combinedVolume")
     return result,(sx,sy,x_size,y_size)
 
-def export_3mf(labels,palette,settings,preview,names=None,title="Color2Mesh"):
+def export_3mf(labels,palette,settings,preview,names=None,title="Color2Mesh",*,outline=None):
     width,height,thickness,depth=(settings[k] for k in ("width","height","thickness","depth"))
     from footprint import footprint
     meshes,(sx,sy,w,h)=build_meshes(labels,palette,width,height,thickness,depth,settings["backColor"],
-                                    smooth=settings.get("smooth", False),outline=footprint(settings))
+                                    smooth=settings.get("smooth", False),outline=outline or footprint(settings))
     ns='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
     names=names or {}
     title = INVALID_XML_CHARACTERS.sub("", title) or "Color2Mesh"

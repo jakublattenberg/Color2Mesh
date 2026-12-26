@@ -162,6 +162,15 @@
  #cropBox [data-edge]::before{width:14px;height:14px}
 }
 .corner-panel{border-block:1px solid var(--line);padding-block:12px}
+.outline-field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:10px}
+.outline-field select{min-width:0;max-width:65%}
+.outline-field input{width:102px;max-width:44%}
+.outline-field input[type=range]{accent-color:var(--accent)}
+.outline-field output{font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+#outlineType{max-width:65%}
+#maskControls .hint{margin-block:5px 12px}
+#maskControls .outline-field{min-height:36px}
+#outlineSize{font-variant-numeric:tabular-nums;color:var(--accent)}
 .corner-panel h3{margin:0;font-size:14px}
 .corner-panel .inline-actions{gap:5px}
 .corner-panel .small-btn{padding:5px 8px}

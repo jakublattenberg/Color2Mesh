@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.0 · Public version v1.1 (in development)
+
+- Add a model outline selector and an image transparency provider. Preserve the source alpha through crops, settings, preview and 3MF export.
+- Trace independent objects, holes, smoothing, offsets, frame and material surfaces in XY. Show the final dimensions and validate the print envelope before export.
+- Save outline settings in project format 7, read earlier projects and include the new modules in the offline cache.
+
 ## 1.17.0 · Public version v1.1 (in development)
 
 - Add linked and independent corner radii in millimetres with live preview, dimension limits, maximum and reset in both languages.

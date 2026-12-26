@@ -4,17 +4,21 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.1', development:true, revision:2,
+  version:'1.1', development:true, revision:4,
   cs:[
    'Ořízněte obrázek před převodem. Výřez můžete posouvat, měnit jeho velikost nebo zvolit jeden z devíti poměrů stran.',
    'Projekt uchová celý původní obrázek. Výřez můžete kdykoli upravit nebo zrušit i po opětovném otevření projektu.',
    'Zaoblete všechny rohy společně nebo každý zvlášť. Volba Maximum vytvoří ze čtverce kruh a z obdélníku kapsli. Obrys se promítne do náhledu, PNG i modelu 3MF.',
+   'Vytvořte obrys modelu podle průhlednosti obrázku. Upravte práh, odsazení a vyhlazení, zachovejte otvory nebo vyberte jen největší objekt.',
+   'Vytvořte obrys modelu podle průhlednosti obrázku. Upravte práh, odsazení a vyhlazení. Zachovejte otvory nebo vyberte pouze největší část.',
    'Přehled novinek je dostupný i offline. Tečka u tlačítka upozorní na nové informace.'
   ],
   en:[
    'Crop your image before conversion. Move and resize the selection freely or choose one of nine aspect ratios.',
    'Projects keep the full original image. Change or remove the crop at any time, even after reopening a project.',
    'Round the corners together or individually. Maximum turns a square into a circle or a rectangle into a capsule. The preview, PNG and 3MF all follow the same outline.',
+   'Use image transparency to shape the model. Adjust the threshold, offset and smoothing, keep cut-outs or select just the largest object.',
+   'Shape the model from image transparency. Control the threshold, offset and smoothing, keep cut-outs or select just the largest object.',
    'Read this version history offline. A dot marks updates you have not seen yet.'
   ]
  },

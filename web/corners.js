@@ -47,12 +47,13 @@ const corners=(()=>{
  function clip(){
   const [w,h]=dimensions();
   if(!(w>0&&h>0))return;
-  const values=normalized(w,h);
+  const values=$('outlineType').value==='rounded'?normalized(w,h):[0,0,0,0];
   const percent=n=>values.map(r=>100*r/n+'%').join(' ');
   $('previewImage').parentElement.style.clipPath=values.some(Boolean)?
    'inset(0 round '+percent(w)+' / '+percent(h)+')':'';
  }
  function contains(x,y,s,border=0){
+  if(s.outlineType&&s.outlineType!=='rounded')return true;
   const left=x*s.width,top=y*s.height;
   const right=s.width-left,bottom=s.height-top;
   if(Math.min(left,right,top,bottom)<border)return false;

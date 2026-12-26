@@ -1,6 +1,10 @@
 """Stable user-facing error codes shared by both API transports."""
 
 ERRORS = {
+    "invalidMask": "Zkontrolujte hodnoty nastavení obrysu.",
+    "alphaUnavailable": "Výřez musí obsahovat průhledné i viditelné části.",
+    "emptyMask": "Po úpravě obrysu nezbyl motiv. Zkontrolujte práh, odsazení, rámeček a plochu objektů.",
+    "outlineTooLarge": "Výsledný obrys překračuje 2000 mm. Zmenšete model nebo odsazení.",
     "invalidRadii": "Zadejte čtyři nezáporné poloměry rohů v milimetrech.",
     "invalidCrop": "Výřez musí ležet uvnitř původního obrázku.",
     "invalidLocalRequest": "Neplatný lokální požadavek.",

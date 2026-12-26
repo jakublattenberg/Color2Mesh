@@ -113,7 +113,7 @@ function currentSettings(){
  for(const k of numericSettings)s[k]=Number($(k).value);
  s.backColor=state.backColor||'#0B0B0A';s.orientation=$('orientation').value;s.smooth=$('smooth').checked;
  s.autoPitch=$('autoPitch').checked;s.style=$('style').value;
- Object.assign(s,corners.settings(s.width,s.height));
+ Object.assign(s,corners.settings(s.width,s.height),masks.settings());
  s.frameColor=state.frameColor||'#FFA000';
  if(state.paletteDistance)s.paletteDistance=state.paletteDistance;
  return s;
@@ -133,7 +133,7 @@ function refreshPaintTargets(){
  }));
  if([...select.options].some(option=>option.value===selected))select.value=selected;
 }
-const paletteColorFields={backColor:'backChoice',frameColor:'frameColor'};
+const paletteColorFields={backColor:'backChoice',frameColor:'frameColor',offsetColor:'offsetColor'};
 function refreshPaletteChoices(){
  const colors=uniqueTargets();
  const options=colors.map(color=>{
@@ -317,9 +317,10 @@ function showImage(){
  if(!state.source){$('empty').hidden=false;$('stage').hidden=true;return}
  $('empty').hidden=true;$('stage').hidden=false;
  const pixels=pixelEditing()&&pixelView?.id===state.preview.id;
+ masks.syncStage(state.preview);
  if(pixelEditing()&&!pixels)loadPixelPreview(state.preview.id);
  corners.clip();
- const data=state.mode==='original'||!state.preview?(state.source.croppedOriginal||state.source.original):pixels?pixelView.image:state.preview.unmasked||state.preview.image;
+ const data=state.mode==='original'||!state.preview?(state.preview?.alphaOriginal||state.source.croppedOriginal||state.source.original):pixels?pixelView.image:state.preview.unmasked||state.preview.image;
  const img=$('previewImage');const src='data:image/png;base64,'+data;if(img.src!==src)img.src=src;else fitImage();
  img.classList.toggle('pixel-preview',pixels);
  for(const [mode,id] of [['processed','processedTab'],['original','originalTab']]){
@@ -359,7 +360,8 @@ function syncPixelGrid(){
  $('pixelDraft').hidden=!pixelDraft.length||!pixelEditing()||pixelView?.id!==state.preview.id;
  if(!pixelEditing()||pixelView?.id!==state.preview.id||!img.complete){grid.hidden=true;return}
  const [cols,rows]=state.preview.stats.grid;
- const width=img.clientWidth/cols,height=img.clientHeight/rows;
+ const view=state.preview.stats.outline?.viewport||[0,0,1,1];
+ const width=img.clientWidth/cols/(view[2]-view[0]),height=img.clientHeight/rows/(view[3]-view[1]);
  grid.hidden=Math.min(width,height)<5;
  grid.style.setProperty('--pixel-width',width+'px');
  grid.style.setProperty('--pixel-height',height+'px');
@@ -463,12 +465,16 @@ $('previewImage').onclick=event=>{
  const rect=img.getBoundingClientRect();
  const scale=Math.min(rect.width/img.naturalWidth,rect.height/img.naturalHeight);
  const width=img.naturalWidth*scale,height=img.naturalHeight*scale;
- const x=(event.clientX-rect.left-(rect.width-width)/2)/width;
- const y=(event.clientY-rect.top-(rect.height-height)/2)/height;
+ let x=(event.clientX-rect.left-(rect.width-width)/2)/width;
+ let y=(event.clientY-rect.top-(rect.height-height)/2)/height;
  if(x<0||x>=1||y<0||y>=1)return;
  const {settings,stats}=state.preview;
- if(!corners.contains(x,y,settings))return;
- if(stats.frame){
+ if(stats.outline){
+  const mapped=masks.paint(x,y,state.preview);
+  if(!mapped)return;
+  [x,y]=mapped;
+ }else if(!corners.contains(x,y,settings))return;
+ if(stats.frame && !stats.outline){
   const [horizontal,vertical]=stats.frame.width;
   if(!corners.contains(x,y,settings,settings.frameWidth)||
      Math.min(x,1-x)*settings.width<horizontal||Math.min(y,1-y)*settings.height<vertical){
@@ -532,7 +538,7 @@ async function updatePreview(paint=null,manual=false){
   if(paint)state.edits=result.stats.recolor.edits;
   if(rev!==state.rev)return;
   if(rows!==state.rows){
-   state.rows=rows;state.backColor=settings.backColor;state.frameColor=settings.frameColor;
+   state.rows=rows;state.backColor=settings.backColor;state.frameColor=settings.frameColor;state.offsetColor=settings.offsetColor;
    paletteRows();
   }
   if(applyDraft){state.edits=result.stats.recolor?.edits||[];clearPixelDraft()}
@@ -550,7 +556,10 @@ async function updatePreview(paint=null,manual=false){
 function filamentNames(rows=state.rows){return Object.fromEntries(rows.map(r=>[cs(r.target),rowName(r)||r.target]))}
 function renderStats(p){
  const s=p.settings,stats=p.stats;
- $('metricSize').textContent=sizeText(s);$('metricColors').textContent=plural('materialCount',stats.materials.length);$('metricVolume').textContent=num(stats.totalVolume/1000)+' cm³';
+ const actualSize=masks.dimensions(s,stats);
+ $('metricSize').textContent=sizeText(actualSize);
+ $('outlineSize').textContent=stats.outline?t('outlineSize',sizeText(actualSize)):'';
+ $('metricColors').textContent=plural('materialCount',stats.materials.length);$('metricVolume').textContent=num(stats.totalVolume/1000)+' cm³';
  const grid=stats.grid.map(num).join(' × ');
  $('metricGrid').textContent=grid+' px';
  $('previewInfo').textContent=t('previewInfo',grid,Math.max(...stats.pitch),stats.correctedCorners);
@@ -600,6 +609,8 @@ function paletteRowsFor(colors,locked,count){
  }))];
 }
 function outlineKey(settings){
+ if(settings.outlineType==='alpha')return masks.key(settings);
+ if(settings.outlineType==='rectangle')return '';
  const radii=settings.cornerRadii;
  if(!radii?.some(Boolean))return '';
  return JSON.stringify([settings.width,settings.height,settings.frameWidth,...radii]);
@@ -612,7 +623,8 @@ async function cropPalette(crop,settings){
  const {palette}=await api('palette',{sourceId:state.source.id,crop,count,mode,shape:settings});
  const keep=state.rows.filter(row=>row.locked||
   (state.backPinned&&row.target===settings.backColor)||
-  (settings.frameWidth>0&&row.target===settings.frameColor));
+  (settings.frameWidth>0&&row.target===settings.frameColor)||
+  (settings.outlineType==='alpha'&&settings.outlineOffset>0&&row.target===settings.offsetColor));
  const rows=paletteRowsFor(palette,keep,count??Math.min(9,palette.length+keep.length));
  const colors=rows.map(row=>row.target);
  for(const key of Object.keys(paletteColorFields))settings[key]=choosePaletteColor(colors,settings[key]);
@@ -627,6 +639,10 @@ async function applyCrop(crop){
  validateSettings(settings);
  state.loading=true;syncControls();
  try{
+  if(settings.outlineType==='alpha'){
+   const {hasAlpha}=await api('outline',{sourceId:source.id,crop});
+   if(!hasAlpha)settings.outlineType='rectangle';
+  }
   const rows=await cropPalette(crop,settings);
   const preview=await api('preview',{sourceId:source.id,crop,includeOriginal:!!crop,settings,
    sourcePalette:rows.map(r=>r.source),targetPalette:rows.map(r=>r.target),names:filamentNames(rows)});
@@ -635,11 +651,12 @@ async function applyCrop(crop){
   clearTimeout(state.timer);state.rev++;
   resetSelection();clearPixelDraft();
   source.crop=crop;
+  masks.restore(settings,preview.hasAlpha);
   source.croppedOriginal=preview.original;
   delete preview.original;
   state.rows=rows;state.edits=[];
   if(state.filamentBaseline)state.filamentBaseline.edits=[];
-  state.backColor=settings.backColor;state.frameColor=settings.frameColor;
+  state.backColor=settings.backColor;state.frameColor=settings.frameColor;state.offsetColor=settings.offsetColor;
   $('width').value=size.width;$('height').value=size.height;corners.restore(settings);
   state.preview=preview;state.mode='processed';state.zoom=1;state.dirty=false;state.verified=false;
   renderFileMeta();paletteRows();showImage();renderStats(preview);
@@ -648,7 +665,7 @@ async function applyCrop(crop){
   state.loading=false;syncControls();
  }
 }
-corners.setup();
+corners.setup();masks.setup();
 setupCrop(applyCrop);
 setupReleases();
 function sourceName(){return state.source.demo?t('sampleFile'):state.source.name}
@@ -673,7 +690,7 @@ function restoreProject({source,project,preview}){
  $('preserveRegions').checked=view.preserveRegions??true;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
  for(const key of numericSettings)setNumericValue(key,settings[key]??0);
- corners.restore(settings);
+ corners.restore(settings);masks.restore(settings,preview.hasAlpha);
  state.frameColor=preview.settings.frameColor;
  $('lockAspect').checked=view.lockAspect;$('autoIsland').checked=view.autoIsland;$('smooth').checked=!!settings.smooth;
  $('autoPitch').checked=!!settings.autoPitch;$('style').value=settings.style||'original';syncPitch();
@@ -701,7 +718,8 @@ async function loadSource(request,demo=false,project=false){
   const size=modelSize(result,Number($('width').defaultValue));
   const shape={...currentSettings(),width:Number(size.width),height:Number(size.height),
    ...corners.settings(Number(size.width),Number(size.height))};
-  const {palette}=shape.cornerRadii.some(Boolean)||(mode!=='balanced'&&$('filamentMode').value==='auto')?
+  if(shape.outlineType==='alpha'&&!result.hasAlpha)shape.outlineType='rectangle';
+  const {palette}=shape.outlineType==='alpha'||shape.outlineType==='rounded'&&shape.cornerRadii.some(Boolean)||(mode!=='balanced'&&$('filamentMode').value==='auto')?
    await api('palette',{sourceId:result.id,mode,shape}):result;
   if(state.closing)return;
   resetSelection();clearPixelDraft();
@@ -711,7 +729,7 @@ async function loadSource(request,demo=false,project=false){
   $('paintMode').value='region';
   renderFileMeta();setColorCount('auto');setAppliedPreset('');
   $('width').value=size.width;$('height').value=size.height;
-  corners.restore(shape);rowsFromPalette(palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
+  corners.restore(shape);masks.restore(shape,result.hasAlpha);rowsFromPalette(palette);showImage();$('metricColors').textContent='—';$('metricVolume').textContent='—';$('metricGrid').textContent='—';$('materialList').hidden=true;
   $('frameFootprint').hidden=true;$('filamentBudget').hidden=true;
   state.loading=false;markDirty();return;
  }catch(e){failed=true;toast(e)}
@@ -886,7 +904,7 @@ async function save(format,send=false){
   $('send3mf').hidden=true;
   showMessage('slicerStatus','buildingMesh');
  }
- const filename=project?sourceStem()+'.c2m':exportName(format,state.preview.settings);
+ const filename=project?sourceStem()+'.c2m':exportName(format,masks.dimensions(state.preview.settings,state.preview.stats));
  state.exporting=true;syncControls();busy(true,project?'savingProject':format==='3mf'?'buildingMesh':'savingPreview');
  try{
   const result=project
