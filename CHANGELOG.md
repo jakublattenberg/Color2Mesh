@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.20.0 · Public version v1.1 — Image Editing & Geometry
+
+- Mark v1.1 as stable in the application, the local server and the bilingual What’s New dialog. Refresh the offline cache. See [GitHub release notes](RELEASE_NOTES_v1.1.md).
+- Finalise crop, horizontal and vertical flips, corner radii, alpha outlines, manual palette rows and the colour-grouped EasyPrint hand-off. Continue writing project format 8 and reading formats 1–8.
+- Remove the internal build number from the slicer dialog. When the browser reports it is offline, explain local export and disable sending until connectivity returns. Handle a delayed dialog close during app shutdown.
+- Keep the implementation history below. The earlier development labels describe the status of each build at the time.
+
 ## 1.19.1 · Public version v1.1 (in development)
 
 - Use a conventional crop icon alongside the two flip buttons, with matching outlines and localised tooltips.

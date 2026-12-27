@@ -45,7 +45,7 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 
 - Úpravy dělejte v příslušné vrstvě a v rozsahu konkrétního požadavku. Zachovejte výchozí hodnoty, stávající pracovní postup a vzhled včetně světlého a tmavého motivu. Uživatelské rozhraní a návody udržujte v obou jazykových verzích a textové soubory v UTF-8.
 - Git operace měnící stav (commit, push, merge, tag, změna větve, reset, stash) provádí uživatel prostřednictvím GitHub Desktop, pokud výslovně nepožádá jinak. Používejte pouze čtecí kontroly Gitu a navrhněte anglický název commitu (`feat:`, `fix:`, `docs:` apod.).
-- Zachovejte existující interní číslování sestavení a aktualizujte související údaje konzistentně podle aktuálního kódu (zejména `VERSION`, `data-build`, verze webové mezipaměti). Veřejná stabilní verze je v1.0, vývoj v `develop/v1.1` směřuje k v1.1. Neměňte veřejnou verzi na stabilní bez pokynu uživatele. Verze projektu `.c2m` je samostatná.
+- Zachovejte existující interní číslování sestavení a aktualizujte související údaje konzistentně podle aktuálního kódu (zejména `VERSION`, `data-build`, verze webové mezipaměti). Stabilní označení je `v1.1` (Image Editing & Geometry), interní sestavení `1.20.0`. Další stabilní verzi připravte pouze na pokyn uživatele. Verze projektu `.c2m` je samostatná.
 - U každé relevantní změny aktualizujte `CHANGELOG.md`, dotčenou českou a anglickou dokumentaci a u uživatelsky významných změn také Co je nového / What's New v obou jazycích. Historické záznamy a tagy nepřepisujte.
 - V obou režimech zpracovávejte obrázky na zařízení uživatele a zachovejte kontrolu Host a tokenu pro lokální HTTP server. Dodržujte omezení vstupu 35 MB a 40 Mpx, limit 1400 px na delší straně před opravou rohů a limit milionu hran mezi materiály. Změnu limitů odůvodněte měřením nebo konkrétním požadavkem.
 - Zdrojová barva určuje přiřazení pixelů a cílová barva představuje filament. Stejné cílové barvy sdílejí jeden materiál. Automatická detekce a zpracování podporují i jednobarevný vstup. V rozhraní se podklad volí výhradně z cílové palety. Při otevření starého projektu se vlastní odstín převede na nejbližší barvu palety. Jádro dál umí zpracovat samostatný podklad ve starších datech. Plná hloubka probarvení znamená model bez podkladu.
@@ -57,18 +57,11 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 
 ## Plán vývoje
 
-1. **Vyhlazování obrysů (od 1.1).** Volitelně nahrazuje pravoúhlé spoje dvou barev diagonálami mezi středy hran. Náhled a statistiky vycházejí ze stejných rohových úprav jako geometrie. Ověřujte, že nevznikají mezery nebo překryvy a že zůstávají zachované otvory a tenké prvky.
-2. **Ruční přebarvování oblastí (od 1.2).** Přebarvení jedné čtyřsouvislé oblasti nebo všech oblastí stejného filamentu upravuje rastr po čištění ostrůvků. Stejná úprava se promítá do náhledu, statistik a exportu. Při změnách ověřujte výběr se zoomem, při vyhlazování a po změně rozlišení.
-3. **Slučování barevných oblastí (od 1.6).** Výběr více souvislých oblastí přiřadí všem najednou jeden filament. Ověřujte zvýraznění, jeden krok zpět a shodu obnoveného náhledu a exportu.
-4. **Ukládání a načítání projektů (od 1.5).** Verzovaný formát `.c2m` obnovuje obrázek, nastavení, paletu i ruční úpravy v nové relaci. Při rozšiřování formátu ověřujte otevření starších projektů a shodu obnoveného náhledu a exportu.
-5. **Optimalizace geometrie pro 3D tisk.** Porovnávejte na stejných vstupech čas, paměť, počet trojúhelníků a velikost 3MF. Změny ověřte stávajícími kontrolami sítě a při úpravě exportu také importem v cílovém sliceru.
+- **v1.1 – Image Editing & Geometry.** Stabilní verze. Ořez ukládejte v souřadnicích celého zdroje. Překlopení respektuje výřez, ruční historii a alfa kanál. Poloměry zůstávají na rozích modelu. Obdélník, zaoblený obdélník a obrys z průhlednosti používají stejný postup od náhledu po export. Ruční barvy se zapojí do přiřazení pixelů až po výslovné volbě uživatele. U formátu 8 testujte také načítání starších projektů.
+- **v1.2 – User Interface & Workflow.** Plánovaná práce na rozhraní a pracovních postupech.
+- **v1.3 – Color Processing 2.0.** Plánovaná práce na zpracování barev. Změny algoritmů oddělte od úprav uživatelského rozhraní.
+- Vlastní masky SVG/PNG a pokročilé rámečky jsou pouze náměty bez přiřazené verze a termínu. Plán neopravňuje k automatické implementaci. Pracujte pouze na aktuálním zadání.
 
-## Aktuální směr vývoje veřejné verze v1.1
-
-- Ořez, zaoblení rohů a automatický obrys podle průhlednosti jsou implementované podle informace uživatele; zachovejte je včetně nedestruktivní práce se zdrojem, palety, otvorů a exportu. Oprava EasyPrint je rovněž dokončena podle informace uživatele.
-- Překlopení obrázku: samostatné ikony vedle ořezu, bez dialogu; stav implementace ověřte v kódu.
-- Následuje vlastní SVG/PNG maska a rozšíření rámečků. Předdefinované geometrické tvary neimplementujte. Color Processing 2.0 řešte až po geometrických funkcích, v samostatných experimentech proti původnímu benchmarku.
-- Plán není pokynem k automatické implementaci dalších funkcí. Pracujte pouze na aktuálním zadání.
 
 ## Rozsah ověřování
 

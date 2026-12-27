@@ -10,9 +10,13 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
+**[v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)** · Interní sestavení `1.20.0` · Formát projektu 8
+
+Obrázek můžete oříznout a překlopit. Pro model zvolte obdélník, zaoblete rohy nebo nechte aplikaci vytvořit obrys podle průhlednosti. Pro rámeček nebo podklad můžete přidat filament bez změny barev motivu. Přehled změn od v1.0 otevřete tlačítkem **Co je nového**.
+
 ## Spuštění v prohlížeči
 
-GitHub Pages obsluhuje webovou verzi přímo z kořene větve `main`. První převod spusťte online, aby si prohlížeč pro další práci bez internetu uložil aplikaci, Pyodide a potřebné knihovny. Mezipaměť i knihovna filamentů patří k profilu prohlížeče a použité adrese. Obrázky i modely se zpracovávají ve vašem zařízení. Místní vyzkoušení a postup zveřejnění popisuje [návod pro GitHub Pages](PUBLISHING.md).
+Pro práci offline otevřete statickou aplikaci na GitHub Pages s připojením k internetu, vytvořte náhled a jednou exportujte 3MF. Příště použijte stejnou adresu a profil prohlížeče. Vymazáním dat webu odstraníte mezipaměť i knihovny uložené v prohlížeči. Pokud vidíte starší sestavení, zavřete všechny karty aplikace a otevřete web znovu s připojením. Převod probíhá ve vašem zařízení. Viz [návod pro GitHub Pages](PUBLISHING.md).
 
 ## Spuštění na Windows
 
@@ -82,7 +86,7 @@ S motivem se překlopí průhlednost i ruční úpravy. Původní soubor, rozmě
 
 1. Po obarvení čtyřmi barvami klikněte na **＋ Přidat barvu**. Pátý řádek má označení **Ruční**. Zadejte název, HEX nebo vyberte filament. Obrázek dál používá původní čtyři zdrojové barvy i po změně rozměrů.
 2. Další barvou můžete upravit pixely, přebarvit nebo sloučit oblasti, vytvořit podklad, rámeček nebo odsazení obrysu. Výplň otvorů používá odstín podkladu. Přehled materiálů ukazuje využití jednotlivých barev. Nepoužité odstíny nezabírají místo v 3MF.
-3. Chcete-li pátý odstín zahrnout do detekce, uzamkněte ho kliknutím na **Ruční**, vyberte **5 barev** a klikněte na **Použít obarvení**. Při párování filamentů vypněte pro nový výpočet oblastí volbu **Zachovat stávající oblasti a přebarvení**. Nová redukce může nahradit odemčené řádky.
+3. Chcete-li pátý odstín zahrnout do nové detekce, klikněte na **Ruční**. Tím barvu uzamknete. Vyberte **5 barev** a klikněte na **Použít obarvení**. Při párování filamentů vypněte pro nový výpočet oblastí volbu **Zachovat stávající oblasti a přebarvení**. Nový výpočet může nahradit odemčené řádky.
 4. Nepoužitý řádek odstraníte tlačítkem **×**. Nejprve jej odemkněte. Aplikace chrání barvy potřebné pro obrázek, geometrii nebo historii úprav. Paleta pojme až devět řádků včetně nepoužitých. Shodné cílové HEX sdílejí jeden materiál.
 
 ## Obrys modelu
@@ -111,7 +115,14 @@ Obrys v náhledu se mění už při tažení. Po krátké pauze automatická det
 
 ## Co je nového
 
-Tlačítko **Co je nového** v horní liště otevře přehled vývojové verze 1.1 a veřejné verze 1.0. Tečka zmizí po přečtení. Stav si pamatuje místní profil prohlížeče. Přehled funguje i v aplikaci uložené pro práci offline. Další verze přidávejte v souboru `web/releases.js` od nejnovější, s českým a anglickým seznamem, číslem revize a případně ověřeným datem vydání. Při změně textů zvyšte revizi záznamu.
+Tlačítkem **Co je nového** otevřete přehled změn ve v1.1 i funkcí v1.0. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi i offline.
+
+## Kompatibilita a omezení
+
+- Verze v1.1 otevírá projekty formátů 1–8. **Uložit projekt** zapisuje formát 8. Pokud stále používáte v1.0, ponechte si také původní soubor. Projekt s ořezem obsahuje celý zdrojový obrázek.
+- Vždy je aktivní jeden typ obrysu. Poloměry rohů patří k zaoblenému obdélníku. Obrys podle průhlednosti využívá alfa kanál obrázku. Souvislé bílé pozadí JPEG zůstane součástí motivu.
+- Barevné přechody, úzké mezery a tenké linky se mohou při převodu na tiskové rozlišení změnit. Před tiskem zkontrolujte náhled vrstev a přiřazení filamentů.
+- PNG i standardní 3MF můžete po uložení aplikace do mezipaměti exportovat offline. Předání na Printables vyžaduje internet. Pokud prohlížeč hlásí práci offline, zavřete dialog sliceru a zvolte **Exportovat 3MF**.
 
 ## Detekce barev
 
@@ -140,7 +151,7 @@ Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.
 
 ## Technické detaily
 
-- Server ve verzi pro Windows naslouchá pouze na adrese 127.0.0.1. Webová verze převádí obrázky v prohlížeči bez nahrávání na server. Zdrojové obrázky a náhledy se během relace drží v paměti. Průhlednost PNG se složí na bílé pozadí.
+- Místní server naslouchá na adrese 127.0.0.1. Statická verze převádí obrázky přímo v prohlížeči. Dočasná data relace se drží v paměti. Vstup může mít nejvýše 35 MiB a 40 milionů pixelů. U obdélníku a zaobleného obdélníku se průhlednost složí na bílé pozadí. Pro výřez podle průhlednosti aplikace zachovává alfa kanál.
 - Geometrie respektuje rastr materiálových oblastí. Diagonálně se dotýkající plochy se opraví lokálními rohovými záplatami, nikoli překrývajícími se tělesy.
 - Každá plocha je triangulována s respektováním obrysů i otvorů. Před exportem se kontroluje uzavřenost sítě, orientace všech hran, nulové plochy trojúhelníků a shoda objemu. Model se uloží ve standardním 3MF Core s barevnými materiály a jednou sestavou.
 - Převod není AI stylizace a nepřekresluje obličeje. Nejlépe fungují už zjednodušené obrázky s plochými barvami.
@@ -163,6 +174,14 @@ Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.
 - `requirements.txt` – závislosti
 
 Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vyžaduje samostatné ověření.
+
+## Plán vývoje
+
+- **v1.1 · Image Editing & Geometry** — stabilní verze.
+- **v1.2 · User Interface & Workflow** — plánované úpravy rozhraní a pracovních postupů.
+- **v1.3 · Color Processing 2.0** — plánované zpracování barev.
+
+Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.
 
 ## Licence
 

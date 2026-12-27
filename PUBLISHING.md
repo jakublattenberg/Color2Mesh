@@ -1,8 +1,8 @@
 # Publikování na GitHub Pages
 
-## První veřejné vydání
+## Veřejná verze v1.1
 
-V rozhraní se vydání jmenuje **Color2Mesh v1.0**. Připravovaná verze **v1.1-dev** je označená jako vývojová. Sestavení má číslo `1.19.1`, které používá mezipaměť webu a odpovídající Git tag. Formát projektů `.c2m` má vlastní verzi.
+V rozhraní je stabilní verze **Color2Mesh v1.1**. Interní sestavení `1.20.0` používají převodní jádro, atribut `data-build` a mezipaměť v `offline.js`. Formát projektů `.c2m` má samostatnou verzi 8. Anglický text pro GitHub Release je v [poznámkách k v1.1](RELEASE_NOTES_v1.1.md).
 
 - Kód Color2Mesh je dostupný pod [licencí MIT](LICENSE). Podmínky přibaleného katalogu a Pillow platí samostatně.
 - Pro náhledy v GitHub repozitáři použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.png`](web/color2mesh-logo.png).
@@ -31,6 +31,8 @@ V kořeni projektu spusťte místní statický server.
 Otevřete [místní webovou verzi](http://127.0.0.1:8788/). Vyzkoušejte vestavěný obrázek, vlastní soubor a stažení PNG a 3MF. První převod načte knihovny z internetu a service worker je uloží pro další práci bez připojení. Při každém vydání aktualizujte verzi mezipaměti v `offline.js`.
 
 Pro kontrolu projektové adresy použijte export verzovaných souborů do dočasné složky `Color2Mesh`. Statický server spusťte nad touto složkou a otevřete cestu `/Color2Mesh/`. Po prvním převodu obnovte stránku bez internetu a ověřte, že znovu vytvoří náhled i 3MF.
+
+Před nasazením ověřte, že se v záhlaví i v přehledu novinek zobrazuje v1.1, nadpis dialogu sliceru obsahuje jen lokalizovaný název a mezipaměť končí na `1.20.0`. Zkontrolujte cesty i z podadresáře. Při ověřování aktualizace zavřete starší karty a otevřete stránku znovu online.
 
 ## Obsah veřejného repozitáře
 

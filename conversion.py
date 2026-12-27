@@ -19,8 +19,8 @@ from footprint import footprint
 from masks import usable_alpha
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.19.1"
-PUBLIC_VERSION = "v1.1-dev"
+VERSION = "1.20.0"
+PUBLIC_VERSION = "v1.1"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
 

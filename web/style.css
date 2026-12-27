@@ -46,7 +46,6 @@
 #slicerDialog #slicerStatus:empty{display:none}
 #slicerLinks,#slicerFallback{justify-content:flex-start}
 #slicerFallback{margin-top:12px}
-#slicerBuild{margin-right:auto}
 #slicerDialog button{white-space:normal}
 #slicerLinks a{text-decoration:none;font-size:13px;text-align:center}
 #slicerLinks a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

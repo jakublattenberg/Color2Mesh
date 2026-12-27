@@ -45,6 +45,9 @@ class PagesBuildTests(unittest.TestCase):
     def test_static_entry_matches_conversion_version(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn(f'<span class="version" data-build="{VERSION}">{PUBLIC_VERSION}</span>', index)
+        dialog = index.split('<dialog id="slicerDialog"', 1)[1].split('</dialog>', 1)[0]
+        self.assertNotIn("slicerBuild", dialog)
+        self.assertNotIn(VERSION, dialog)
         offline = (ROOT / "offline.js").read_text(encoding="utf-8")
         self.assertIn(f"'color2mesh-{VERSION}'", offline)
         self.assertIn("'web/color2mesh-logo.png'", offline)

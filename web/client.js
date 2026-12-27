@@ -941,10 +941,11 @@ const slicerDialog=$('slicerDialog');
 const importUrl=$('easyprintForm').action;
 const maxImportBytes=100_000_000;
 let slicerRequest, slicerExpiry, slicerFile;
-$('slicerBuild').textContent=document.querySelector('.version').dataset.build;
 function resetSlicer(){
  clearTimeout(slicerExpiry);
  slicerFile=null;
+ // Closing the app can remove the dialog before its queued close event runs.
+ if(!slicerDialog.isConnected)return;
  $('easyprintFile').value='';
  $('easyprintForm').hidden=$('slicerFallback').hidden=true;
  $('slicerLinks').hidden=true;
@@ -952,12 +953,24 @@ function resetSlicer(){
  $('prusaslicer').removeAttribute('href');
  $('send3mf').hidden=false;
 }
+function syncSlicerConnection(){
+ if(!slicerDialog.open||slicerRequest||!$('slicerLinks').hidden)return;
+ const offline=navigator.onLine===false;
+ $('send3mf').disabled=offline;
+ if(offline)$('easyprintForm').hidden=true;
+ if(offline)showMessage('slicerStatus','slicerOffline');
+ else if(!slicerFile)showMessage('slicerStatus','slicerChoose');
+ else if(liveMessages.get('slicerStatus')?.[0]==='slicerOffline')showMessage('slicerStatus','slicerError');
+}
+window.addEventListener('offline',syncSlicerConnection);
+window.addEventListener('online',syncSlicerConnection);
 $('slicer').onclick=()=>{
  resetSlicer();
- showMessage('slicerStatus','slicerChoose');
  slicerDialog.showModal();
+ syncSlicerConnection();
 };
 slicerDialog.onclose=()=>{
+ if(slicerDialog.open)return;
  slicerRequest?.abort();
  resetSlicer();
 };
@@ -1062,9 +1075,10 @@ async function save(format,send=false){
  }
  finally{
   if(send)slicerRequest=null;
-  $('send3mf').disabled=false;
   state.exporting=false;
   if(!state.closing){
+   $('send3mf').disabled=false;
+   if(send&&navigator.onLine===false)syncSlicerConnection();
    busy(false);syncControls();
    if(state.dirty)markDirty();
   }

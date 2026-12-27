@@ -8,6 +8,10 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
+**[v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)** · Internal build `1.20.0` · Project format 8
+
+Crop or flip the artwork, then choose a rectangle, round its corners or trace the image’s transparency. Add a filament for the frame or backing without changing the colours already assigned to the picture. **What’s New** in the top bar lists the changes since v1.0.
+
 ## What it does
 
 - Opens PNG, JPEG, WebP, BMP and TIFF files. It detects a palette automatically or reduces the image to a selected target of 2–9 colours. For illustrations with nearly flat areas, it groups similar pixels in Lab and keeps a shade from the original image for each dominant group that fits the palette.
@@ -21,7 +25,7 @@ New images are sized to 200 mm on their longest side. The initial model thicknes
 
 ## Run from a website
 
-GitHub Pages serves the static app directly from the root of `main`. Run a first conversion online so the browser can cache Pyodide, its dependencies and the app for offline use. The cache and filament library belong to the browser profile and site address. Images and models are processed on your device. See the [publishing guide](PUBLISHING.md) to preview or deploy the site.
+The static app runs from the GitHub Pages project root. For offline use, open the site online, generate a preview and export a 3MF once. Reopen the same address in the same browser profile. Clearing site data removes the offline cache and browser libraries. If a previous build is still open, close all app tabs and reopen the site online to load the update. Conversion runs on this device. See the [publishing guide](PUBLISHING.md).
 
 ## Run on Windows
 
@@ -89,7 +93,7 @@ The artwork, transparency and manual edits move together. The original file, mod
 
 1. Apply a four-colour palette, then click **＋ Add colour**. The fifth row is **Manual**. Set its name, HEX or filament. The four source colours still determine the image, including after resizing.
 2. Use the extra colour to paint pixels, recolour or merge regions, or choose it for backing, a frame or an outline offset. Filling holes uses the backing shade. Check the material list for each colour’s role. Unused rows take no space in the 3MF.
-3. To use the fifth shade in detection, click **Manual** to lock it, choose **5 colours** and click **Apply colouring**. When matching filaments, clear **Keep existing regions and recolouring** to recompute the regions. A fresh reduction can replace unlocked rows.
+3. Click **Manual** to lock the new shade for the next reduction. Select **5 colours**, then **Apply colouring**. When matching filaments, clear **Keep existing regions and recolouring** to recompute the regions. A fresh reduction can replace unlocked rows.
 4. Remove an unused row with **×**. Unlock it first. Rows needed by the image, model or edit history are protected. The palette holds up to nine rows, including unused ones. Identical target HEX values share a material.
 
 ## Model outline
@@ -116,9 +120,16 @@ Clear **Link all four corners** to edit each corner separately. Two neighbouring
 
 The preview updates as you drag. Automatic detection samples the visible image after you pause. Manual colours and assigned filaments are preserved. Projects with manual recolouring keep their palette so edits still match the same colours. The PNG is transparent outside the outline. The 3MF follows the same outline through the coloured regions, optional frame and backing. Thickness and colour depth stay the same.
 
-## What's New
+## What’s New
 
-Open **What’s New** in the top bar to see the development notes for v1.1 and the public v1.0 features. A dot marks updated notes until you open them. The read status stays in the browser profile. The notes work offline with the cached app. Add entries newest first in `web/releases.js`, with Czech and English lists, a revision and an optional confirmed release date. Increment the revision when editing an entry.
+Open **What’s New** to compare v1.1 with v1.0. The dot disappears when you open the notes. The browser remembers which revision you have read, even offline.
+
+## Compatibility and limits
+
+- v1.1 opens project formats 1–8. **Save project** writes format 8. Keep a separate copy of the old file if you still use v1.0. Saving a cropped project includes the entire source image.
+- Choose one outline at a time. Corner radii belong to the rounded rectangle. Image transparency uses the input image’s alpha channel. A solid white JPEG background stays part of the picture.
+- The app converts flat colours into material regions. Gradients, narrow gaps and fine lines can change with the print resolution. Check the layer preview and the filament mapping before printing.
+- PNG and standard 3MF export work offline after caching. Sending a model to Printables requires a connection. If the browser reports that it is offline, close the slicer dialog and use **Export 3MF**.
 
 ## Colour detection
 
@@ -169,6 +180,10 @@ node --check web\i18n.js
 node --check web\browser-worker.js
 node --check web\filament-ui.js
 node --check web\filament-catalog.js
+node --check web\crop.js
+node --check web\corners.js
+node --check web\masks.js
+node --check web\releases.js
 node --check offline.js
 ```
 
@@ -185,6 +200,14 @@ In another terminal, run the smoke test to generate and validate a 3MF from the 
 ```
 
 Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save` arguments let you test a local input and save the generated 3MF. For project guidelines, see [AGENTS.md](AGENTS.md).
+
+## Roadmap
+
+- **v1.1 · Image Editing & Geometry** — stable.
+- **v1.2 · User Interface & Workflow** — planned.
+- **v1.3 · Color Processing 2.0** — planned.
+
+Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.
 
 ## License
 
