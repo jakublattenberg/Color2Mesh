@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
-**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.0` · Formát projektu 8
+**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.1` · Formát projektu 8
 
 [Stabilní v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 

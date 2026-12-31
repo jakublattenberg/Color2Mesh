@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.1 · v1.2-dev — Preview scrolling
+
+- Fit the image into the space left by the tools and model details. In short windows, use page scrolling for the model details and keep the settings panel independently scrollable.
+- Let the preview stage resize with the canvas so that Fit removes scrollbars after zooming or resizing the window.
+
 ## 1.22.0 · v1.2-dev — User Interface & Workflow · Stage 2
 
 - Group file, image and export actions in the toolbar. Keep processing status, material use and print warnings with the preview.

@@ -325,7 +325,6 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  color:var(--accent);border-color:var(--accent);
  background:color-mix(in srgb,var(--accent) 12%,var(--surface));
 }
-.canvas-card .canvas-area{height:clamp(268px,calc(100dvh - 335px),1100px)}
 .canvas-area .empty{box-sizing:border-box;min-height:100%;padding:14px;gap:8px}
 .canvas-area .empty .upload-mark{width:50px;height:50px;border-radius:10px;margin-bottom:0}
 .canvas-area .empty h2{font-size:17px}
@@ -454,20 +453,27 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
 .section-summary:not(:empty){min-height:16px}
 
 @media(min-width:761px){
- .workspace>.canvas-column,.workspace>.settings-column{
+ .workspace{
+  min-height:calc(100dvh - 56px);
+  grid-template-rows:auto 1fr;
+ }
+ /* The tools and model details take their natural height. Only the image
+    viewport grows to fill the remaining space or scrolls when zoomed in. */
+ .canvas-column,.settings-column{align-self:stretch}
+ .canvas-card,.preview-column{display:flex;flex-direction:column}
+ .canvas-card,.canvas-work{flex:1 0 auto}
+ .canvas-card .canvas-area{contain:size;flex:1 0 240px;min-height:0}
+ .summary-card,.canvas-toolbar,.canvas-footer,.paint-controls{flex:none}
+ .settings-column{
+  contain:size;
   position:sticky;
   top:var(--header-space);
   max-height:calc(100dvh - var(--header-space) - var(--gutter));
   overflow-y:auto;
   scrollbar-width:thin;
-  scroll-padding:6px;
+  scroll-padding:52px 6px 6px;
  }
- .workspace>.settings-column{scroll-padding-top:52px}
  .settings-head{position:sticky;top:0;z-index:2;flex:none}
- .canvas-column>*{flex-shrink:0}
- .canvas-card:has(.paint-controls:not([hidden])) .canvas-area{
-  height:clamp(235px,calc(100dvh - 400px),1050px);
- }
 }
 @media(max-width:1100px){
  .workspace{--sidebar:315px;--gutter:10px;padding-inline:12px}

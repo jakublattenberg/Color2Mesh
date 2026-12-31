@@ -4,8 +4,9 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.2', development:true, revision:2,
+  version:'1.2', development:true, revision:3,
   cs:[
+   'Náhled se přizpůsobí volnému místu. V nízkém okně se k údajům o modelu dostanete posunutím stránky. Po přiblížení vrátíte celý obrázek do záběru kliknutím na procenta.',
    'V horní liště otevřete obrázek nebo projekt, upravíte výřez, překlopíte motiv a vyberete export PNG, 3MF nebo předání do sliceru.',
    'Sedm sekcí nastavení můžete sbalit jednotlivě nebo všechny najednou. V záhlaví uvidíte aktuální hodnoty a barvy. Prohlížeč si vaše rozložení zapamatuje.',
    'Štětcem vedle náhledu otevřete ruční přebarvení. Cílový filament vyberete i kliknutím na vzorek. Na telefonu najdete nástroje nad obrázkem.',
@@ -14,6 +15,7 @@ const releases = [
    'Aktivní režim náhledu a překlopení motivu poznáte podle tyrkysového zvýraznění ve světlém i tmavém motivu.'
   ],
   en:[
+   'The preview fits the available space. In short windows, scroll the page to see the model details. Click the zoom percentage to fit the image again.',
    'Use the top toolbar to open an image or project, crop and flip the artwork, export PNG or 3MF, or open a slicer.',
    'Collapse any of the seven settings sections to see its current values or colours. Expand or collapse all at once. Your browser remembers the layout.',
    'Open manual recolouring with the brush beside the preview and pick a target filament from the swatches. On phones the tools sit above the image.',

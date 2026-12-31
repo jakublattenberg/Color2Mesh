@@ -496,7 +496,8 @@ function fitImage(){
  const fit=Math.min(availW/img.naturalWidth,availH/img.naturalHeight);
  const width=img.naturalWidth*fit*state.zoom,height=img.naturalHeight*fit*state.zoom;
  img.style.width=Math.round(width)+'px';img.style.height=Math.round(height)+'px';
- const stage=$('stage');stage.style.width=Math.max(area.clientWidth,width+40)+'px';stage.style.height=Math.max(area.clientHeight,height+40)+'px';
+ // The stage follows the viewport via CSS. A fixed pixel size can keep both
+ // scrollbars alive after Fit by including their width in the next resize.
  const fitButton=$('zoomFit'),percent=num(Math.round(state.zoom*100))+' %';
  fitButton.querySelector('span').textContent=state.zoom===1?t('fit'):percent;
  fitButton.setAttribute('aria-label',state.zoom===1?t('fitHint'):t('zoomFitPercent',percent));
