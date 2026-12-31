@@ -26,7 +26,7 @@ class PagesBuildTests(unittest.TestCase):
         assets = [url for url in re.findall(r'(?:href|src)="([^"]+)"', index) if not urlsplit(url).scheme]
         self.assertIn("web/client.js", assets)
         offline = (ROOT / "offline.js").read_text(encoding="utf-8")
-        for script in ("web/masks.js", "web/corners.js", "web/crop.js", "web/releases.js"):
+        for script in ("web/workspace.js", "web/masks.js", "web/corners.js", "web/crop.js", "web/releases.js"):
             self.assertIn(script, assets)
             self.assertIn(f"'{script}'", offline)
         worker = (ROOT / "web/browser-worker.js").read_text(encoding="utf-8")

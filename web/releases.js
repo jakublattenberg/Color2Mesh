@@ -4,13 +4,19 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.2', development:true, revision:1,
+  version:'1.2', development:true, revision:2,
   cs:[
+   'V horní liště otevřete obrázek nebo projekt, upravíte výřez, překlopíte motiv a vyberete export PNG, 3MF nebo předání do sliceru.',
+   'Sedm sekcí nastavení můžete sbalit jednotlivě nebo všechny najednou. V záhlaví uvidíte aktuální hodnoty a barvy. Prohlížeč si vaše rozložení zapamatuje.',
+   'Štětcem vedle náhledu otevřete ruční přebarvení. Cílový filament vyberete i kliknutím na vzorek. Na telefonu najdete nástroje nad obrázkem.',
    'Ikony Lucide teď spojují nástroje obrázku, palety a exportu s nadpisy nastavení. Načítají se přímo z aplikace a fungují i offline.',
    'Hlavní akce mají ikonu i text. Přejetím ukazatelem přes samostatnou ikonu zobrazíte název akce. Při procházení klávesou Tab uvidíte zvýrazněné tlačítko.',
    'Aktivní režim náhledu a překlopení motivu poznáte podle tyrkysového zvýraznění ve světlém i tmavém motivu.'
   ],
   en:[
+   'Use the top toolbar to open an image or project, crop and flip the artwork, export PNG or 3MF, or open a slicer.',
+   'Collapse any of the seven settings sections to see its current values or colours. Expand or collapse all at once. Your browser remembers the layout.',
+   'Open manual recolouring with the brush beside the preview and pick a target filament from the swatches. On phones the tools sit above the image.',
    'Local Lucide icons now identify image tools, palette actions, exports and settings sections. They also work offline.',
    'Key actions pair icons with text. Hover over an icon-only button for its name, or use Tab to see which control has keyboard focus.',
    'Teal highlights show the selected preview mode and active flips in both light and dark themes.'

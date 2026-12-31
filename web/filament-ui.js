@@ -271,7 +271,8 @@ const filamentUI = (() => {
   $('resetColoring').disabled = blocked;
   $('filamentMode').disabled = !!busy;
   $('restoreFilamentPalette').disabled = blocked || !state.filamentBaseline;
-  if (!state.source) status('filamentCapacity', 'filamentSourceNeeded');
+  if (automatic) status('filamentCapacity');
+  else if (!state.source) status('filamentCapacity', 'filamentSourceNeeded');
   else if (!available) status('filamentCapacity', 'filamentNoCandidates');
   else if (canPreserve && $('preserveRegions').checked) {
    if (matched > matchSlots) status('filamentCapacity', 'filamentMatchShortage', matched, matchSlots);

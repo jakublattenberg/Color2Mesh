@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.22.0 · v1.2-dev — User Interface & Workflow · Stage 2
+
+- Group file, image and export actions in the toolbar. Keep processing status, material use and print warnings with the preview.
+- Organise model settings into seven keyboard-accessible sections with live summaries. Remember open sections in local browser preferences.
+- Move the existing recolouring modes, undo, reset and refresh controls next to the preview. Generate quick colour choices from the target filament selector.
+- Adapt the toolbars and scrolling for smaller windows. Cache the new settings script for offline use.
+
 ## 1.21.0 · v1.2-dev — User Interface & Workflow · Stage 1
 
 - Bundle a local subset of Lucide SVGs (ISC) in the page for image and project actions, preview controls, palette and filament tools, export and settings headings. Cache the licence with the app.

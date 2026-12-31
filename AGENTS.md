@@ -25,7 +25,7 @@ Color2Mesh převádí obrázky s typicky 2–9 barvami na vícebarevný 3MF pro 
 | `offline.js` | Mezipaměť statické verze a Pyodide pro další práci bez připojení. Při vydání zvyšte verzi mezipaměti. |
 | `project.py` | Verzovaný formát `.c2m` a validace souborů projektu. Archiv obsahuje `project.json` a původní data obrázku v `source-image`. |
 | `geometry.py` | Z materiálového rastru sestaví obrysy s otvory, trianguluje je pomocí Shapely 2.1+ a GEOS, vytvoří uzavřenou síť každého materiálu a zapíše 3MF Core. Obsahuje i náhradní triangulaci přes GEOS C API pro Linux. |
-| `index.html`, `web/style.css`, `web/client.js`, `web/i18n.js` | České a anglické rozhraní sdílené webovou a lokální verzí. Klient spravuje vstup, paletu, rozměry, náhled a stahování. Jazyk, motiv a vlastní palety ukládá do `localStorage` pro danou adresu a port. |
+| `index.html`, `web/style.css`, `web/workspace.js`, `web/client.js`, `web/i18n.js` | České a anglické rozhraní sdílené webovou a lokální verzí. Klient spravuje vstup, paletu, rozměry, náhled a stahování. Modul `web/workspace.js` spravuje sedm sekcí a jejich souhrny. Rozbalení sekce nesmí spouštět převod. Jazyk, motiv, otevřené sekce a vlastní palety ukládá klient do `localStorage` pro danou adresu a port. |
 | `messages.py` | Stabilní kódy chyb pro oba režimy. API dál poskytuje textovou chybu a uživatelské rozhraní podle kódu použije překlad z `web/i18n.js`. |
 | `web/browser-worker.js`, `web/browser-api.py` | Webová verze načítá Pyodide ve workeru a předává převody společným operacím. GitHub Pages je připravené na publikaci z `main / (root)`. |
 | `tests/test_core.py`, `tests/api_smoke.py` | Testy jádra přes `unittest` a integrační ověření přes spuštěný HTTP server. |
@@ -58,7 +58,7 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 ## Plán vývoje
 
 - **v1.1 – Image Editing & Geometry.** Stabilní verze. Ořez ukládejte v souřadnicích celého zdroje. Překlopení respektuje výřez, ruční historii a alfa kanál. Poloměry zůstávají na rozích modelu. Obdélník, zaoblený obdélník a obrys z průhlednosti používají stejný postup od náhledu po export. Ruční barvy se zapojí do přiřazení pixelů až po výslovné volbě uživatele. U formátu 8 testujte také načítání starších projektů.
-- **v1.2 – User Interface & Workflow.** Plánovaná práce na rozhraní a pracovních postupech.
+- **v1.2 – User Interface & Workflow.** Vývojová větev `develop/v1.2`. Hlavní lišta sdružuje soubory, úpravy zdroje a export. Ruční přebarvení používá výběr `paintTarget` u náhledu. Vzorky barev se odvozují z jeho možností. Stav sekcí patří k místním předvolbám prohlížeče.
 - **v1.3 – Color Processing 2.0.** Plánovaná práce na zpracování barev. Změny algoritmů oddělte od úprav uživatelského rozhraní.
 - Vlastní masky SVG/PNG a pokročilé rámečky jsou pouze náměty bez přiřazené verze a termínu. Plán neopravňuje k automatické implementaci. Pracujte pouze na aktuálním zadání.
 

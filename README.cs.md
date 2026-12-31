@@ -10,13 +10,19 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
-**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.21.0` · Formát projektu 8
+**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.0` · Formát projektu 8
 
 [Stabilní v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
 Obrázek můžete oříznout a překlopit. Pro model zvolte obdélník, zaoblete rohy nebo nechte aplikaci vytvořit obrys podle průhlednosti. Pro rámeček nebo podklad můžete přidat filament bez změny barev motivu. Přehled změn od v1.0 otevřete tlačítkem **Co je nového**.
 
-### Nástroje a nastavení
+### Pracovní plocha a nastavení
+
+V horní liště otevřete obrázek nebo projekt, uložíte projekt, oříznete či překlopíte motiv a vyexportujete PNG nebo 3MF. Tlačítko **EasyPrint / PrusaSlicer** otevře možnosti předání modelu. Pod náhledem najdete rozměry, přehled materiálů, upozornění a doporučení pro generátor stěn Arachne.
+
+Štětcem u náhledu otevřete **Ruční přebarvení**. Vyberte režim a klikněte na barevný vzorek nebo vyberte cílový filament podle názvu. Vedle obrázku jsou také tlačítka pro krok zpět, vymazání úprav a aktualizaci náhledu. Na telefonu najdete nástroje nad obrázkem. Změny jednotlivých pixelů potvrďte tlačítkem **Aktualizovat náhled**.
+
+Panel nastavení má sedm sekcí. Při prvním spuštění jsou otevřené **Detekce barev**, **Barevná paleta** a **Rozměry modelu**. Podle potřeby otevřete **Uložené palety**, **Obrys modelu**, **Podklad a rámeček** nebo **Detaily a tisk**. Na záhlaví klikněte nebo použijte Enter či mezerník. Dvě tlačítka nad sekcemi rozbalí či sbalí všech sedm najednou. Sbalené sekce zobrazují souhrny hodnot. Prohlížeč si otevřené sekce pamatuje pro danou adresu aplikace nezávisle na projektu. Sbalení zachová náhled i rozpracované úpravy.
 
 Oranžová tlačítka **Otevřít obrázek**, **Použít obarvení** a **Exportovat 3MF** mají ikonu i text. Tyrkysová označuje zvolený náhled a aktivní překlopení. Klávesou Tab přejdete na další ovládací prvek, Enter nebo mezerník stiskne vybrané tlačítko. Název samostatné ikony zobrazíte najetím myší. Ořez i obě překlopení najdete vedle tlačítek projektu.
 
@@ -45,7 +51,7 @@ Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nai
 - Otevřete nebo přetáhněte PNG, JPG, WEBP, BMP nebo TIFF do pracovní plochy.
 - Zvolte automatické rozpoznání nebo cílový počet 2–9 barev. Přesná malá paleta se zachová; fotografie se redukují bez ditheringu.
 - **Zdrojová barva** řídí rozdělení pixelů. **Filament** řídí výslednou barvu ve 3MF. Změnou filamentu můžete přebarvit oblast bez změny rozdělení. Stejné cílové barvy se sloučí do jednoho materiálu.
-- Pro úpravu kliknutím otevřete **Paleta barev → Ruční přebarvení**, zvolte cílový filament a klikněte do záložky **Výsledek**. Režim **Souvislá oblast** vybírá pixely spojené hranou. **Všechny oblasti barvy** přebarví také oddělené části se stejným filamentem. Tlačítko **Zpět** vrátí poslední zásah a **Zrušit úpravy** obnoví automatické rozdělení.
+- Pro úpravu kliknutím otevřete **Ruční přebarvení** ikonou štětce vedle náhledu, zvolte cílový filament a klikněte do záložky **Výsledek**. Režim **Souvislá oblast** vybírá pixely spojené hranou. **Všechny oblasti barvy** přebarví také oddělené části se stejným filamentem. Tlačítko **Zpět** vrátí poslední zásah a **Zrušit úpravy** obnoví automatické rozdělení.
 - Režim **Více oblastí** zvýrazní souvislé oblasti, na které kliknete. Druhé kliknutí oblast odebere. Zvolte cílový filament a stiskněte **Sloučit výběr**. Celé sloučení lze vrátit jedním krokem a uložit do projektu.
 - Pro drobné opravy zvolte **Jeden pixel** a případně **Přiblížit na pixely**. Kliknutí ihned změní jednu buňku pracovního rastru. Po dokončení klikněte na **Aktualizovat náhled** a poté můžete stáhnout PNG nebo 3MF. Rozpracované pixelové zásahy lze vrátit a uložit do projektu i před aktualizací. Pokud nové rozlišení změní mřížku, aplikace takový zásah přeskočí, dokud mřížku neobnovíte.
 - Po změně rozlišení, čištění nebo palety se ruční zásahy znovu použijí na uloženém místě, pokud tam stále odpovídá původní filament daného zásahu. Přeskočené zásahy aplikace označí ve výsledku. Načtení jiného obrázku zahájí nové úpravy.
@@ -186,7 +192,7 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 ## Plán vývoje
 
 - **v1.1 · Image Editing & Geometry** — stabilní verze.
-- **v1.2 · User Interface & Workflow** — ve vývoji. První etapa sjednocuje ikony a stavy ovládacích prvků.
+- **v1.2 · User Interface & Workflow** — ve vývoji. První dvě etapy sjednocují ikony, hlavní lištu, nástroje u náhledu a sbalitelné sekce nastavení.
 - **v1.3 · Color Processing 2.0** — plánované zpracování barev.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.

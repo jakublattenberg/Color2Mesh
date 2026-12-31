@@ -8,40 +8,80 @@
   <meta name="description" content="Convert images into multicolor 3MF models for 3D printing. Match real filament colours and refine the result in your browser.">
   <!-- Local app token -->
   <title>Color2Mesh</title>
-  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/masks.js"></script><script defer src="web/corners.js"></script><script defer src="web/crop.js"></script><script defer src="web/releases.js"></script><script defer src="web/client.js"></script>
+  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/masks.js"></script><script defer src="web/corners.js"></script><script defer src="web/crop.js"></script><script defer src="web/releases.js"></script><script defer src="web/workspace.js"></script><script defer src="web/client.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.21.0">v1.2-dev</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.22.0">v1.2-dev</span></div>
   <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew" data-icon="sparkles"><span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme" data-icon="sun"></button><button id="quit" class="small-btn" data-i18n-title="quit" data-i18n-aria-label="quit" data-icon="power"><span data-i18n="quit">Quit</span></button></div>
 </header>
 <main class="workspace">
-  <section class="canvas-column">
-    <div class="section-top"><div><h1 data-icon="panels-top-left"><span data-i18n="workspace">Workspace</span></h1><p id="fileMeta" data-i18n="loadHint">Open the image you want to print.</p></div><div class="inline-actions"><button class="small-btn" id="sample" data-icon="images"><span data-i18n="sample">Sample image</span></button><button class="primary" id="upload" data-icon="image-plus"><span data-i18n="open">Open image</span></button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden></div></div>
-    <div class="inline-actions project-actions">
-      <button class="small-btn" id="openProject" data-icon="folder-open"><span data-i18n="openProject">Open project</span></button>
-      <button class="small-btn" id="saveProject" disabled data-icon="save"><span data-i18n="saveProject">Save project</span></button>
-      <div class="image-tools">
-        <button class="small-btn" id="crop" type="button" disabled aria-haspopup="dialog" aria-label="Crop image" title="Crop image" data-i18n-title="cropTitle" data-i18n-aria-label="cropTitle" data-icon="crop"></button>
-        <button class="small-btn flip" id="flipX" type="button" disabled aria-pressed="false" aria-label="Flip horizontally" title="Flip horizontally" data-i18n-title="flipX" data-i18n-aria-label="flipX" data-icon="flip-horizontal"></button>
-        <button class="small-btn flip" id="flipY" type="button" disabled aria-pressed="false" aria-label="Flip vertically" title="Flip vertically" data-i18n-title="flipY" data-i18n-aria-label="flipY" data-icon="flip-vertical"></button>
-      </div>
+  <h1 class="visually-hidden" data-i18n="workspace">Workspace</h1>
+  <div class="main-tools">
+    <div class="tool-group file-tools" role="group" data-i18n-aria-label="fileTools">
+      <button class="primary" id="upload" data-icon="image-plus"><span data-i18n="open">Open image</span></button>
+      <button data-i18n-title="sample" data-i18n-aria-label="sample" class="small-btn" id="sample" data-icon="images"><span data-i18n="sample">Sample image</span></button>
+      <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden>
+    </div>
+    <div class="tool-group project-actions" role="group" data-i18n-aria-label="projectTools">
+      <button data-i18n-title="openProject" data-i18n-aria-label="openProject" class="small-btn" id="openProject" data-icon="folder-open"><span data-i18n="openProject">Open project</span></button>
+      <button data-i18n-title="saveProject" data-i18n-aria-label="saveProject" class="small-btn" id="saveProject" disabled data-icon="save"><span data-i18n="saveProject">Save project</span></button>
       <input id="projectInput" type="file" accept=".c2m" hidden>
     </div>
+    <div class="tool-group image-tools" role="group" data-i18n-aria-label="imageTools">
+      <button class="small-btn" id="crop" type="button" disabled aria-haspopup="dialog" aria-label="Crop image" title="Crop image" data-i18n-title="cropTitle" data-i18n-aria-label="cropTitle" data-icon="crop"></button>
+      <button class="small-btn flip" id="flipX" type="button" disabled aria-pressed="false" aria-label="Flip horizontally" title="Flip horizontally" data-i18n-title="flipX" data-i18n-aria-label="flipX" data-icon="flip-horizontal"></button>
+      <button class="small-btn flip" id="flipY" type="button" disabled aria-pressed="false" aria-label="Flip vertically" title="Flip vertically" data-i18n-title="flipY" data-i18n-aria-label="flipY" data-icon="flip-vertical"></button>
+    </div>
+    <div class="tool-group export-actions" role="group" data-i18n-aria-label="exportTools">
+      <button id="downloadPng" class="small-btn" disabled data-i18n-title="png" data-i18n-aria-label="png" data-icon="image-down"><span data-i18n="png">Save PNG</span></button>
+      <button data-i18n-title="slicerTitle" id="slicer" class="small-btn" aria-haspopup="dialog" disabled data-icon="layers"><span>EasyPrint / PrusaSlicer</span></button>
+      <button id="export" class="primary export" disabled aria-describedby="arachneHint" data-icon="box"><span data-i18n="export3mf">Export 3MF</span></button>
+    </div>
+  </div>
+  <section class="canvas-column" aria-label="Workspace" data-i18n-aria-label="workspace">
     <div class="canvas-card">
-      <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Preview" data-i18n-aria-label="preview"><button id="processedTab" class="selected" aria-pressed="true" data-icon="layers"><span data-i18n="processed">Result</span></button><button id="originalTab" aria-pressed="false" data-icon="image"><span data-i18n="original">Original</span></button></div><div class="zoom"><button id="zoomOut" aria-label="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut" data-icon="zoom-out"></button><button id="zoomFit" title="Fit" data-i18n-title="fit" data-i18n-aria-label="fitHint" data-icon="maximize"><span data-i18n="fit">Fit</span></button><button id="zoomIn" aria-label="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn" data-icon="zoom-in"></button></div></div>
-      <div class="canvas-area" id="dropArea">
-        <div id="empty" class="empty"><div class="upload-mark" aria-hidden="true" data-icon="image-up"></div><h2 data-i18n="dropImage">Drop an image here</h2><p data-i18n="formats">PNG, JPG, WEBP, BMP or TIFF</p><button class="primary" id="emptyUpload" data-icon="folder-open"><span data-i18n="chooseFile">Choose file</span></button></div>
-        <div class="image-stage" id="stage" hidden><div class="preview-frame">
-          <img id="previewImage" alt="Image preview" draggable="false" data-i18n-alt="previewAlt">
-          <img id="regionHighlight" class="region-highlight" alt="" aria-hidden="true" hidden>
-          <canvas id="pixelDraft" class="pixel-draft" aria-hidden="true" hidden></canvas>
-          <div id="pixelGrid" class="pixel-grid" aria-hidden="true" hidden></div>
-        </div></div>
-        <div id="busyOverlay" class="busy" hidden><div class="spinner"></div><span id="busyLabel" data-i18n="working">Processing…</span></div>
+      <div class="canvas-toolbar">
+        <div class="segmented" role="group" aria-label="Preview" data-i18n-aria-label="preview"><button id="processedTab" class="selected" aria-pressed="true" data-icon="layers"><span data-i18n="processed">Result</span></button><button id="originalTab" aria-pressed="false" data-icon="image"><span data-i18n="original">Original</span></button></div>
+        <div class="zoom"><button id="zoomOut" aria-label="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut" data-icon="zoom-out"></button><button id="zoomFit" title="Fit" data-i18n-title="fit" data-i18n-aria-label="fitHint" data-icon="maximize"><span data-i18n="fit">Fit</span></button><button id="zoomIn" aria-label="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn" data-icon="zoom-in"></button></div>
       </div>
-      <div class="canvas-footer"><span id="previewInfo" data-i18n="noImage">No image loaded</span><button id="downloadPng" class="link-btn" disabled data-icon="image-down"><span data-i18n="png">Save PNG</span></button></div>
+      <div class="canvas-work">
+        <div class="edit-rail" role="group" data-i18n-aria-label="manualRecolor">
+          <button data-i18n-title="manualRecolor" data-i18n-aria-label="manualRecolor" id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-icon="brush"></button>
+          <button data-i18n-title="undo" data-i18n-aria-label="undo" id="paintUndo" class="small-btn" disabled data-icon="undo-2"></button>
+          <button data-i18n-title="resetEdits" data-i18n-aria-label="resetEdits" id="paintReset" class="small-btn" disabled data-icon="eraser"></button>
+          <button data-i18n-title="refresh" data-i18n-aria-label="refresh" id="refresh" class="small-btn" disabled data-icon="refresh-cw"></button>
+        </div>
+        <div class="preview-column">
+          <div id="paintControls" class="paint-controls" hidden>
+            <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Recolouring mode</label><select id="paintMode"><option value="region" data-i18n="region">Connected region</option><option value="color" data-i18n="allColor">All regions of this colour</option><option value="merge" data-i18n="mergeMode">Multiple regions</option><option value="pixel" data-i18n="pixelMode">Single pixel</option></select></div>
+            <div class="field-row"><label for="paintTarget" data-i18n="targetFilament">Target filament</label><select id="paintTarget"></select></div>
+            <div id="paintSwatches" role="group" data-i18n-aria-label="targetFilament"></div>
+            <div id="mergeControls" class="panel-actions" hidden>
+              <button id="applyMerge" class="small-btn" disabled data-icon="combine"><span data-i18n="applyMerge">Merge selection</span></button>
+              <button id="clearSelection" class="small-btn" disabled data-icon="x"><span data-i18n="clearSelection">Clear selection</span></button>
+            </div>
+            <button id="zoomPixels" class="small-btn" hidden data-icon="scan-search"><span data-i18n="zoomPixels">Zoom to pixels</span></button>
+            <button id="refreshPixels" class="small-btn" hidden data-icon="refresh-cw"><span data-i18n="refresh">Refresh preview</span></button>
+            <p id="paintStatus" class="hint" role="status" data-i18n="clickRegion">Click a region in the Result preview.</p>
+          </div>
+          <div class="canvas-area" id="dropArea">
+            <div id="empty" class="empty"><div class="upload-mark" aria-hidden="true" data-icon="image-up"></div><h2 data-i18n="dropImage">Drop an image here</h2><p data-i18n="formats">PNG, JPG, WEBP, BMP or TIFF</p><button class="primary" id="emptyUpload" data-icon="folder-open"><span data-i18n="chooseFile">Choose file</span></button></div>
+            <div class="image-stage" id="stage" hidden><div class="preview-frame">
+              <img id="previewImage" alt="Image preview" draggable="false" data-i18n-alt="previewAlt">
+              <img id="regionHighlight" class="region-highlight" alt="" aria-hidden="true" hidden>
+              <canvas id="pixelDraft" class="pixel-draft" aria-hidden="true" hidden></canvas>
+              <div id="pixelGrid" class="pixel-grid" aria-hidden="true" hidden></div>
+            </div></div>
+            <div id="busyOverlay" class="busy" hidden><div class="spinner"></div><span id="busyLabel" data-i18n="working">Processing…</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="canvas-footer">
+        <p id="fileMeta" data-i18n="loadHint">Open the image you want to print.</p>
+        <span id="previewInfo" data-i18n="noImage">No image loaded</span>
+      </div>
     </div>
     <section class="summary-card">
       <div class="summary-title"><h2 data-icon="box"><span data-i18n="resultModel">Resulting model</span></h2><span id="validity" class="muted" role="status" data-i18n="waitingImage">Waiting for an image</span></div>
@@ -49,19 +89,24 @@
       <div id="materialList" class="material-list" hidden></div>
       <p id="filamentBudget" class="muted" role="status" hidden></p>
       <div id="warning" class="warning" hidden></div>
-      <div class="export-row">
-        <p id="exportStatus" class="muted" data-i18n="exportHint">Export creates one assembly with named parts.</p>
-        <div class="export-actions">
-          <button id="slicer" class="small-btn" aria-haspopup="dialog" disabled data-icon="layers"><span>EasyPrint / PrusaSlicer</span></button>
-          <button id="export" class="primary export" disabled aria-describedby="arachneHint" data-icon="box"><span data-i18n="export3mf">Export 3MF</span></button>
-        </div>
-      </div>
+      <p role="status" id="exportStatus" class="muted" data-i18n="exportHint">Export creates one assembly with named parts.</p>
       <p class="muted" id="arachneHint" data-i18n="arachneHint">For thin lines, set the perimeter generator to Arachne in your slicer before slicing.</p>
     </section>
   </section>
-  <aside class="settings-column">
+  <aside class="settings-column" aria-labelledby="settingsHeading">
+    <div class="settings-head">
+      <h2 id="settingsHeading" data-icon="settings-2"><span data-i18n="modelSettings">Model settings</span></h2>
+      <div class="inline-actions">
+        <button class="icon-btn" id="expandAll" data-i18n-title="expandAll" data-i18n-aria-label="expandAll" data-icon="chevrons-up-down"></button>
+        <button class="icon-btn" id="collapseAll" data-i18n-title="collapseAll" data-i18n-aria-label="collapseAll" data-icon="chevrons-down-up"></button>
+      </div>
+    </div>
     <section class="panel" aria-labelledby="detectionHeading">
-      <div class="panel-head"><h2 id="detectionHeading" data-icon="scan-eye"><span data-i18n="detectionHeading">Colour detection</span></h2></div>
+      <h2><button type="button" class="section-toggle" id="detectionHeading" aria-expanded="true" aria-controls="detectionBody" data-icon="pipette">
+        <span class="section-description"><span data-i18n="detectionHeading">Colour detection</span><span class="section-summary" id="detectionSummary"></span></span>
+        <span class="section-chevron" data-icon="chevron-up"></span>
+      </button></h2>
+      <div class="section-body" id="detectionBody">
       <div class="field-row"><label for="filamentMode" data-i18n="filamentMode">Colour source</label><select id="filamentMode"><option value="auto" data-i18n="auto">Automatic</option><option value="catalog" data-i18n="detectFromMaker">From manufacturers</option><option value="library" data-i18n="detectFromOwnPalette">From my palette</option></select></div>
       <div id="detectionOptions">
         <div class="field-row">
@@ -82,7 +127,6 @@
         <button id="resetColoring" class="small-btn" disabled data-i18n-title="resetColoringHint" data-icon="rotate-ccw"><span data-i18n="resetColoring">Restore automatic colouring</span></button>
       </div>
       <button id="openFilamentLibrary" class="small-btn" aria-haspopup="dialog" data-icon="library"><span data-i18n="openFilamentLibrary">Manage filaments and sets</span></button>
-      <p id="filamentStatus" class="hint" role="status" hidden></p>
       <details id="filamentPanel" class="filament-panel">
         <summary data-i18n="filamentTools">Filament catalog and matching</summary>
         <div id="filamentOptions" hidden>
@@ -97,7 +141,6 @@
             <button type="button" class="small-btn" id="clearFilamentFilters" data-icon="filter-x"><span data-i18n="clearFilamentFilters">Clear filters</span></button>
           </details>
           <p class="hint" id="filamentAvailability" role="status"></p>
-          <p id="filamentCapacity" class="hint" hidden></p>
         </div>
         <button class="small-btn" id="restoreFilamentPalette" disabled data-icon="history"><span data-i18n="restoreFilamentPalette">Restore original palette</span></button>
         <div id="filamentMatches"></div>
@@ -107,38 +150,49 @@
         </div>
         <p class="hint" id="filamentCatalogStatus" role="status"></p>
       </details>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2 data-icon="palette"><span data-i18n="palette">Colour palette</span></h2><span id="paletteCount" class="pill">0 barev</span></div>
-      <div class="palette-headers"><span data-i18n="source">Source</span><span data-i18n="filament">Filament</span><span data-i18n="name">Name</span><span></span></div><div id="paletteRows"><p class="placeholder" data-i18n="paletteEmpty">Colours appear after you load an image.</p></div>
-      <button id="addColor" class="small-btn" disabled data-icon="plus"><span data-i18n="addColor">Add colour</span></button>
-      <button id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-icon="brush"><span data-i18n="manualRecolor">Manual recolouring</span></button>
-      <div id="paintControls" class="paint-controls" hidden>
-        <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Recolouring mode</label><select id="paintMode"><option value="region" data-i18n="region">Connected region</option><option value="color" data-i18n="allColor">All regions of this colour</option><option value="merge" data-i18n="mergeMode">Multiple regions</option><option value="pixel" data-i18n="pixelMode">Single pixel</option></select></div>
-        <div class="field-row"><label for="paintTarget" data-i18n="targetFilament">Target filament</label><select id="paintTarget"></select></div>
-        <p id="paintStatus" class="hint" role="status" data-i18n="clickRegion">Click a region in the Result preview.</p>
-        <div id="mergeControls" class="panel-actions" hidden>
-          <button id="applyMerge" class="small-btn" disabled data-icon="combine"><span data-i18n="applyMerge">Merge selection</span></button>
-          <button id="clearSelection" class="small-btn" disabled data-icon="x"><span data-i18n="clearSelection">Clear selection</span></button>
-        </div>
-        <button id="zoomPixels" class="small-btn" hidden data-icon="scan-search"><span data-i18n="zoomPixels">Zoom to pixels</span></button>
-        <button id="refreshPixels" class="small-btn" hidden data-icon="refresh-cw"><span data-i18n="refresh">Refresh preview</span></button>
-        <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-icon="undo-2"><span data-i18n="undo">Undo</span></button><button id="paintReset" class="small-btn" disabled data-icon="eraser"><span data-i18n="resetEdits">Clear edits</span></button></div>
       </div>
     </section>
-    <section class="panel">
-      <div class="panel-head"><h2 data-icon="swatch-book"><span data-i18n="palettes">Palettes</span></h2></div>
+    <div id="detectionNotices">
+      <p id="filamentStatus" class="hint" role="status" hidden></p>
+      <p id="filamentCapacity" class="hint" role="status" hidden></p>
+    </div>
+    <section class="panel" aria-labelledby="paletteHeading">
+      <h2><button type="button" class="section-toggle" id="paletteHeading" aria-expanded="true" aria-controls="paletteBody" data-icon="palette">
+        <span class="section-description"><span data-i18n="palette">Colour palette</span><span class="section-summary" id="paletteSummary"></span></span>
+        <span id="paletteCount" class="pill">0 colours</span><span class="section-chevron" data-icon="chevron-up"></span>
+      </button></h2>
+      <div class="section-body" id="paletteBody">
+      <div class="palette-headers"><span data-i18n="source">Source</span><span data-i18n="filament">Filament</span><span data-i18n="name">Name</span><span></span></div><div id="paletteRows"><p class="placeholder" data-i18n="paletteEmpty">Colours appear after you load an image.</p></div>
+      <button id="addColor" class="small-btn" disabled data-icon="plus"><span data-i18n="addColor">Add colour</span></button>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="presetsHeading">
+      <h2><button type="button" class="section-toggle" id="presetsHeading" aria-expanded="false" aria-controls="presetsBody" data-icon="library">
+        <span class="section-description"><span data-i18n="savedPalettes">Saved palettes</span><span class="section-summary" id="presetsSummary"></span></span>
+        <span class="section-chevron" data-icon="chevron-down"></span>
+      </button></h2>
+      <div class="section-body" id="presetsBody" hidden>
       <div class="field-row"><label for="preset" data-i18n="palette">Colour palette</label><select id="preset"><option value="" data-i18n="currentPalette">Current palette</option><option value="portrait" data-i18n="portrait">Portrait (5 colours)</option><option value="mono" data-i18n="mono">Black and white</option></select></div>
       <div class="panel-actions palette-actions"><button id="applyPalette" class="small-btn" disabled data-icon="check"><span data-i18n="applyPalette">Apply palette</span></button><button id="savePalette" class="small-btn" disabled data-icon="save"><span data-i18n="savePalette">Save palette</span></button><button id="deletePalette" class="small-btn" disabled data-i18n-title="deletePalette" data-i18n-aria-label="deletePalette" data-icon="trash-2"></button></div>
+      </div>
     </section>
-    <section class="panel">
-      <div class="panel-head"><h2 data-icon="ruler"><span data-i18n="modelDimensions">Model dimensions</span></h2><span class="muted">mm</span></div>
+    <section class="panel" aria-labelledby="dimensionsHeading">
+      <h2><button type="button" class="section-toggle" id="dimensionsHeading" aria-expanded="true" aria-controls="dimensionsBody" data-icon="ruler">
+        <span class="section-description"><span data-i18n="modelDimensions">Model dimensions</span><span class="section-summary" id="dimensionsSummary"></span></span>
+        <span class="muted">mm</span><span class="section-chevron" data-icon="chevron-up"></span>
+      </button></h2>
+      <div class="section-body" id="dimensionsBody">
       <div class="two-fields"><label><span data-i18n="width">Width</span> <input id="width" type="number" value="200" min="1" max="2000" step="0.01"></label><label><span data-i18n="height">Height</span> <input id="height" type="number" value="200" min="1" max="2000" step="0.01"></label></div>
       <label class="check"><input id="lockAspect" type="checkbox" checked> <span data-i18n="lockAspect">Keep aspect ratio</span></label>
       <div class="two-fields"><label><span data-i18n="thickness">Thickness</span> <input id="thickness" type="number" value="1" min="0.05" max="100" step="0.05"></label><label><span data-i18n="depth">Colour depth</span> <input id="depth" type="number" value="0.6" min="0.05" max="100" step="0.05"></label></div>
-      <div class="section-line"></div>
-      <label for="backChoice" data-i18n="backColor">Backing colour</label><div class="back-color"><i class="chip-color" id="backSwatch" aria-hidden="true"></i><select id="backChoice" disabled><option value="" data-i18n="backingNoPalette">Open an image first</option></select><code id="backHex">—</code></div>
-      <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Colour depth: 0.6 mm</span><span id="backLabel">Backing: 0.4 mm</span></div></div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="outlineHeading">
+      <h2><button type="button" class="section-toggle" id="outlineHeading" aria-expanded="false" aria-controls="outlineBody" data-icon="scan">
+        <span class="section-description"><span data-i18n="outlineType">Model outline</span><span class="section-summary" id="outlineSummary"></span></span>
+        <span class="section-chevron" data-icon="chevron-down"></span>
+      </button></h2>
+      <div class="section-body" id="outlineBody" hidden>
       <div class="corner-panel">
         <label class="outline-field"><span data-i18n="outlineType">Model outline</span>
           <select id="outlineType">
@@ -168,15 +222,30 @@
           <p class="hint" id="outlineSize" aria-live="polite"></p>
         </div>
       </div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="backingHeading">
+      <h2><button type="button" class="section-toggle" id="backingHeading" aria-expanded="false" aria-controls="backingBody" data-icon="layers">
+        <span class="section-description"><span data-i18n="backingFrame">Backing &amp; Frame</span><span class="section-summary" id="backingSummary"></span></span>
+        <span class="section-chevron" data-icon="chevron-down"></span>
+      </button></h2>
+      <div class="section-body" id="backingBody" hidden>
+      <label for="backChoice" data-i18n="backColor">Backing colour</label><div class="back-color"><i class="chip-color" id="backSwatch" aria-hidden="true"></i><select id="backChoice" disabled><option value="" data-i18n="backingNoPalette">Open an image first</option></select><code id="backHex">—</code></div>
+      <div class="section-diagram"><div class="cross-front" id="crossFront"></div><div class="cross-back" id="crossBack"></div><div class="depth-labels"><span id="frontLabel">Colour depth: 0.6 mm</span><span id="backLabel">Backing: 0.4 mm</span></div></div>
       <div class="two-fields frame-fields">
         <label><span data-i18n="frameWidth">Frame (mm)</span><input id="frameWidth" type="number" min="0" step="0.1" value="0"></label>
         <label><span data-i18n="frameColor">Frame colour</span><select id="frameColor" disabled><option value="" data-i18n="backingNoPalette">Open an image first</option></select></label>
       </div>
       <p id="frameFootprint" class="hint" hidden></p>
       <div class="field-row"><label for="orientation" data-i18n="orientation">Orientation</label><select id="orientation"><option value="down" data-i18n="down">Face down</option><option value="up" data-i18n="up">Face up</option></select></div>
+      </div>
     </section>
-    <section class="panel">
-      <div class="panel-head"><h2 data-icon="printer"><span data-i18n="printDetails">Detail and printing</span></h2></div>
+    <section class="panel" aria-labelledby="printingHeading">
+      <h2><button type="button" class="section-toggle" id="printingHeading" aria-expanded="false" aria-controls="printingBody" data-icon="sliders-horizontal">
+        <span class="section-description"><span data-i18n="printDetails">Detail and printing</span><span class="section-summary" id="printingSummary"></span></span>
+        <span class="section-chevron" data-icon="chevron-down"></span>
+      </button></h2>
+      <div class="section-body" id="printingBody" hidden>
       <div class="field-row"><label for="style" data-i18n="conversionStyle">Conversion style</label><select id="style"><option value="original" data-i18n="styleOriginal">Standard</option><option value="geometric" data-i18n="styleGeometric">Geometric</option><option value="detailed" data-i18n="styleDetailed">Detailed</option></select></div>
       <div class="field-row"><label for="detailPreset" data-i18n="detailPreset">Detail level</label><select id="detailPreset"><option value="" data-i18n="custom">Custom</option><option value="fine" data-i18n="fine">Fine</option><option value="balanced" data-i18n="balanced">Balanced</option><option value="simple" data-i18n="simple">Simplified</option></select></div>
       <div class="field-row"><label for="nozzle" data-i18n="nozzle">Nozzle diameter (mm)</label><select id="nozzle"><option value="0.2">0.2</option><option value="0.3">0.3</option><option value="0.4" selected>0.4</option><option value="0.6">0.6</option><option value="0.8">0.8</option></select></div>
@@ -185,7 +254,7 @@
       <div class="field-row"><label for="minArea" data-i18n="minArea">Min. island area (mm²)</label><input id="minArea" type="number" value="0.48" min="0" max="100" step="0.01"></div>
       <label class="check"><input id="autoIsland" type="checkbox" checked> <span data-i18n="autoIsland">Calculate minimum from nozzle size</span></label><p class="hint" data-i18n="islandHint">Smaller islands merge with a neighbouring colour. Set to zero to keep all regions.</p>
       <label class="check"><input id="smooth" type="checkbox"> <span data-i18n="smooth">Smooth outlines</span></label>
-      <button id="refresh" class="secondary wide" disabled data-icon="refresh-cw"><span data-i18n="refresh">Refresh preview</span></button>
+      </div>
     </section>
   </aside>
 </main>
@@ -304,6 +373,14 @@
 <!-- Lucide v0.468.0 (ISC), local subset. See web/data/LUCIDE-LICENSE.txt. -->
 <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
+    <g id="icon-pipette"><path d="m2 22 1-1h3l9-9" /><path d="M3 21v-3l9-9" /><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" /></g>
+    <g id="icon-scan"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /></g>
+    <g id="icon-sliders-horizontal"><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></g>
+    <g id="icon-chevron-up"><path d="m18 15-6-6-6 6" /></g>
+    <g id="icon-chevron-down"><path d="m6 9 6 6 6-6" /></g>
+    <g id="icon-settings-2"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></g>
+    <g id="icon-chevrons-down-up"><path d="m7 20 5-5 5 5" /><path d="m7 4 5 5 5-5" /></g>
+    <g id="icon-chevrons-up-down"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></g>
     <g id="icon-arrow-right"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></g>
     <g id="icon-box"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></g>
     <g id="icon-brush"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08" /><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z" /></g>

@@ -20,6 +20,7 @@ const state={flipX:false,flipY:false,source:null,rows:[],preview:null,mode:'proc
 let regionSelection={regions:[],overlay:null}, selecting=false;
 let pixelView, pixelRequest;
 let pixelDraft=[], manualPixelRefresh=false;
+const settingsPanel=setupSettingsPanel();
 const builtin={
  portrait:[{color:'#FCFCFB',label:'white'},{color:'#0B0B0A',label:'black'},{color:'#880203',label:'bloodRed'},{color:'#FABB8B',label:'skin'},{color:'#888686',label:'grey'}],
  mono:[{color:'#FFFFFF',label:'white'},{color:'#000000',label:'black'}]
@@ -38,6 +39,7 @@ function plural(key,count){
  return t(form==='one'?key+'One':form==='few'?key+'Few':key,count);
 }
 function showMessage(id,message,...args){
+ if(id==='exportStatus'||id==='toast'||id==='filamentStatus')settingsPanel.revealError(message);
  if(typeof message!=='string'){
   args=message.messageArgs||[];
   message=message.messageKey||'requestError';
@@ -156,7 +158,37 @@ function refreshPaintTargets(){
   return new Option(name ? name+' · '+color : color,color);
  }));
  if([...select.options].some(option=>option.value===selected))select.value=selected;
+ renderPaintSwatches();
 }
+// The existing target select remains the single selection for every painting mode.
+function renderPaintSwatches(){
+ const select=$('paintTarget');
+ $('paintSwatches').replaceChildren(...Array.from(select.options,option=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.value=option.value;
+  button.style.backgroundColor=option.value;
+  button.title=option.textContent;
+  button.setAttribute('aria-label',option.textContent);
+  return button;
+ }));
+ syncPaintSwatches();
+}
+function syncPaintSwatches(){
+ const select=$('paintTarget');
+ for(const swatch of $('paintSwatches').children){
+  swatch.disabled=select.disabled;
+  swatch.setAttribute('aria-pressed',String(swatch.value===select.value));
+ }
+}
+$('paintSwatches').onclick=event=>{
+ const swatch=event.target.closest('button');
+ if(!swatch||swatch.disabled)return;
+ $('paintTarget').value=swatch.value;
+ $('paintTarget').dispatchEvent(new Event('change',{bubbles:true}));
+};
+$('paintTarget').addEventListener('change',syncPaintSwatches);
+
 const paletteColorFields={backColor:'backChoice',frameColor:'frameColor',offsetColor:'offsetColor'};
 function refreshPaletteChoices(){
  const colors=uniqueTargets();
@@ -276,6 +308,7 @@ function paletteRows(){
  if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent=t('paletteEmpty');root.append(p)}
  $('paletteCount').textContent=plural('colors',state.rows.length);$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
  refreshPaletteChoices();refreshPaintTargets();renderDiagram();filamentUI.renderMatches();
+ settingsPanel.update();
 }
 function resetFilamentPalette(){state.paletteDistance=null;state.filamentBaseline=null}
 function setColorCount(value){$('count').value=value;state.activeCount=value}
@@ -290,6 +323,7 @@ function selectPreset(value){
  const preset=$('preset');
  preset.value=[...preset.options].some(option=>option.value===value)?value:'';
  $('deletePalette').disabled=!preset.value;
+ settingsPanel.update();
  $('applyPalette').disabled=!preset.value||!state.source||state.loading||state.painting||state.exporting||!!state.detecting;
 }
 function setAppliedPreset(value){selectPreset(value);state.appliedPreset=$('preset').value}
@@ -511,18 +545,22 @@ function paintPixel(x,y,target){
  syncControls();
 }
 function syncPaintControls(){
+ $('paintToggle').setAttribute('aria-pressed',String(!$('paintControls').hidden));
  const idle=!state.loading&&!state.exporting&&!state.painting;
  const merge=$('paintMode').value==='merge';
  const pixel=$('paintMode').value==='pixel';
  const count=regionSelection.regions.length;
- $('paintToggle').disabled=!state.source||!idle;
+ $('paintToggle').disabled=!state.source||!idle||!state.rows.length;
+ syncPaintSwatches();
  $('paintUndo').disabled=$('paintReset').disabled=(!state.edits.length&&!pixelDraft.length)||!idle;
  $('mergeControls').hidden=!merge;
  $('applyMerge').disabled=!count||!canPaint();
  $('clearSelection').disabled=!count&&!selecting;
  $('zoomPixels').hidden=!pixel;
  $('zoomPixels').disabled=!pixelEditing()||pixelView?.id!==state.preview?.id;
+ // Both refresh buttons use the same action. Keep one reachable with the tools closed.
  $('refreshPixels').hidden=!pixelRefreshPending();
+ $('refresh').hidden=!$('paintControls').hidden&&!$('refreshPixels').hidden;
  $('refreshPixels').disabled=!idle;
  $('previewImage').classList.toggle('paintable',canPaint());
  $('paintStatus').textContent=pixelRefreshPending()?t('pixelRefreshHint'):state.mode==='original'?t('switchResult')
@@ -635,6 +673,7 @@ function syncControls(){
  if($('validity').textContent!==validity)$('validity').textContent=validity;
  syncPaintControls();
  filamentUI.sync();
+ settingsPanel.update();
 }
 function markDirty(){
  if(state.closing)return;
@@ -698,6 +737,7 @@ function renderStats(p){
  const actualSize=masks.dimensions(s,stats);
  $('metricSize').textContent=sizeText(actualSize);
  $('outlineSize').textContent=stats.outline?t('outlineSize',sizeText(actualSize)):'';
+ settingsPanel.update();
  $('metricColors').textContent=plural('materialCount',stats.materials.length);$('metricVolume').textContent=num(stats.totalVolume/1000)+' cm³';
  const grid=stats.grid.map(num).join(' × ');
  $('metricGrid').textContent=grid+' px';
@@ -854,6 +894,7 @@ function restoreProject({source,project,preview}){
  renderFileMeta();paletteRows();showImage();renderStats(preview);
  filamentUI.restoreSet(filamentView?.setId||'');
  if([...$('paintTarget').options].some(option=>option.value===view.paintTarget))$('paintTarget').value=view.paintTarget;
+ syncPaintSwatches();
  const newBacking=state.backColor!==settings.backColor;
  showMessage('exportStatus','previewValidated');
  if(newBacking){state.dirty=true;toast('projectBackingChanged',state.backColor)}
@@ -1167,6 +1208,7 @@ function setLanguage(value){
  fitImage();
  for(const [id,[key,args]] of liveMessages)renderMessage(id,key,args);
  filamentUI.refreshLanguage();
+ settingsPanel.update();
 }
 $('language').onchange=event=>{
  setLanguage(event.target.value);

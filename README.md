@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.21.0` · Project format 8
+**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.0` · Project format 8
 
 [Stable v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -25,7 +25,13 @@ Crop or flip the artwork, then choose a rectangle, round its corners or trace th
 - Offers Standard, Geometric and Detailed conversion styles. Geometric consolidates colours in triangular patches, while Detailed enhances local contrast before palette mapping. Detail presets, small-island cleanup and optional contour smoothing have independent controls.
 - Exports a PNG preview and a 3MF assembly with named material parts. The exporter checks meshes for closure, consistent orientation, degenerate triangles and volume.
 
-### Toolbar and settings
+### Workspace and settings
+
+Use the top toolbar to open an image or project, save your work, crop or flip the image, and export a PNG or 3MF. **EasyPrint / PrusaSlicer** opens the transfer options. Check the material list, model dimensions, warnings and Arachne tip below the preview.
+
+Use the brush beside the preview to open **Manual recolouring**. Choose a mode and click a swatch or select the target filament by name. Undo, clear edits and refresh are next to the preview. On phones the tools run across the top of the image. Pixel changes still wait for **Refresh preview**.
+
+The settings panel has seven sections. Start with **Colour detection**, **Colour palette** and **Model dimensions**. Expand **Saved palettes**, **Model outline**, **Backing & Frame** or **Detail and printing** as needed. Click any heading or use Enter or Space to toggle it. The two buttons above the sections expand or collapse all seven. Collapsed headings show current settings. The browser remembers which sections are open for this site, independently of the project. Changing section visibility keeps your preview and edits.
 
 **Open image**, **Apply colouring** and **Export 3MF** pair an orange button with an icon and a label. A teal highlight marks the active preview and flips. Use Tab to move between controls and Enter or Space to activate a focused button. Hover over an icon-only button for its name. Crop and the two flip buttons sit beside the project controls.
 
@@ -59,7 +65,7 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 ## Make your first model
 
 1. The app opens in English by default and remembers your language choice. Click **Sample image** to load the built-in example, or use **Open image** to open your own file.
-2. Review **Colour palette** and assign your filament colours. For local corrections, open **Manual recolouring**, choose a filament and click a region in **Result**. In **Multiple regions**, click each region you want to highlight and use **Merge selection** to assign the chosen filament. Click a selected region again to remove it from the selection.
+2. Review **Colour palette** and assign your filament colours. For local corrections, click the brush beside the preview, choose a filament and click a region in **Result**. In **Multiple regions**, click each region you want to highlight and use **Merge selection** to assign the chosen filament. Click a selected region again to remove it from the selection.
 3. Set the physical dimensions and colour depth and select a backing colour from the current palette. A depth equal to the full thickness produces a model without a backing layer. Choose **Detail level** to adjust the raster resolution and small-island threshold together.
 4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.
 
@@ -212,7 +218,7 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 ## Roadmap
 
 - **v1.1 · Image Editing & Geometry** — stable.
-- **v1.2 · User Interface & Workflow** — in development. Stage 1 covers icons and control states.
+- **v1.2 · User Interface & Workflow** — in development. Stages 1 and 2 cover icons, the toolbar, preview tools and collapsible settings.
 - **v1.3 · Color Processing 2.0** — planned.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.

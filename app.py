@@ -18,6 +18,7 @@ STATIC_FILES = {
     "/web/crop.js": ("web/crop.js", "application/javascript; charset=utf-8"),
     "/web/releases.js": ("web/releases.js", "application/javascript; charset=utf-8"),
     "/web/style.css": ("web/style.css", "text/css; charset=utf-8"),
+    "/web/workspace.js": ("web/workspace.js", "application/javascript; charset=utf-8"),
     "/web/client.js": ("web/client.js", "application/javascript; charset=utf-8"),
     "/web/i18n.js": ("web/i18n.js", "application/javascript; charset=utf-8"),
     "/web/filament-catalog.js": ("web/filament-catalog.js", "application/javascript; charset=utf-8"),
