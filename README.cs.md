@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
-**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.4` · Formát projektu 8
+**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.5` · Formát projektu 8
 
 [Stabilní v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -22,7 +22,7 @@ V horní liště otevřete obrázek nebo projekt, uložíte projekt a vyexportuj
 
 Štětcem u náhledu otevřete **Ruční přebarvení**. Vyberte režim a klikněte na barevný vzorek nebo vyberte cílový filament podle názvu. Vedle obrázku jsou také tlačítka pro krok zpět, vymazání úprav a aktualizaci náhledu. Na telefonu najdete nástroje nad obrázkem. Změny jednotlivých pixelů potvrďte tlačítkem **Aktualizovat náhled**.
 
-Panel nastavení má sedm sekcí. Při prvním spuštění jsou otevřené **Detekce barev**, **Barevná paleta** a **Rozměry modelu**. Podle potřeby otevřete **Uložené palety**, **Obrys modelu**, **Podklad a rámeček** nebo **Detaily a tisk**. Na záhlaví klikněte nebo použijte Enter či mezerník. Dvě tlačítka nad sekcemi rozbalí či sbalí všech sedm najednou. Sbalené sekce zobrazují souhrny hodnot. Prohlížeč si otevřené sekce pamatuje pro danou adresu aplikace nezávisle na projektu. Sbalení zachová náhled i rozpracované úpravy.
+Panel nastavení má šest sekcí. Při prvním spuštění jsou otevřené **Detekce barev**, **Paleta barev** a **Rozměry modelu**. V sekci **Paleta barev** pod tlačítkem **Přidat barvu** najdete **Uložené palety**. Zde můžete paletu použít, uložit nebo smazat. Podle potřeby otevřete **Obrys modelu**, **Podklad a rámeček** nebo **Detaily a tisk**. Na záhlaví klikněte nebo použijte Enter či mezerník. Dvě tlačítka nad sekcemi rozbalí či sbalí všech šest najednou. Sbalené sekce zobrazují souhrny hodnot. Prohlížeč si otevřené sekce pamatuje pro danou adresu aplikace nezávisle na projektu. Sbalení zachová náhled i rozpracované úpravy.
 
 Na telefonu má horní lišta jeden řádek ikon. Oranžovým tlačítkem vlevo otevřete obrázek, oranžovým tlačítkem vpravo vyexportujete 3MF. Mezi nimi jsou zleva ukázkový obrázek, otevření projektu, uložení projektu, export PNG a předání do sliceru. Tyrkysová označuje zvolený náhled a aktivní překlopení. Klávesou Tab přejdete na další ovládací prvek, Enter nebo mezerník stiskne vybrané tlačítko. Název samostatné ikony zobrazíte najetím myší. Ořez i obě překlopení najdete vedle tlačítek projektu.
 

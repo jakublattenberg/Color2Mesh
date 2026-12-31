@@ -25,6 +25,12 @@
 .filament-panel form>*,#filamentOptions>*{margin-bottom:8px}
 .filament-panel .hint{margin-top:0;overflow-wrap:anywhere}
 .filament-panel .panel-actions{justify-content:flex-start;align-items:center;flex-wrap:wrap}
+#presetsBody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.presets-label,#presetsHeading{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.presets-label{justify-content:space-between}
+#presetsHeading{font-weight:600;--icon-size:16px}
+#presetsHeading .icon{color:var(--accent)}
+#preset{width:100%;max-width:100%;min-width:0}
 .panel .palette-actions{justify-content:flex-start}
 .filament-panel a{font-size:11px;color:var(--accent)}
 .filament-swatch{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;font-size:11px}
@@ -204,6 +210,7 @@ h1[data-icon]>.icon{--icon-size:22px}
 .export{min-height:40px;padding-inline:16px}
 .panel-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
 .palette-actions{gap:6px}
+.palette-actions button:where(:not(#deletePalette)){flex:1;min-width:0}
 .palette-actions button:where(:not(#deletePalette)){padding-inline:8px}
 .palette-row .remove{
  width:32px;
@@ -363,7 +370,7 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
 #warning,#filamentBudget{overflow-wrap:anywhere}
 #validity,#exportStatus,#arachneHint{font-size:12px}
 
-/* Only the seven primary sections share the disclosure controls. */
+/* Only the primary sections share the disclosure controls. */
 .settings-column{gap:8px}
 .settings-head{
  justify-content:space-between;

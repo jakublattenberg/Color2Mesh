@@ -47,7 +47,7 @@ function setupSettingsPanel(){
    if(invalid||numericSettings.includes(id))reveal($(invalid||id));
   }
  }
- function savedSummary(){
+ function matchingPresetName(){
   const id=$('preset').value;
   const custom=id.startsWith('custom:');
   const entries=custom?state.custom[Number(id.slice(7))]?.colors:builtin[id];
@@ -56,7 +56,7 @@ function setupSettingsPanel(){
    const name=entry.label?t(entry.label):entry.name||entry.color;
    return cs(entry.color)===cs(row.target)&&rowName(row)===name;
   });
-  return id&&matches?selected('preset'):t('availablePalettes',$('preset').options.length-1);
+  return id&&matches?selected('preset'):'';
  }
  function selected(id){return $(id).selectedOptions[0]?.textContent||''}
  function summary(section,parts,colors=[]){
@@ -89,8 +89,9 @@ function setupSettingsPanel(){
   const method=mode==='auto'?selected('detectionMode'):'';
   const setName=mode==='library'&&$('filamentSet').value?selected('filamentSet'):'';
   summary('detection',[selected('filamentMode'),method,setName,counts]);
-  summary('palette',[state.rows.length?'':t('noPaletteYet')],state.rows.map(row=>row.target));
-  summary('presets',[savedSummary()]);
+  const colors=state.rows.map(row=>row.target);
+  summary('palette',[colors.length?plural('colors',colors.length):t('noPaletteYet'),matchingPresetName()],colors);
+  summary('presets',[t('availablePalettes',$('preset').options.length-1)]);
 
   const width=Number($('width').value),height=Number($('height').value);
   const size=['width','height','thickness'].map(id=>$(id).value?num(Number($(id).value)):'—').join(' × ')+' mm';
@@ -114,6 +115,8 @@ function setupSettingsPanel(){
  }
  function setup(){
   const saved=storeGet(preferenceKey,{});
+  // Old layouts could show saved palettes while the colour editor was closed.
+  if(saved.presetsHeading===true)saved.paletteHeading=true;
   for(const button of toggles){
    if(typeof saved[button.id]==='boolean')setOpen(button,saved[button.id]);
    button.onclick=()=>{
