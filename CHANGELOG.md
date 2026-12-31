@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22.3 · v1.2-dev — Image tools
+
+- Move crop and both flip buttons next to the recolouring brush in the preview toolbar.
+
+## 1.22.2 · v1.2-dev — Empty preview
+
+- Centre the image drop prompt and file picker together in the empty preview.
+
 ## 1.22.1 · v1.2-dev — Preview scrolling
 
 - Fit the image into the space left by the tools and model details. In short windows, use page scrolling for the model details and keep the settings panel independently scrollable.

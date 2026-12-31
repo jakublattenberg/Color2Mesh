@@ -198,9 +198,9 @@ h1[data-icon]>.icon{--icon-size:22px}
 .secondary,.small-btn,.icon-btn{background:var(--surface2);color:var(--text);border-color:var(--line)}
 .small-btn,.icon-btn,.link-btn{padding:6px 10px;font-size:12px;font-weight:600}
 .link-btn{border:0;background:none;color:var(--accent);padding-inline:6px}
-.icon-btn,.image-tools button,#deletePalette{width:var(--control-height);flex:none;padding:0}
+.icon-btn,#deletePalette{width:var(--control-height);flex:none;padding:0}
 .small-btn,.link-btn,.segmented,.zoom,.palette-row{--icon-size:16px}
-.image-tools,.icon-btn{--icon-size:18px}
+.icon-btn{--icon-size:18px}
 .export{min-height:40px;padding-inline:16px}
 .panel-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
 .palette-actions{gap:6px}
@@ -235,7 +235,7 @@ h1[data-icon]>.icon{--icon-size:22px}
 #zoomFit{font-variant-numeric:tabular-nums;min-width:72px}
 .segmented .selected,
 .segmented button[aria-pressed=true],
-.image-tools .flip[aria-pressed=true],
+.edit-rail .flip[aria-pressed=true],
 #paintToggle[aria-expanded=true],
 .palette-row .manual-source[aria-pressed=true]{
  background:color-mix(in srgb,var(--accent) 12%,var(--surface));
@@ -304,8 +304,6 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
 .workspace .tool-group button:focus-visible,.section-body :focus-visible{outline-offset:1px}
 .main-tools .primary{font-size:13px;min-height:var(--control-height);padding:7px 12px}
 .main-tools .small-btn{padding-inline:10px}
-.main-tools .image-tools button{padding:0}
-.main-tools .image-tools{gap:5px}
 .canvas-card .canvas-toolbar{padding:7px 10px;gap:6px;flex-wrap:wrap}
 .canvas-footer{padding:7px 12px;flex-wrap:wrap;font-size:11px}
 .canvas-footer p,.canvas-footer span{overflow-wrap:anywhere;min-width:0}
@@ -325,7 +323,7 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  color:var(--accent);border-color:var(--accent);
  background:color-mix(in srgb,var(--accent) 12%,var(--surface));
 }
-.canvas-area .empty{box-sizing:border-box;min-height:100%;padding:14px;gap:8px}
+.canvas-area .empty{min-height:100%;justify-content:center;padding:14px;gap:8px}
 .canvas-area .empty .upload-mark{width:50px;height:50px;border-radius:10px;margin-bottom:0}
 .canvas-area .empty h2{font-size:17px}
 .paint-controls{
@@ -480,7 +478,6 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  .tool-group button:where(:not(.primary)){padding-inline:7px}
  .project-actions button span,.file-tools #sample span{display:none}
  .main-tools .project-actions button,.main-tools #sample{width:var(--control-height);padding:0}
- .image-tools{gap:4px}
  .main-tools,.tool-group+.tool-group{gap:5px}
  .tool-group+.tool-group{padding-left:6px}
  .section-body{padding:11px}
@@ -562,9 +559,9 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  .main-tools #upload{flex:1}
  .main-tools #sample{width:auto;padding-inline:8px}
  .main-tools #sample span{display:inline}
- .main-tools .project-actions button{width:auto;padding:0 8px}
- .project-actions{gap:4px}
- .image-tools{margin-left:auto}
+ .main-tools .project-actions{flex:1 0 100%;gap:4px}
+ .main-tools .project-actions button{flex:1;min-width:0;padding:0 6px}
+ .project-actions button span{display:inline}
  .main-tools .export-actions>.primary{flex:1 1 auto}
  .canvas-toolbar .segmented,.canvas-toolbar .zoom{padding:2px}
  .canvas-toolbar .segmented button,.canvas-toolbar .zoom button{padding-inline:5px;min-height:34px}
@@ -585,6 +582,7 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  .tool-group button{overflow-wrap:anywhere}
 }
 @media(max-width:370px){
+ .edit-rail{--control-height:36px;padding-inline:5px;gap:4px}
  .main-tools .file-tools{display:grid;grid-template-columns:minmax(0,1fr) auto}
  .main-tools #sample{width:var(--control-height);padding:0}
  .main-tools #sample span{display:none}

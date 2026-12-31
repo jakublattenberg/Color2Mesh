@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.22.1">v1.2-dev</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.22.3">v1.2-dev</span></div>
   <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew" data-icon="sparkles"><span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme" data-icon="sun"></button><button id="quit" class="small-btn" data-i18n-title="quit" data-i18n-aria-label="quit" data-icon="power"><span data-i18n="quit">Quit</span></button></div>
 </header>
@@ -29,11 +29,6 @@
       <button data-i18n-title="saveProject" data-i18n-aria-label="saveProject" class="small-btn" id="saveProject" disabled data-icon="save"><span data-i18n="saveProject">Save project</span></button>
       <input id="projectInput" type="file" accept=".c2m" hidden>
     </div>
-    <div class="tool-group image-tools" role="group" data-i18n-aria-label="imageTools">
-      <button class="small-btn" id="crop" type="button" disabled aria-haspopup="dialog" aria-label="Crop image" title="Crop image" data-i18n-title="cropTitle" data-i18n-aria-label="cropTitle" data-icon="crop"></button>
-      <button class="small-btn flip" id="flipX" type="button" disabled aria-pressed="false" aria-label="Flip horizontally" title="Flip horizontally" data-i18n-title="flipX" data-i18n-aria-label="flipX" data-icon="flip-horizontal"></button>
-      <button class="small-btn flip" id="flipY" type="button" disabled aria-pressed="false" aria-label="Flip vertically" title="Flip vertically" data-i18n-title="flipY" data-i18n-aria-label="flipY" data-icon="flip-vertical"></button>
-    </div>
     <div class="tool-group export-actions" role="group" data-i18n-aria-label="exportTools">
       <button id="downloadPng" class="small-btn" disabled data-i18n-title="png" data-i18n-aria-label="png" data-icon="image-down"><span data-i18n="png">Save PNG</span></button>
       <button data-i18n-title="slicerTitle" id="slicer" class="small-btn" aria-haspopup="dialog" disabled data-icon="layers"><span>EasyPrint / PrusaSlicer</span></button>
@@ -47,7 +42,10 @@
         <div class="zoom"><button id="zoomOut" aria-label="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut" data-icon="zoom-out"></button><button id="zoomFit" title="Fit" data-i18n-title="fit" data-i18n-aria-label="fitHint" data-icon="maximize"><span data-i18n="fit">Fit</span></button><button id="zoomIn" aria-label="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn" data-icon="zoom-in"></button></div>
       </div>
       <div class="canvas-work">
-        <div class="edit-rail" role="group" data-i18n-aria-label="manualRecolor">
+        <div class="edit-rail" role="group" data-i18n-aria-label="imageTools">
+          <button class="small-btn" id="crop" type="button" disabled aria-haspopup="dialog" aria-label="Crop image" title="Crop image" data-i18n-title="cropTitle" data-i18n-aria-label="cropTitle" data-icon="crop"></button>
+          <button class="small-btn flip" id="flipX" type="button" disabled aria-pressed="false" aria-label="Flip horizontally" title="Flip horizontally" data-i18n-title="flipX" data-i18n-aria-label="flipX" data-icon="flip-horizontal"></button>
+          <button class="small-btn flip" id="flipY" type="button" disabled aria-pressed="false" aria-label="Flip vertically" title="Flip vertically" data-i18n-title="flipY" data-i18n-aria-label="flipY" data-icon="flip-vertical"></button>
           <button data-i18n-title="manualRecolor" data-i18n-aria-label="manualRecolor" id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-icon="brush"></button>
           <button data-i18n-title="undo" data-i18n-aria-label="undo" id="paintUndo" class="small-btn" disabled data-icon="undo-2"></button>
           <button data-i18n-title="resetEdits" data-i18n-aria-label="resetEdits" id="paintReset" class="small-btn" disabled data-icon="eraser"></button>

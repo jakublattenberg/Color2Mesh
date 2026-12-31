@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.1` · Project format 8
+**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.3` · Project format 8
 
 [Stable v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -27,7 +27,7 @@ Crop or flip the artwork, then choose a rectangle, round its corners or trace th
 
 ### Workspace and settings
 
-Use the top toolbar to open an image or project, save your work, crop or flip the image, and export a PNG or 3MF. **EasyPrint / PrusaSlicer** opens the transfer options. Check the material list, model dimensions, warnings and Arachne tip below the preview.
+Use the top toolbar to open an image or project, save your work and export a PNG or 3MF. The preview toolbar starts with crop, horizontal flip, vertical flip and the recolouring brush. **EasyPrint / PrusaSlicer** opens the transfer options. Check the material list, model dimensions, warnings and Arachne tip below the preview.
 
 Use the brush beside the preview to open **Manual recolouring**. Choose a mode and click a swatch or select the target filament by name. Undo, clear edits and refresh are next to the preview. On phones the tools run across the top of the image. Pixel changes still wait for **Refresh preview**.
 

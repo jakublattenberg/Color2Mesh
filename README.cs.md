@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
-**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.1` · Formát projektu 8
+**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.3` · Formát projektu 8
 
 [Stabilní v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -18,7 +18,7 @@ Obrázek můžete oříznout a překlopit. Pro model zvolte obdélník, zaoblete
 
 ### Pracovní plocha a nastavení
 
-V horní liště otevřete obrázek nebo projekt, uložíte projekt, oříznete či překlopíte motiv a vyexportujete PNG nebo 3MF. Tlačítko **EasyPrint / PrusaSlicer** otevře možnosti předání modelu. Pod náhledem najdete rozměry, přehled materiálů, upozornění a doporučení pro generátor stěn Arachne.
+V horní liště otevřete obrázek nebo projekt, uložíte projekt a vyexportujete PNG nebo 3MF. U náhledu najdete vedle sebe ořez, vodorovné a svislé překlopení a štětec pro ruční přebarvení. Tlačítko **EasyPrint / PrusaSlicer** otevře možnosti předání modelu. Pod náhledem najdete rozměry, přehled materiálů, upozornění a doporučení pro generátor stěn Arachne.
 
 Štětcem u náhledu otevřete **Ruční přebarvení**. Vyberte režim a klikněte na barevný vzorek nebo vyberte cílový filament podle názvu. Vedle obrázku jsou také tlačítka pro krok zpět, vymazání úprav a aktualizaci náhledu. Na telefonu najdete nástroje nad obrázkem. Změny jednotlivých pixelů potvrďte tlačítkem **Aktualizovat náhled**.
 
