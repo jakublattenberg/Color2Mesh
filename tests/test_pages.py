@@ -5,6 +5,7 @@ import re
 import sys
 import unittest
 from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -41,6 +42,25 @@ class PagesBuildTests(unittest.TestCase):
             self.assertTrue(path.startswith("/Color2Mesh/"), asset)
             self.assertTrue((ROOT / path.removeprefix("/Color2Mesh/")).is_file(), asset)
         self.assertEqual((ROOT / ".nojekyll").read_bytes(), b"")
+
+    def test_local_icons_survive_label_translation(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        sprite = re.search(r'<svg class="icon-sprite".*?</svg>', index, re.S)
+        self.assertIsNotNone(sprite)
+        groups = ElementTree.fromstring(sprite.group()).findall(".//{*}g")
+        icons = {group.attrib["id"] for group in groups}
+        self.assertEqual(len(icons), len(groups))
+        self.assertTrue(all(len(group) for group in groups))
+        controls = re.findall(r'<[^>]+\bdata-icon="[^"]+"[^>]*>', index)
+        self.assertTrue(controls)
+        for tag in controls:
+            # setLanguage replaces textContent on the element carrying data-i18n.
+            self.assertNotIn('data-i18n="', tag)
+            name = re.search(r'data-icon="([^"]+)"', tag).group(1)
+            self.assertIn("icon-" + name, icons)
+        offline = (ROOT / "offline.js").read_text(encoding="utf-8")
+        self.assertIn("'web/data/LUCIDE-LICENSE.txt'", offline)
+        self.assertTrue((ROOT / "web/data/LUCIDE-LICENSE.txt").is_file())
 
     def test_static_entry_matches_conversion_version(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")

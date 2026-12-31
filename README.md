@@ -8,7 +8,9 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**[v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)** · Internal build `1.20.0` · Project format 8
+**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.21.0` · Project format 8
+
+[Stable v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
 Crop or flip the artwork, then choose a rectangle, round its corners or trace the image’s transparency. Add a filament for the frame or backing without changing the colours already assigned to the picture. **What’s New** in the top bar lists the changes since v1.0.
 
@@ -22,6 +24,12 @@ Crop or flip the artwork, then choose a rectangle, round its corners or trace th
 - Saves and opens a self-contained `.c2m` project with the original image, palette, model settings and manual recolouring.
 - Offers Standard, Geometric and Detailed conversion styles. Geometric consolidates colours in triangular patches, while Detailed enhances local contrast before palette mapping. Detail presets, small-island cleanup and optional contour smoothing have independent controls.
 - Exports a PNG preview and a 3MF assembly with named material parts. The exporter checks meshes for closure, consistent orientation, degenerate triangles and volume.
+
+### Toolbar and settings
+
+**Open image**, **Apply colouring** and **Export 3MF** pair an orange button with an icon and a label. A teal highlight marks the active preview and flips. Use Tab to move between controls and Enter or Space to activate a focused button. Hover over an icon-only button for its name. Crop and the two flip buttons sit beside the project controls.
+
+The centre zoom control shows **Fit** or the current percentage. Click it to fit the preview to the window. Switching language or theme keeps the current zoom and palette. The icons are part of the page and work offline.
 
 ## Run from a website
 
@@ -122,7 +130,7 @@ The preview updates as you drag. Automatic detection samples the visible image a
 
 ## What’s New
 
-Open **What’s New** to compare v1.1 with v1.0. The dot disappears when you open the notes. The browser remembers which revision you have read, even offline.
+Open **What’s New** to see v1.2 development updates above the v1.1 and v1.0 release notes. The dot disappears when you open the list. Your browser remembers the last revision you read. The list also works offline.
 
 ## Compatibility and limits
 
@@ -204,12 +212,14 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 ## Roadmap
 
 - **v1.1 · Image Editing & Geometry** — stable.
-- **v1.2 · User Interface & Workflow** — planned.
+- **v1.2 · User Interface & Workflow** — in development. Stage 1 covers icons and control states.
 - **v1.3 · Color Processing 2.0** — planned.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.
 
 ## License
+
+The interface includes a local subset of [Lucide](https://lucide.dev/) 0.468.0 icons (ISC). [Copyright and licence](web/data/LUCIDE-LICENSE.txt).
 
 Color2Mesh is available under the [MIT License](LICENSE).
 

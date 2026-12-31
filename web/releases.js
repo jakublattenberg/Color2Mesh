@@ -4,6 +4,19 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
+  version:'1.2', development:true, revision:1,
+  cs:[
+   'Ikony Lucide teď spojují nástroje obrázku, palety a exportu s nadpisy nastavení. Načítají se přímo z aplikace a fungují i offline.',
+   'Hlavní akce mají ikonu i text. Přejetím ukazatelem přes samostatnou ikonu zobrazíte název akce. Při procházení klávesou Tab uvidíte zvýrazněné tlačítko.',
+   'Aktivní režim náhledu a překlopení motivu poznáte podle tyrkysového zvýraznění ve světlém i tmavém motivu.'
+  ],
+  en:[
+   'Local Lucide icons now identify image tools, palette actions, exports and settings sections. They also work offline.',
+   'Key actions pair icons with text. Hover over an icon-only button for its name, or use Tab to see which control has keyboard focus.',
+   'Teal highlights show the selected preview mode and active flips in both light and dark themes.'
+  ]
+ },
+ {
   version:'1.1', revision:8,
   cs:[
    'Ořízněte obrázek volně nebo podle jednoho z devíti poměrů stran. Projekt uchová i části mimo výřez.',

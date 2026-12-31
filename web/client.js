@@ -1,5 +1,20 @@
 "use strict";
 const $=id=>document.getElementById(id);
+
+// Only local Lucide shapes are referenced. Translate the label inside the control separately.
+function uiIcon(name){
+ const ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
+ svg.setAttribute('class','icon');
+ svg.setAttribute('viewBox','0 0 24 24');
+ svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('focusable','false');
+ use.setAttribute('href','#icon-'+name);
+ svg.append(use);
+ return svg;
+}
+for(const el of document.querySelectorAll('[data-icon]'))el.prepend(uiIcon(el.dataset.icon));
+
 const token=document.querySelector('meta[name=app-token]')?.content;
 const state={flipX:false,flipY:false,source:null,rows:[],preview:null,mode:'processed',zoom:1,rev:0,timer:null,dirty:true,verified:false,exporting:false,loading:false,custom:[],edits:[],painting:false,closing:false};
 let regionSelection={regions:[],overlay:null}, selecting=false;
@@ -39,7 +54,15 @@ function responseError(data){
  return Object.assign(Error(data.error),{messageKey:data.messageKey,messageArgs:data.messageArgs});
 }
 function rowName(row){return row?.name??(row?.label?t(row.label,row.number):'')}
-function setTheme(theme){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='dark'?'☼':'☾';storeSet('c2m-theme',theme)}
+function setTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ const button=$('theme'),label=theme==='dark'?'toLightTheme':'toDarkTheme';
+ button.querySelector('use').setAttribute('href',theme==='dark'?'#icon-sun':'#icon-moon');
+ button.dataset.i18nTitle=button.dataset.i18nAriaLabel=label;
+ button.title=t(label);
+ button.setAttribute('aria-label',t(label));
+ storeSet('c2m-theme',theme);
+}
 setTheme(storeGet('c2m-theme','dark')==='light'?'light':'dark');
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 function toast(message,...args){if(state.closing)return;showMessage('toast',message,...args);$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,5500)}
@@ -246,7 +269,7 @@ function paletteRows(){
   });
   const name=document.createElement('input');name.type='text';name.value=rowName(row);name.maxLength=70;name.placeholder=t('name');name.setAttribute('aria-label',t('filamentName',i+1));
   name.addEventListener('input',()=>{row.name=name.value;refreshPaletteChoices();refreshPaintTargets();paletteOnly()});
-  const del=document.createElement('button');del.className='remove';del.textContent='×';del.title=t('remove');del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length===1||!!row.locked;
+  const del=document.createElement('button');del.className='remove';del.type='button';del.append(uiIcon('x'));del.title=t('removeColor',i+1);del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length===1||!!row.locked;
   del.onclick=()=>removeRow(row);
   div.append(row.manual?manual:src,target,name,del);root.append(div);
  });
@@ -440,7 +463,9 @@ function fitImage(){
  const width=img.naturalWidth*fit*state.zoom,height=img.naturalHeight*fit*state.zoom;
  img.style.width=Math.round(width)+'px';img.style.height=Math.round(height)+'px';
  const stage=$('stage');stage.style.width=Math.max(area.clientWidth,width+40)+'px';stage.style.height=Math.max(area.clientHeight,height+40)+'px';
- $('zoomFit').textContent=state.zoom===1?t('fit'):num(Math.round(state.zoom*100))+' %';
+ const fitButton=$('zoomFit'),percent=num(Math.round(state.zoom*100))+' %';
+ fitButton.querySelector('span').textContent=state.zoom===1?t('fit'):percent;
+ fitButton.setAttribute('aria-label',state.zoom===1?t('fitHint'):t('zoomFitPercent',percent));
  syncPixelGrid();
 }
 $('previewImage').onload=fitImage;
@@ -1101,7 +1126,7 @@ $('export').onclick=()=>save('3mf');$('downloadPng').onclick=()=>save('png');
 const mobileSlicer=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||
  (/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 if(mobileSlicer){
- $('slicer').textContent='EasyPrint…';
+ $('slicer').querySelector('span').textContent='EasyPrint';
  $('prusaslicer').hidden=$('slicerHint').hidden=true;
 }
 $('saveProject').onclick=()=>save('c2m');

@@ -12,33 +12,27 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.20.0">v1.1</span></div>
-  <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew"><span aria-hidden="true">✦</span> <span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
-  <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme">☼</button><button id="quit" class="small-btn" data-i18n="quit">Quit</button></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.21.0">v1.2-dev</span></div>
+  <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew" data-icon="sparkles"><span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
+  <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme" data-icon="sun"></button><button id="quit" class="small-btn" data-i18n-title="quit" data-i18n-aria-label="quit" data-icon="power"><span data-i18n="quit">Quit</span></button></div>
 </header>
 <main class="workspace">
   <section class="canvas-column">
-    <div class="section-top"><div><h1 data-i18n="workspace">Workspace</h1><p id="fileMeta" data-i18n="loadHint">Open the image you want to print.</p></div><div class="inline-actions"><button class="small-btn" id="sample" data-i18n="sample">Sample image</button><button class="primary" id="upload" data-i18n="open">＋ Open image</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden></div></div>
+    <div class="section-top"><div><h1 data-icon="panels-top-left"><span data-i18n="workspace">Workspace</span></h1><p id="fileMeta" data-i18n="loadHint">Open the image you want to print.</p></div><div class="inline-actions"><button class="small-btn" id="sample" data-icon="images"><span data-i18n="sample">Sample image</span></button><button class="primary" id="upload" data-icon="image-plus"><span data-i18n="open">Open image</span></button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden></div></div>
     <div class="inline-actions project-actions">
-      <button class="small-btn" id="openProject" data-i18n="openProject">Open project</button>
-      <button class="small-btn" id="saveProject" data-i18n="saveProject" disabled>Save project</button>
+      <button class="small-btn" id="openProject" data-icon="folder-open"><span data-i18n="openProject">Open project</span></button>
+      <button class="small-btn" id="saveProject" disabled data-icon="save"><span data-i18n="saveProject">Save project</span></button>
       <div class="image-tools">
-        <button class="small-btn" id="crop" type="button" disabled aria-haspopup="dialog" aria-label="Crop image" title="Crop image" data-i18n-title="cropTitle" data-i18n-aria-label="cropTitle">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
-        </button>
-        <button class="small-btn flip" id="flipX" type="button" disabled aria-pressed="false" aria-label="Flip horizontally" title="Flip horizontally" data-i18n-title="flipX" data-i18n-aria-label="flipX">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20" stroke-dasharray="3 2"/><path d="M9 5v14H2zM15 5v14h7z"/></svg>
-        </button>
-        <button class="small-btn flip" id="flipY" type="button" disabled aria-pressed="false" aria-label="Flip vertically" title="Flip vertically" data-i18n-title="flipY" data-i18n-aria-label="flipY">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20" stroke-dasharray="3 2"/><path d="M5 9h14V2zM5 15h14v7z"/></svg>
-        </button>
+        <button class="small-btn" id="crop" type="button" disabled aria-haspopup="dialog" aria-label="Crop image" title="Crop image" data-i18n-title="cropTitle" data-i18n-aria-label="cropTitle" data-icon="crop"></button>
+        <button class="small-btn flip" id="flipX" type="button" disabled aria-pressed="false" aria-label="Flip horizontally" title="Flip horizontally" data-i18n-title="flipX" data-i18n-aria-label="flipX" data-icon="flip-horizontal"></button>
+        <button class="small-btn flip" id="flipY" type="button" disabled aria-pressed="false" aria-label="Flip vertically" title="Flip vertically" data-i18n-title="flipY" data-i18n-aria-label="flipY" data-icon="flip-vertical"></button>
       </div>
       <input id="projectInput" type="file" accept=".c2m" hidden>
     </div>
     <div class="canvas-card">
-      <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Preview" data-i18n-aria-label="preview"><button id="processedTab" class="selected" aria-pressed="true" data-i18n="processed">Result</button><button id="originalTab" aria-pressed="false" data-i18n="original">Original</button></div><div class="zoom"><button id="zoomOut" aria-label="Zoom out" data-i18n-aria-label="zoomOut">−</button><button id="zoomFit" title="Fit" data-i18n="fit" data-i18n-title="fit">Fit</button><button id="zoomIn" aria-label="Zoom in" data-i18n-aria-label="zoomIn">＋</button></div></div>
+      <div class="canvas-toolbar"><div class="segmented" role="group" aria-label="Preview" data-i18n-aria-label="preview"><button id="processedTab" class="selected" aria-pressed="true" data-icon="layers"><span data-i18n="processed">Result</span></button><button id="originalTab" aria-pressed="false" data-icon="image"><span data-i18n="original">Original</span></button></div><div class="zoom"><button id="zoomOut" aria-label="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut" data-icon="zoom-out"></button><button id="zoomFit" title="Fit" data-i18n-title="fit" data-i18n-aria-label="fitHint" data-icon="maximize"><span data-i18n="fit">Fit</span></button><button id="zoomIn" aria-label="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn" data-icon="zoom-in"></button></div></div>
       <div class="canvas-area" id="dropArea">
-        <div id="empty" class="empty"><div class="upload-mark" aria-hidden="true"><span>↥</span></div><h2 data-i18n="dropImage">Drop an image here</h2><p data-i18n="formats">PNG, JPG, WEBP, BMP or TIFF</p><button class="primary" id="emptyUpload" data-i18n="chooseFile">Choose file</button></div>
+        <div id="empty" class="empty"><div class="upload-mark" aria-hidden="true" data-icon="image-up"></div><h2 data-i18n="dropImage">Drop an image here</h2><p data-i18n="formats">PNG, JPG, WEBP, BMP or TIFF</p><button class="primary" id="emptyUpload" data-icon="folder-open"><span data-i18n="chooseFile">Choose file</span></button></div>
         <div class="image-stage" id="stage" hidden><div class="preview-frame">
           <img id="previewImage" alt="Image preview" draggable="false" data-i18n-alt="previewAlt">
           <img id="regionHighlight" class="region-highlight" alt="" aria-hidden="true" hidden>
@@ -47,10 +41,10 @@
         </div></div>
         <div id="busyOverlay" class="busy" hidden><div class="spinner"></div><span id="busyLabel" data-i18n="working">Processing…</span></div>
       </div>
-      <div class="canvas-footer"><span id="previewInfo" data-i18n="noImage">No image loaded</span><button id="downloadPng" class="link-btn" disabled data-i18n="png">Save PNG preview ↓</button></div>
+      <div class="canvas-footer"><span id="previewInfo" data-i18n="noImage">No image loaded</span><button id="downloadPng" class="link-btn" disabled data-icon="image-down"><span data-i18n="png">Save PNG</span></button></div>
     </div>
     <section class="summary-card">
-      <div class="summary-title"><h2 data-i18n="resultModel">Resulting model</h2><span id="validity" class="muted" role="status" data-i18n="waitingImage">Waiting for an image</span></div>
+      <div class="summary-title"><h2 data-icon="box"><span data-i18n="resultModel">Resulting model</span></h2><span id="validity" class="muted" role="status" data-i18n="waitingImage">Waiting for an image</span></div>
       <div class="metrics"><div><span data-i18n="dimensions">Dimensions</span><strong id="metricSize">200 × 200 × 1 mm</strong></div><div><span data-i18n="materials">Materials</span><strong id="metricColors">—</strong></div><div><span data-i18n="volume">Model volume</span><strong id="metricVolume">—</strong></div><div><span data-i18n="resolution">Resolution</span><strong id="metricGrid">—</strong></div></div>
       <div id="materialList" class="material-list" hidden></div>
       <p id="filamentBudget" class="muted" role="status" hidden></p>
@@ -58,8 +52,8 @@
       <div class="export-row">
         <p id="exportStatus" class="muted" data-i18n="exportHint">Export creates one assembly with named parts.</p>
         <div class="export-actions">
-          <button id="slicer" class="small-btn" aria-haspopup="dialog" disabled>EasyPrint / PrusaSlicer…</button>
-          <button id="export" class="primary export" disabled aria-describedby="arachneHint" data-i18n="export3mf">Export 3MF ↓</button>
+          <button id="slicer" class="small-btn" aria-haspopup="dialog" disabled data-icon="layers"><span>EasyPrint / PrusaSlicer</span></button>
+          <button id="export" class="primary export" disabled aria-describedby="arachneHint" data-icon="box"><span data-i18n="export3mf">Export 3MF</span></button>
         </div>
       </div>
       <p class="muted" id="arachneHint" data-i18n="arachneHint">For thin lines, set the perimeter generator to Arachne in your slicer before slicing.</p>
@@ -67,7 +61,7 @@
   </section>
   <aside class="settings-column">
     <section class="panel" aria-labelledby="detectionHeading">
-      <div class="panel-head"><h2 id="detectionHeading" data-i18n="detectionHeading">Colour detection</h2></div>
+      <div class="panel-head"><h2 id="detectionHeading" data-icon="scan-eye"><span data-i18n="detectionHeading">Colour detection</span></h2></div>
       <div class="field-row"><label for="filamentMode" data-i18n="filamentMode">Colour source</label><select id="filamentMode"><option value="auto" data-i18n="auto">Automatic</option><option value="catalog" data-i18n="detectFromMaker">From manufacturers</option><option value="library" data-i18n="detectFromOwnPalette">From my palette</option></select></div>
       <div id="detectionOptions">
         <div class="field-row">
@@ -84,10 +78,10 @@
       <div class="field-row"><label for="count" data-i18n="colorCount">Colour count</label><select id="count"><option value="auto" selected data-i18n="auto">Automatic</option><option value="2">2 barvy</option><option value="3">3 barvy</option><option value="4">4 barvy</option><option value="5">5 barev</option><option value="6">6 barev</option><option value="7">7 barev</option><option value="8">8 barev</option><option value="9">9 barev</option></select></div>
       <label id="preserveRegionsOption" class="check" hidden><input id="preserveRegions" type="checkbox" checked> <span data-i18n="preserveRegions">Keep existing regions and recolouring</span></label>
       <div class="panel-actions palette-actions">
-        <button id="detectColors" class="primary" disabled data-i18n="applyColoring">Apply colouring</button>
-        <button id="resetColoring" class="small-btn" disabled data-i18n="resetColoring" data-i18n-title="resetColoringHint">Restore automatic colouring</button>
+        <button id="detectColors" class="primary" disabled data-icon="paint-bucket"><span data-i18n="applyColoring">Apply colouring</span></button>
+        <button id="resetColoring" class="small-btn" disabled data-i18n-title="resetColoringHint" data-icon="rotate-ccw"><span data-i18n="resetColoring">Restore automatic colouring</span></button>
       </div>
-      <button id="openFilamentLibrary" class="small-btn" aria-haspopup="dialog" data-i18n="openFilamentLibrary">Manage filaments and sets</button>
+      <button id="openFilamentLibrary" class="small-btn" aria-haspopup="dialog" data-icon="library"><span data-i18n="openFilamentLibrary">Manage filaments and sets</span></button>
       <p id="filamentStatus" class="hint" role="status" hidden></p>
       <details id="filamentPanel" class="filament-panel">
         <summary data-i18n="filamentTools">Filament catalog and matching</summary>
@@ -100,12 +94,12 @@
             <label><span data-i18n="filamentMaterial">Materials</span><select id="filamentMaterials" multiple size="2"></select></label>
             <label><span data-i18n="filamentLine">Product lines</span><select id="filamentLines" multiple size="4"></select></label>
             <p class="hint" data-i18n="filamentFilterHint">An empty selection includes all entries. Hold Ctrl or Cmd to select multiple values.</p>
-            <button type="button" class="small-btn" id="clearFilamentFilters" data-i18n="clearFilamentFilters">Clear filters</button>
+            <button type="button" class="small-btn" id="clearFilamentFilters" data-icon="filter-x"><span data-i18n="clearFilamentFilters">Clear filters</span></button>
           </details>
           <p class="hint" id="filamentAvailability" role="status"></p>
           <p id="filamentCapacity" class="hint" hidden></p>
         </div>
-        <button class="small-btn" id="restoreFilamentPalette" disabled data-i18n="restoreFilamentPalette">Restore original palette</button>
+        <button class="small-btn" id="restoreFilamentPalette" disabled data-icon="history"><span data-i18n="restoreFilamentPalette">Restore original palette</span></button>
         <div id="filamentMatches"></div>
         <div class="panel-actions">
           <a href="https://github.com/SimplyPrint/open-filament-database" target="_blank" rel="noopener noreferrer">Open Filament Database</a>
@@ -115,30 +109,30 @@
       </details>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2 data-i18n="palette">Colour palette</h2><span id="paletteCount" class="pill">0 barev</span></div>
+      <div class="panel-head"><h2 data-icon="palette"><span data-i18n="palette">Colour palette</span></h2><span id="paletteCount" class="pill">0 barev</span></div>
       <div class="palette-headers"><span data-i18n="source">Source</span><span data-i18n="filament">Filament</span><span data-i18n="name">Name</span><span></span></div><div id="paletteRows"><p class="placeholder" data-i18n="paletteEmpty">Colours appear after you load an image.</p></div>
-      <button id="addColor" class="small-btn" disabled data-i18n="addColor">＋ Add colour</button>
-      <button id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-i18n="manualRecolor">Manual recolouring</button>
+      <button id="addColor" class="small-btn" disabled data-icon="plus"><span data-i18n="addColor">Add colour</span></button>
+      <button id="paintToggle" class="small-btn" aria-expanded="false" aria-controls="paintControls" disabled data-icon="brush"><span data-i18n="manualRecolor">Manual recolouring</span></button>
       <div id="paintControls" class="paint-controls" hidden>
         <div class="field-row"><label for="paintMode" data-i18n="recolorMode">Recolouring mode</label><select id="paintMode"><option value="region" data-i18n="region">Connected region</option><option value="color" data-i18n="allColor">All regions of this colour</option><option value="merge" data-i18n="mergeMode">Multiple regions</option><option value="pixel" data-i18n="pixelMode">Single pixel</option></select></div>
         <div class="field-row"><label for="paintTarget" data-i18n="targetFilament">Target filament</label><select id="paintTarget"></select></div>
         <p id="paintStatus" class="hint" role="status" data-i18n="clickRegion">Click a region in the Result preview.</p>
         <div id="mergeControls" class="panel-actions" hidden>
-          <button id="applyMerge" class="small-btn" disabled data-i18n="applyMerge">Merge selection</button>
-          <button id="clearSelection" class="small-btn" disabled data-i18n="clearSelection">Clear selection</button>
+          <button id="applyMerge" class="small-btn" disabled data-icon="combine"><span data-i18n="applyMerge">Merge selection</span></button>
+          <button id="clearSelection" class="small-btn" disabled data-icon="x"><span data-i18n="clearSelection">Clear selection</span></button>
         </div>
-        <button id="zoomPixels" class="small-btn" data-i18n="zoomPixels" hidden>Zoom to pixels</button>
-        <button id="refreshPixels" class="small-btn" data-i18n="refresh" hidden>Refresh preview</button>
-        <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-i18n="undo">Undo</button><button id="paintReset" class="small-btn" disabled data-i18n="resetEdits">Clear edits</button></div>
+        <button id="zoomPixels" class="small-btn" hidden data-icon="scan-search"><span data-i18n="zoomPixels">Zoom to pixels</span></button>
+        <button id="refreshPixels" class="small-btn" hidden data-icon="refresh-cw"><span data-i18n="refresh">Refresh preview</span></button>
+        <div class="panel-actions"><button id="paintUndo" class="small-btn" disabled data-icon="undo-2"><span data-i18n="undo">Undo</span></button><button id="paintReset" class="small-btn" disabled data-icon="eraser"><span data-i18n="resetEdits">Clear edits</span></button></div>
       </div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2 data-i18n="palettes">Palettes</h2></div>
+      <div class="panel-head"><h2 data-icon="swatch-book"><span data-i18n="palettes">Palettes</span></h2></div>
       <div class="field-row"><label for="preset" data-i18n="palette">Colour palette</label><select id="preset"><option value="" data-i18n="currentPalette">Current palette</option><option value="portrait" data-i18n="portrait">Portrait (5 colours)</option><option value="mono" data-i18n="mono">Black and white</option></select></div>
-      <div class="panel-actions palette-actions"><button id="applyPalette" class="small-btn" disabled data-i18n="applyPalette">Apply palette</button><button id="savePalette" class="small-btn" disabled data-i18n="savePalette">Save palette</button><button id="deletePalette" class="small-btn" disabled data-i18n="deletePalette">Delete saved palette</button></div>
+      <div class="panel-actions palette-actions"><button id="applyPalette" class="small-btn" disabled data-icon="check"><span data-i18n="applyPalette">Apply palette</span></button><button id="savePalette" class="small-btn" disabled data-icon="save"><span data-i18n="savePalette">Save palette</span></button><button id="deletePalette" class="small-btn" disabled data-i18n-title="deletePalette" data-i18n-aria-label="deletePalette" data-icon="trash-2"></button></div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2 data-i18n="modelDimensions">Model dimensions</h2><span class="muted">mm</span></div>
+      <div class="panel-head"><h2 data-icon="ruler"><span data-i18n="modelDimensions">Model dimensions</span></h2><span class="muted">mm</span></div>
       <div class="two-fields"><label><span data-i18n="width">Width</span> <input id="width" type="number" value="200" min="1" max="2000" step="0.01"></label><label><span data-i18n="height">Height</span> <input id="height" type="number" value="200" min="1" max="2000" step="0.01"></label></div>
       <label class="check"><input id="lockAspect" type="checkbox" checked> <span data-i18n="lockAspect">Keep aspect ratio</span></label>
       <div class="two-fields"><label><span data-i18n="thickness">Thickness</span> <input id="thickness" type="number" value="1" min="0.05" max="100" step="0.05"></label><label><span data-i18n="depth">Colour depth</span> <input id="depth" type="number" value="0.6" min="0.05" max="100" step="0.05"></label></div>
@@ -155,8 +149,8 @@
         </label>
         <p id="alphaHint" class="hint" data-i18n="alphaHint">Open a transparent image to use its outline.</p>
         <div id="cornerPanel" hidden>
-        <div class="panel-head"><h3 data-i18n="cornerRadius">Corner Radius</h3>
-          <div class="inline-actions"><button class="small-btn" id="radiusMax" data-i18n="cornerMax">Maximum</button><button class="small-btn" id="radiusReset" data-i18n="cornerReset">Reset</button></div>
+        <div class="panel-head"><h3 data-icon="radius"><span data-i18n="cornerRadius">Corner Radius</span></h3>
+          <div class="inline-actions"><button class="small-btn" id="radiusMax" data-icon="maximize-2"><span data-i18n="cornerMax">Maximum</span></button><button class="small-btn" id="radiusReset" data-icon="rotate-ccw"><span data-i18n="cornerReset">Reset</span></button></div>
         </div>
         <label class="check"><input type="checkbox" id="cornersLinked" checked> <span data-i18n="cornerLink">Link all four corners</span></label>
         <div id="radiusControls"></div>
@@ -182,7 +176,7 @@
       <div class="field-row"><label for="orientation" data-i18n="orientation">Orientation</label><select id="orientation"><option value="down" data-i18n="down">Face down</option><option value="up" data-i18n="up">Face up</option></select></div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2 data-i18n="printDetails">Detail and printing</h2></div>
+      <div class="panel-head"><h2 data-icon="printer"><span data-i18n="printDetails">Detail and printing</span></h2></div>
       <div class="field-row"><label for="style" data-i18n="conversionStyle">Conversion style</label><select id="style"><option value="original" data-i18n="styleOriginal">Standard</option><option value="geometric" data-i18n="styleGeometric">Geometric</option><option value="detailed" data-i18n="styleDetailed">Detailed</option></select></div>
       <div class="field-row"><label for="detailPreset" data-i18n="detailPreset">Detail level</label><select id="detailPreset"><option value="" data-i18n="custom">Custom</option><option value="fine" data-i18n="fine">Fine</option><option value="balanced" data-i18n="balanced">Balanced</option><option value="simple" data-i18n="simple">Simplified</option></select></div>
       <div class="field-row"><label for="nozzle" data-i18n="nozzle">Nozzle diameter (mm)</label><select id="nozzle"><option value="0.2">0.2</option><option value="0.3">0.3</option><option value="0.4" selected>0.4</option><option value="0.6">0.6</option><option value="0.8">0.8</option></select></div>
@@ -191,19 +185,19 @@
       <div class="field-row"><label for="minArea" data-i18n="minArea">Min. island area (mm²)</label><input id="minArea" type="number" value="0.48" min="0" max="100" step="0.01"></div>
       <label class="check"><input id="autoIsland" type="checkbox" checked> <span data-i18n="autoIsland">Calculate minimum from nozzle size</span></label><p class="hint" data-i18n="islandHint">Smaller islands merge with a neighbouring colour. Set to zero to keep all regions.</p>
       <label class="check"><input id="smooth" type="checkbox"> <span data-i18n="smooth">Smooth outlines</span></label>
-      <button id="refresh" class="secondary wide" disabled data-i18n="refresh">Refresh preview</button>
+      <button id="refresh" class="secondary wide" disabled data-icon="refresh-cw"><span data-i18n="refresh">Refresh preview</span></button>
     </section>
   </aside>
 </main>
 <dialog id="newsDialog" class="feature-dialog" aria-labelledby="newsTitle">
-  <div class="panel-head"><h2 id="newsTitle" data-i18n="whatsNew">What's New</h2>
-    <form method="dialog"><button class="small-btn" autofocus data-i18n="closeFilamentLibrary">Close</button></form>
+  <div class="panel-head"><h2 id="newsTitle" data-icon="sparkles"><span data-i18n="whatsNew">What's New</span></h2>
+    <form method="dialog"><button class="small-btn" autofocus data-icon="x"><span data-i18n="closeFilamentLibrary">Close</span></button></form>
   </div>
   <div id="releaseList"></div>
 </dialog>
 <dialog id="cropDialog" class="feature-dialog" aria-labelledby="cropTitle">
   <div class="panel-head">
-    <h2 id="cropTitle" data-i18n="cropTitle">Crop image</h2>
+    <h2 id="cropTitle" data-icon="crop"><span data-i18n="cropTitle">Crop image</span></h2>
     <select id="cropMode" data-i18n-aria-label="cropRatio" aria-label="Aspect ratio">
       <option value="none" data-i18n="cropNone">No crop</option>
       <option value="free" data-i18n="cropFree">Free crop</option>
@@ -222,63 +216,63 @@
   <p id="cropEdits" class="warning" hidden data-i18n="cropEdits">Changing the crop clears manual region and pixel edits.</p>
   <p id="cropError" role="status" hidden></p>
   <div class="inline-actions">
-    <button class="small-btn" id="cropReset" data-i18n="cropReset">Restore original image</button>
-    <button class="small-btn" id="cropCancel" data-i18n="cropCancel">Cancel</button>
-    <button class="primary" id="cropConfirm" data-i18n="cropConfirm">Apply crop</button>
+    <button class="small-btn" id="cropReset" data-icon="rotate-ccw"><span data-i18n="cropReset">Restore original image</span></button>
+    <button class="small-btn" id="cropCancel" data-icon="x"><span data-i18n="cropCancel">Cancel</span></button>
+    <button class="primary" id="cropConfirm" data-icon="check"><span data-i18n="cropConfirm">Apply crop</span></button>
   </div>
 </dialog>
 <dialog id="slicerDialog" aria-labelledby="slicerTitle" aria-describedby="slicerNotice">
   <div class="panel-head">
-    <h2 id="slicerTitle" data-i18n="slicerTitle">Open in a slicer</h2>
-    <form method="dialog"><button class="small-btn" autofocus data-i18n="closeFilamentLibrary">Close</button></form>
+    <h2 id="slicerTitle" data-icon="layers"><span data-i18n="slicerTitle">Open in a slicer</span></h2>
+    <form method="dialog"><button class="small-btn" autofocus data-icon="x"><span data-i18n="closeFilamentLibrary">Close</span></button></form>
   </div>
   <p id="slicerNotice" data-i18n="slicerNotice">Printables temporarily stores the 3MF, including its preview and filament names. The link lasts 30 minutes. Use Export 3MF to keep the model on this device.</p>
   <p id="slicerStatus" class="muted" role="status"></p>
-  <button id="send3mf" class="primary" data-i18n="send3mf">Send 3MF to Printables</button>
+  <button id="send3mf" class="primary" data-icon="send"><span data-i18n="send3mf">Send 3MF to Printables</span></button>
   <div id="slicerFallback" hidden>
     <form id="easyprintForm" action="https://slicer.printables.com/import" method="post" enctype="multipart/form-data" target="_blank" rel="noopener noreferrer" hidden>
       <input id="easyprintFile" type="file" name="file" hidden>
       <input type="hidden" name="file_source_name" value="Color2Mesh">
-      <button class="primary" data-i18n="slicerDirect">Send directly to EasyPrint ↗</button>
+      <button class="primary" data-icon="external-link"><span data-i18n="slicerDirect">Send directly to EasyPrint</span></button>
     </form>
-    <button id="slicerDownload" class="small-btn" data-i18n="slicerDownload">Download 3MF</button>
+    <button id="slicerDownload" class="small-btn" data-icon="download"><span data-i18n="slicerDownload">Download 3MF</span></button>
   </div>
   <div id="slicerLinks" hidden>
-    <a class="primary" id="easyprint" target="_blank" rel="noopener noreferrer" data-i18n="openEasyPrint">Open in EasyPrint ↗</a>
-    <a class="small-btn" id="prusaslicer" data-i18n="openPrusaSlicer">Open in PrusaSlicer</a>
+    <a class="primary" id="easyprint" target="_blank" rel="noopener noreferrer" data-icon="external-link"><span data-i18n="openEasyPrint">Open in EasyPrint</span></a>
+    <a class="small-btn" id="prusaslicer" data-icon="external-link"><span data-i18n="openPrusaSlicer">Open in PrusaSlicer</span></a>
     <p class="muted" id="slicerHint" data-i18n="slicerHint">PrusaSlicer must be installed with the downloader enabled. Check filament assignments before slicing.</p>
   </div>
 </dialog>
 <dialog id="filamentLibraryDialog" class="filament-panel filament-dialog" aria-labelledby="filamentLibraryTitle">
   <div class="panel-head dialog-head">
-    <h2 id="filamentLibraryTitle" data-i18n="filamentLibraryTitle">Filaments and sets</h2>
-    <form method="dialog"><button class="small-btn" data-i18n="closeFilamentLibrary" autofocus>Close</button></form>
+    <h2 id="filamentLibraryTitle" data-icon="library"><span data-i18n="filamentLibraryTitle">Filaments and sets</span></h2>
+    <form method="dialog"><button class="small-btn" autofocus data-icon="x"><span data-i18n="closeFilamentLibrary">Close</span></button></form>
   </div>
   <p id="libraryStatus" class="hint dialog-status" role="status"></p>
   <div class="dialog-columns">
       <section id="filamentSetEditor" class="library-section" aria-labelledby="filamentSetHeading">
-        <h3 id="filamentSetHeading" data-i18n="filamentSets">Named sets</h3>
+        <h3 id="filamentSetHeading" data-icon="folders"><span data-i18n="filamentSets">Named sets</span></h3>
         <label><span data-i18n="filamentSet">Filament set</span><select id="manageFilamentSet"></select></label>
-        <div class="panel-actions"><button class="small-btn" id="newFilamentSet" data-i18n="newFilamentSet">New set</button><button class="small-btn" id="copyFilamentSet" disabled data-i18n="copyFilamentSet">Copy set</button></div>
+        <div class="panel-actions"><button class="small-btn" id="newFilamentSet" data-icon="plus"><span data-i18n="newFilamentSet">New set</span></button><button class="small-btn" id="copyFilamentSet" disabled data-icon="copy"><span data-i18n="copyFilamentSet">Copy set</span></button></div>
         <label><span data-i18n="filamentSetName">Set name</span><input id="filamentSetName" maxlength="100"></label>
         <fieldset class="filament-members"><legend data-i18n="filamentSetMembers">Filaments in the set</legend><div id="filamentSetMembers" class="filament-checklist"></div></fieldset>
         <div class="panel-actions">
-          <button class="small-btn" id="saveFilamentSet" data-i18n="saveFilamentSet">Save set</button>
-          <button class="small-btn" id="deleteFilamentSet" data-i18n="deleteFilamentSet">Delete set</button>
+          <button class="small-btn" id="saveFilamentSet" data-icon="save"><span data-i18n="saveFilamentSet">Save set</span></button>
+          <button class="small-btn" id="deleteFilamentSet" data-icon="trash-2"><span data-i18n="deleteFilamentSet">Delete set</span></button>
         </div>
       </section>
       <section id="libraryPanel" class="library-section" aria-labelledby="libraryHeading">
-        <h3 id="libraryHeading" data-i18n="myFilaments">My filaments</h3>
+        <h3 id="libraryHeading" data-icon="database"><span data-i18n="myFilaments">My filaments</span></h3>
         <label><span data-i18n="librarySetFilter">Filter library by set</span><select id="librarySetFilter"></select></label>
         <p id="librarySetHint" class="hint" hidden data-i18n="librarySetHint">New filaments are also added to the selected set.</p>
         <label><span data-i18n="catalogSearch">Search catalog</span><input id="catalogSearch" type="search"></label>
         <label><span data-i18n="catalogFilament">Catalog filament</span><select id="catalogFilament"></select></label>
-        <button class="small-btn" id="addCatalogFilament" data-i18n="addCatalogFilament">Add to library</button>
+        <button class="small-btn" id="addCatalogFilament" data-icon="plus"><span data-i18n="addCatalogFilament">Add to library</span></button>
         <label><span data-i18n="librarySearch">Search library by manufacturer, material, line, or color</span><input id="librarySearch" type="search"></label>
         <label><span data-i18n="libraryList">Library filaments</span><select id="libraryList" multiple size="5"></select></label>
         <div class="panel-actions">
-          <button class="small-btn" id="editLibraryFilament" data-i18n="editLibraryFilament">Edit selected</button>
-          <button class="small-btn" id="deleteLibraryFilament" data-i18n="deleteLibraryFilament">Delete selected</button>
+          <button class="small-btn" id="editLibraryFilament" data-icon="pencil"><span data-i18n="editLibraryFilament">Edit selected</span></button>
+          <button class="small-btn" id="deleteLibraryFilament" data-icon="trash-2"><span data-i18n="deleteLibraryFilament">Delete selected</span></button>
         </div>
         <form id="filamentForm">
           <div class="two-fields">
@@ -290,13 +284,13 @@
             <label><span data-i18n="filamentFinish">Finish</span><input id="libraryFinish" maxlength="150"></label>
           </div>
           <div class="panel-actions">
-            <button class="small-btn" type="submit" id="saveLibraryFilament" data-i18n="addOwnFilament">Add custom filament</button>
-            <button class="small-btn" type="button" id="cancelLibraryEdit" hidden data-i18n="cancelFilamentEdit">Cancel editing</button>
+            <button class="small-btn" type="submit" id="saveLibraryFilament" data-icon="plus"><span data-i18n="addOwnFilament">Add custom filament</span></button>
+            <button class="small-btn" type="button" id="cancelLibraryEdit" hidden data-icon="x"><span data-i18n="cancelFilamentEdit">Cancel editing</span></button>
           </div>
         </form>
         <div class="panel-actions">
-          <button class="small-btn" id="importLibrary" data-i18n="importLibrary">Import library JSON</button>
-          <button class="small-btn" id="exportLibrary" data-i18n="exportLibrary">Export library JSON</button>
+          <button class="small-btn" id="importLibrary" data-icon="file-input"><span data-i18n="importLibrary">Import library JSON</span></button>
+          <button class="small-btn" id="exportLibrary" data-icon="file-output"><span data-i18n="exportLibrary">Export library JSON</span></button>
           <input id="filamentLibraryFile" type="file" accept=".json,application/json" hidden>
         </div>
       </section>
@@ -307,4 +301,61 @@
   <p class="attribution" data-i18n="authorCredit">Created by Jakub Lattenberg using ChatGPT Codex.</p>
 </footer>
 <div id="toast" class="toast" role="status" hidden></div>
+<!-- Lucide v0.468.0 (ISC), local subset. See web/data/LUCIDE-LICENSE.txt. -->
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="icon-arrow-right"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></g>
+    <g id="icon-box"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></g>
+    <g id="icon-brush"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08" /><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z" /></g>
+    <g id="icon-check"><path d="M20 6 9 17l-5-5" /></g>
+    <g id="icon-combine"><path d="M10 18H5a3 3 0 0 1-3-3v-1" /><path d="M14 2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2" /><path d="M20 2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2" /><path d="m7 21 3-3-3-3" /><rect x="14" y="14" width="8" height="8" rx="2" /><rect x="2" y="2" width="8" height="8" rx="2" /></g>
+    <g id="icon-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></g>
+    <g id="icon-crop"><path d="M6 2v14a2 2 0 0 0 2 2h14" /><path d="M18 22V8a2 2 0 0 0-2-2H2" /></g>
+    <g id="icon-database"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" /></g>
+    <g id="icon-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></g>
+    <g id="icon-eraser"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" /><path d="M22 21H7" /><path d="m5 11 9 9" /></g>
+    <g id="icon-external-link"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></g>
+    <g id="icon-file-input"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M2 15h10" /><path d="m9 18 3-3-3-3" /></g>
+    <g id="icon-file-output"><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M4 7V4a2 2 0 0 1 2-2 2 2 0 0 0-2 2" /><path d="M4.063 20.999a2 2 0 0 0 2 1L18 22a2 2 0 0 0 2-2V7l-5-5H6" /><path d="m5 11-3 3" /><path d="m5 17-3-3h10" /></g>
+    <g id="icon-filter-x"><path d="M13.013 3H2l8 9.46V19l4 2v-8.54l.9-1.055" /><path d="m22 3-5 5" /><path d="m17 3 5 5" /></g>
+    <g id="icon-flip-horizontal"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3" /><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" /><path d="M12 20v2" /><path d="M12 14v2" /><path d="M12 8v2" /><path d="M12 2v2" /></g>
+    <g id="icon-flip-vertical"><path d="M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3" /><path d="M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3" /><path d="M4 12H2" /><path d="M10 12H8" /><path d="M16 12h-2" /><path d="M22 12h-2" /></g>
+    <g id="icon-folder-open"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></g>
+    <g id="icon-folders"><path d="M20 17a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.9a2 2 0 0 1-1.69-.9l-.81-1.2a2 2 0 0 0-1.67-.9H8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2Z" /><path d="M2 8v11a2 2 0 0 0 2 2h14" /></g>
+    <g id="icon-history"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></g>
+    <g id="icon-image"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></g>
+    <g id="icon-image-down"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /><path d="m14 19 3 3v-5.5" /><path d="m17 22 3-3" /><circle cx="9" cy="9" r="2" /></g>
+    <g id="icon-image-plus"><path d="M16 5h6" /><path d="M19 2v6" /><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /><circle cx="9" cy="9" r="2" /></g>
+    <g id="icon-image-up"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /><path d="m14 19.5 3-3 3 3" /><path d="M17 22v-5.5" /><circle cx="9" cy="9" r="2" /></g>
+    <g id="icon-images"><path d="M18 22H4a2 2 0 0 1-2-2V6" /><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18" /><circle cx="12" cy="8" r="2" /><rect width="16" height="16" x="6" y="2" rx="2" /></g>
+    <g id="icon-layers"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></g>
+    <g id="icon-library"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></g>
+    <g id="icon-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></g>
+    <g id="icon-maximize-2"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" x2="14" y1="3" y2="10" /><line x1="3" x2="10" y1="21" y2="14" /></g>
+    <g id="icon-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g>
+    <g id="icon-paint-bucket"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z" /><path d="m5 2 5 5" /><path d="M2 13h15" /><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z" /></g>
+    <g id="icon-palette"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></g>
+    <g id="icon-panels-top-left"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" /></g>
+    <g id="icon-pencil"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></g>
+    <g id="icon-plus"><path d="M5 12h14" /><path d="M12 5v14" /></g>
+    <g id="icon-power"><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></g>
+    <g id="icon-printer"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></g>
+    <g id="icon-radius"><path d="M20.34 17.52a10 10 0 1 0-2.82 2.82" /><circle cx="19" cy="19" r="2" /><path d="m13.41 13.41 4.18 4.18" /><circle cx="12" cy="12" r="2" /></g>
+    <g id="icon-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></g>
+    <g id="icon-rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></g>
+    <g id="icon-ruler"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /><path d="m14.5 12.5 2-2" /><path d="m11.5 9.5 2-2" /><path d="m8.5 6.5 2-2" /><path d="m17.5 15.5 2-2" /></g>
+    <g id="icon-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></g>
+    <g id="icon-scan-eye"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="1" /><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" /></g>
+    <g id="icon-scan-search"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3" /><path d="m16 16-1.9-1.9" /></g>
+    <g id="icon-send"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" /></g>
+    <g id="icon-sparkles"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></g>
+    <g id="icon-sun"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></g>
+    <g id="icon-swatch-book"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z" /><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7" /><path d="M 7 17h.01" /><path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" /></g>
+    <g id="icon-trash-2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></g>
+    <g id="icon-undo-2"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></g>
+    <g id="icon-x"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></g>
+    <g id="icon-zoom-in"><circle cx="11" cy="11" r="8" /><line x1="21" x2="16.65" y1="21" y2="16.65" /><line x1="11" x2="11" y1="8" y2="14" /><line x1="8" x2="14" y1="11" y2="11" /></g>
+    <g id="icon-zoom-out"><circle cx="11" cy="11" r="8" /><line x1="21" x2="16.65" y1="21" y2="16.65" /><line x1="8" x2="14" y1="11" y2="11" /></g>
+  </defs>
+</svg>
 </body></html>

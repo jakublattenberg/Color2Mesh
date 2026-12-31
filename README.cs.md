@@ -10,9 +10,17 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
-**[v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)** · Interní sestavení `1.20.0` · Formát projektu 8
+**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.21.0` · Formát projektu 8
+
+[Stabilní v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
 Obrázek můžete oříznout a překlopit. Pro model zvolte obdélník, zaoblete rohy nebo nechte aplikaci vytvořit obrys podle průhlednosti. Pro rámeček nebo podklad můžete přidat filament bez změny barev motivu. Přehled změn od v1.0 otevřete tlačítkem **Co je nového**.
+
+### Nástroje a nastavení
+
+Oranžová tlačítka **Otevřít obrázek**, **Použít obarvení** a **Exportovat 3MF** mají ikonu i text. Tyrkysová označuje zvolený náhled a aktivní překlopení. Klávesou Tab přejdete na další ovládací prvek, Enter nebo mezerník stiskne vybrané tlačítko. Název samostatné ikony zobrazíte najetím myší. Ořez i obě překlopení najdete vedle tlačítek projektu.
+
+Prostřední tlačítko přiblížení ukazuje **Přizpůsobit** nebo aktuální procento. Kliknutím na něj přizpůsobíte náhled oknu. Při změně jazyka či motivu zůstane přiblížení i paleta zachovaná. Ikony jsou přímo součástí stránky a fungují offline.
 
 ## Spuštění v prohlížeči
 
@@ -115,7 +123,7 @@ Obrys v náhledu se mění už při tažení. Po krátké pauze automatická det
 
 ## Co je nového
 
-Tlačítkem **Co je nového** otevřete přehled změn ve v1.1 i funkcí v1.0. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi i offline.
+Tlačítko **Co je nového** otevře novinky z vývoje v1.2 a přehled vydaných verzí v1.1 a v1.0. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi. Přehled funguje i offline.
 
 ## Kompatibilita a omezení
 
@@ -178,11 +186,13 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 ## Plán vývoje
 
 - **v1.1 · Image Editing & Geometry** — stabilní verze.
-- **v1.2 · User Interface & Workflow** — plánované úpravy rozhraní a pracovních postupů.
+- **v1.2 · User Interface & Workflow** — ve vývoji. První etapa sjednocuje ikony a stavy ovládacích prvků.
 - **v1.3 · Color Processing 2.0** — plánované zpracování barev.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.
 
 ## Licence
+
+Rozhraní používá místní výběr ikon [Lucide](https://lucide.dev/) 0.468.0 (ISC). [Autoři a licence](web/data/LUCIDE-LICENSE.txt).
 
 Color2Mesh je dostupný pod [licencí MIT](LICENSE). Přibalená data Open Filament Database jsou distribuována pod vlastní licencí MIT. Autorská práva náleží SimplyPrint ApS a přispěvatelům Open Filament Database, © 2025. [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) · [Původní licence MIT](web/data/OFDB-LICENSE.txt)

@@ -1,6 +1,10 @@
 # Publikování na GitHub Pages
 
-## Veřejná verze v1.1
+## Vývojové sestavení v1.2-dev
+
+Ve větvi `develop/v1.2` je první etapa úprav rozhraní (interní sestavení `1.21.0`). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
+
+## Stabilní verze v1.1
 
 V rozhraní je stabilní verze **Color2Mesh v1.1**. Interní sestavení `1.20.0` používají převodní jádro, atribut `data-build` a mezipaměť v `offline.js`. Formát projektů `.c2m` má samostatnou verzi 8. Anglický text pro GitHub Release je v [poznámkách k v1.1](RELEASE_NOTES_v1.1.md).
 

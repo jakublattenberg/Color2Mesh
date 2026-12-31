@@ -213,8 +213,11 @@ const filamentUI = (() => {
   editing = item;
   for (const [key, id] of Object.entries(formFields)) $(id).value = item?.[key] || (key === 'material' ? 'PLA' : '');
   const text = item ? 'saveFilamentEdit' : 'addOwnFilament';
-  $('saveLibraryFilament').dataset.i18n = text;
-  $('saveLibraryFilament').textContent = t(text);
+  const button = $('saveLibraryFilament');
+  const label = button.querySelector('span');
+  label.dataset.i18n = text;
+  label.textContent = t(text);
+  button.querySelector('use').setAttribute('href',item?'#icon-save':'#icon-plus');
   $('cancelLibraryEdit').hidden = !item;
  }
 
@@ -497,7 +500,7 @@ const filamentUI = (() => {
    const summary = document.createElement('summary');
    const original = state.filamentBaseline?.adapted ? row.source : state.filamentBaseline?.palette[i]?.source || row.source;
    const delta = ranks?.[i]?.get(row.target);
-   summary.append(swatch(original), ' → ', swatch(row.target), ' ', delta == null ? '' : 'ΔE₀₀ ' + num(delta));
+   summary.append(swatch(original), uiIcon('arrow-right'), swatch(row.target), ' ', delta == null ? '' : 'ΔE₀₀ ' + num(delta));
    const product = document.createElement('p');
    product.className = 'hint';
    product.textContent = row.filament ? name(row.filament) + (row.filament.finish ? ' · ' + row.filament.finish : '') :

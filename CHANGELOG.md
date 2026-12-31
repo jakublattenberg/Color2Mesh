@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.21.0 · v1.2-dev — User Interface & Workflow · Stage 1
+
+- Bundle a local subset of Lucide SVGs (ISC) in the page for image and project actions, preview controls, palette and filament tools, export and settings headings. Cache the licence with the app.
+- Keep translated and changing labels separate from icons, including zoom, theme switching and filament editing. Add localised names to compact controls.
+- Align buttons, spacing, active states and keyboard focus across both themes. Adjust action groups for narrow viewports. Update the bilingual What’s New panel.
+
 ## 1.20.0 · Public version v1.1 — Image Editing & Geometry
 
 - Mark v1.1 as stable in the application, the local server and the bilingual What’s New dialog. Refresh the offline cache. See [GitHub release notes](RELEASE_NOTES_v1.1.md).

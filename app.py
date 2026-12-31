@@ -26,6 +26,7 @@ STATIC_FILES = {
     "/web/sample-mountains.jpeg": ("web/sample-mountains.jpeg", "image/jpeg"),
     "/web/data/filaments.json": ("web/data/filaments.json", "application/json; charset=utf-8"),
     "/web/data/OFDB-LICENSE.txt": ("web/data/OFDB-LICENSE.txt", "text/plain; charset=utf-8"),
+    "/web/data/LUCIDE-LICENSE.txt": ("web/data/LUCIDE-LICENSE.txt", "text/plain; charset=utf-8"),
 }
 STATIC_FILES["/style.css"] = STATIC_FILES["/web/style.css"]
 STATIC_FILES["/client.js"] = STATIC_FILES["/web/client.js"]
