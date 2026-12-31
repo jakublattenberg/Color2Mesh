@@ -4,8 +4,10 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.2', development:true, revision:8,
+  version:'1.2', development:true, revision:9,
   cs:[
+   'Na počítači skryjete panel nastavení ikonou vedle přiblížení. Získáte více místa pro obrázek. Stejnou ikonou panel opět zobrazíte.',
+   'Webová aplikace kontroluje nové verze. Když máte otevřený obrázek, můžete aktualizaci odložit a projekt si nejprve uložit.',
    'Na telefonu se všech sedm tlačítek horní lišty vejde do jednoho řádku ikon. Oranžové ikony slouží k otevření obrázku a exportu 3MF.',
    'V horní liště otevřete obrázek nebo projekt, uložíte projekt a vyberete export PNG, 3MF nebo předání do sliceru. Ořez a obě překlopení najdete u náhledu před štětcem.',
    'Uložené palety najdete přímo v sekci Paleta barev pod tlačítkem Přidat barvu.',
@@ -16,6 +18,8 @@ const releases = [
    'Aktivní režim náhledu a překlopení motivu poznáte podle tyrkysového zvýraznění ve světlém i tmavém motivu.'
   ],
   en:[
+   'On desktop, use the panel icon next to zoom to give the preview more room. Click it again to restore settings.',
+   'The web app checks for new versions. With an image open, you can postpone the update and save your project first.',
    'On phones, all seven toolbar actions fit in one row of icons. The orange buttons open an image and export a 3MF.',
    'Use the top toolbar to open an image or project, save a project, export PNG or 3MF, or open a slicer. Crop and both flip buttons sit beside the preview, just before the brush.',
    'Find saved palettes under Add colour in the Colour palette section.',

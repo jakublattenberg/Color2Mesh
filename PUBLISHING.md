@@ -2,7 +2,13 @@
 
 ## Vývojové sestavení v1.2-dev
 
-Ve větvi `develop/v1.2` je druhá etapa úprav rozhraní (interní sestavení `1.22.7`). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a jeho zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
+Ve větvi `develop/v1.2` se připravuje dokončení rozhraní a aktualizace webu (interní sestavení `1.23.0`). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a `web/updates.js` i jejich zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
+
+### Kontrola aktualizací před zveřejněním
+
+Vždy nasaďte i `offline.js` a `web/updates.js`. Na statickém serveru zkontrolujte, že všechny cesty v `appFiles` vracejí stav 200. Worker ověřuje číslo sestavení v HTML i převodním jádru. Neúplný balíček odmítne. Pro každý změněný balíček použijte nové číslo sestavení.
+
+Při zkoušce ponechte v jedné kartě rozpracovaný obrázek. V druhé otevřete prázdnou aplikaci, nahraďte soubory novým sestavením na stejné adrese a ověřte, že se obnovila jen prázdná karta. V kartě s obrázkem vyberte **Později**, uložte projekt a ověřte aktualizaci po novém otevření. Potom aplikaci načtěte bez připojení. Při prvním přechodu z původního workeru může být nutné po uložení projektu jednou obnovit stránku.
 
 ## Stabilní verze v1.1
 
@@ -36,7 +42,7 @@ Otevřete [místní webovou verzi](http://127.0.0.1:8788/). Vyzkoušejte vestav�
 
 Pro kontrolu projektové adresy použijte export verzovaných souborů do dočasné složky `Color2Mesh`. Statický server spusťte nad touto složkou a otevřete cestu `/Color2Mesh/`. Po prvním převodu obnovte stránku bez internetu a ověřte, že znovu vytvoří náhled i 3MF.
 
-Před nasazením ověřte, že se v záhlaví i v přehledu novinek zobrazuje v1.1, nadpis dialogu sliceru obsahuje jen lokalizovaný název a mezipaměť končí na `1.20.0`. Zkontrolujte cesty i z podadresáře. Při ověřování aktualizace zavřete starší karty a otevřete stránku znovu online.
+Pro tuto stabilní verzi ověřte, že se v záhlaví i v přehledu novinek zobrazuje v1.1, nadpis dialogu sliceru obsahuje jen lokalizovaný název a mezipaměť končí na `1.20.0`. Zkontrolujte cesty i z podadresáře. Při ověřování aktualizace použijte dvě místní sestavení a stejný port i cestu. Zvyšte verzi včetně `offline.js` při každé změně publikovaných souborů. Nasazujte celé sestavení společně. Na GitHub Pages ponechte relativní cesty.
 
 ## Obsah veřejného repozitáře
 

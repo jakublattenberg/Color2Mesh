@@ -2,6 +2,17 @@
 
 // Each pair contains the Czech and English text.
 const translations = {
+ hideSettings: ['Skrýt panel nastavení', 'Hide settings panel'],
+ showSettings: ['Zobrazit panel nastavení', 'Show settings panel'],
+ backingOff: ['Bez podkladu', 'No backing'],
+ backingSummary: ['Podklad {0} mm', 'Backing {0} mm'],
+ updateAvailable: ['Je dostupná nová verze Color2Mesh.', 'A new version of Color2Mesh is available.'],
+ updateAction: ['Aktualizovat', 'Update'],
+ updateLater: ['Později', 'Later'],
+ updateConfirm: ['Před aktualizací uložte projekt jako .c2m. Po obnovení této karty se neuložené změny ztratí. Aktualizovat nyní?', 'Save your project as a .c2m file before updating. Reloading this tab will discard unsaved changes. Update now?'],
+ updateBusy: ['Je dostupná nová verze Color2Mesh. Vyčkejte na dokončení operace.', 'A new version of Color2Mesh is available. Wait for the current operation to finish.'],
+ updatingApp: ['Aktualizuji Color2Mesh…', 'Updating Color2Mesh…'],
+ updateFailed: ['Aktualizaci se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.', 'The update could not be loaded. Check your connection and try again.'],
  modelSettings: ['Nastavení modelu', 'Model settings'],
  expandAll: ['Rozbalit vše', 'Expand all'],
  collapseAll: ['Sbalit vše', 'Collapse all'],

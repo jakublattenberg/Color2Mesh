@@ -611,3 +611,37 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  .section-body .palette-headers,.section-body .palette-row{grid-template-columns:48px 48px minmax(0,1fr) 32px;gap:4px}
  .canvas-card .canvas-area{height:clamp(170px,28dvh,235px)}
 }
+
+/* The panel toggle stays with the preview, including while editing. */
+@media(min-width:761px){
+ .workspace.focus-mode{grid-template-columns:minmax(0,1fr)}
+ .canvas-toolbar .zoom{margin-left:auto}
+ #toggleSettings{flex:none}
+}
+@media(max-width:760px){
+ #toggleSettings{display:none}
+}
+#updateNotice{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ margin:10px auto 0;
+ padding:8px 12px;
+ max-width:fit-content;
+ color:var(--text);
+ background:var(--surface);
+ border:1px solid var(--line);
+ border-left:3px solid var(--accent);
+ border-radius:var(--control-radius);
+ font-size:13px;
+}
+#updateText{margin-right:6px;overflow-wrap:anywhere}
+#updateNotice .small-btn{min-height:34px}
+#applyUpdate{color:var(--accent)}
+@media(max-width:760px){
+ #updateNotice{margin:8px 9px 0;max-width:none;padding:7px;justify-content:flex-end}
+ #updateText{flex:1 1 190px;margin:0}
+ #updateNotice .small-btn{min-height:40px}
+}

@@ -71,16 +71,6 @@ function toast(message,...args){if(state.closing)return;showMessage('toast',mess
 let browserWorker, nextRequest=0;
 const pendingRequests=new Map();
 const offlineReady = !token && navigator.serviceWorker ? setupOffline() : null;
-async function setupOffline(){
- try{
-  await navigator.serviceWorker.register('offline.js');
-  if(navigator.serviceWorker.controller)return;
-  await Promise.race([
-   new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})),
-   new Promise(resolve=>setTimeout(resolve,4000))
-  ]);
- }catch{}
-}
 function stopBrowserWorker(key){
  browserWorker?.terminate();
  browserWorker=null;
@@ -1209,6 +1199,8 @@ function setLanguage(value){
  fitImage();
  for(const [id,[key,args]] of liveMessages)renderMessage(id,key,args);
  filamentUI.refreshLanguage();
+ if(offlineReady)refreshUpdateNotice();
+ settingsPanel.syncPanel();
  settingsPanel.update();
 }
 $('language').onchange=event=>{

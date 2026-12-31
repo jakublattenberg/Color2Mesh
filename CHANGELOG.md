@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.0 · v1.2-dev — Focus mode and web updates
+
+- Hide desktop settings from the preview toolbar and restore them on demand or on validation errors. Remember the layout locally.
+- Include conversion style in the print summary. Distinguish backing, transparent hole fill and frame usage, including frames on alpha outlines.
+- Stage complete static builds with the service worker. Check at startup, on return and on reconnect. Prompt before reloading work in progress and isolate the assets of open tabs.
+- Reuse versioned runtime downloads across upgrades. Keep an existing offline build on failed installation.
+
 ## 1.22.7 · v1.2-dev — What’s New
 
 - Keep bug fixes in the technical changelog and reserve the in-app overview for features and workflow improvements.

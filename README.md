@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.7` · Project format 8
+**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.23.0` · Project format 8
 
 [Stable v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -27,6 +27,10 @@ Crop or flip the artwork, then choose a rectangle, round its corners or trace th
 
 ### Workspace and settings
 
+On desktop, use the panel icon next to zoom to hide or show settings. The preview keeps its zoom. The browser remembers the layout separately from the project. On small screens the settings stay below the preview. If a value needs correction, the relevant section opens.
+
+Collapse **Detail and printing** to check conversion style, preset, nozzle diameter and manual pixel size. **Backing & Frame** shows which colours the model uses. At full colour depth there is no separate backing. Filling holes in a transparency outline can still use the backing colour. The summary uses the calculated outline to identify the fill.
+
 Use the top toolbar to open an image or project, save your work and export a PNG or 3MF. The preview toolbar starts with crop, horizontal flip, vertical flip and the recolouring brush. **EasyPrint / PrusaSlicer** opens the transfer options. Check the material list, model dimensions, warnings and Arachne tip below the preview.
 
 Use the brush beside the preview to open **Manual recolouring**. Choose a mode and click a swatch or select the target filament by name. Undo, clear edits and refresh are next to the preview. On phones the tools run across the top of the image. Pixel changes still wait for **Refresh preview**.
@@ -39,7 +43,11 @@ The centre zoom control shows **Fit** or the current percentage. Click it to fit
 
 ## Run from a website
 
-The static app runs from the GitHub Pages project root. For offline use, open the site online, generate a preview and export a 3MF once. Reopen the same address in the same browser profile. Clearing site data removes the offline cache and browser libraries. If a previous build is still open, close all app tabs and reopen the site online to load the update. Conversion runs on this device. See the [publishing guide](PUBLISHING.md).
+The static app runs from the GitHub Pages project root. For offline use, open the site online, generate a preview and export a 3MF once. Reopen the same address in the same browser profile. Clearing site data removes the offline cache and browser libraries.
+
+The web version checks for updates on opening, when you return after a break and when connectivity returns. A complete update reloads an empty tab automatically. With an image or work in progress, choose **Later** or save your project as a `.c2m` file before selecting **Update**. Each tab decides when to reload. Conversion runs on this device. See the [publishing guide](PUBLISHING.md).
+
+When moving from a build predating the update prompt, save your project and reload the page once after the new worker is installed. Manual cache clearing can remove your filament library. The local Python server and EXE use the files you install locally.
 
 ## Run on Windows
 
@@ -198,6 +206,7 @@ node --check web\crop.js
 node --check web\corners.js
 node --check web\masks.js
 node --check web\releases.js
+node --check web/updates.js
 node --check offline.js
 ```
 

@@ -8,14 +8,19 @@
   <meta name="description" content="Convert images into multicolor 3MF models for 3D printing. Match real filament colours and refine the result in your browser.">
   <!-- Local app token -->
   <title>Color2Mesh</title>
-  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/masks.js"></script><script defer src="web/corners.js"></script><script defer src="web/crop.js"></script><script defer src="web/releases.js"></script><script defer src="web/workspace.js"></script><script defer src="web/client.js"></script>
+  <link rel="icon" type="image/png" href="web/color2mesh-logo.png"><link rel="stylesheet" href="web/style.css"><script defer src="web/i18n.js"></script><script defer src="web/filament-catalog.js"></script><script defer src="web/filament-ui.js"></script><script defer src="web/masks.js"></script><script defer src="web/corners.js"></script><script defer src="web/crop.js"></script><script defer src="web/releases.js"></script><script defer src="web/workspace.js"></script><script defer src="web/updates.js"></script><script defer src="web/client.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.22.7">v1.2-dev</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.23.0">v1.2-dev</span></div>
   <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew" data-icon="sparkles"><span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme" data-icon="sun"></button><button id="quit" class="small-btn" data-i18n-title="quit" data-i18n-aria-label="quit" data-icon="power"><span data-i18n="quit">Quit</span></button></div>
 </header>
+<div id="updateNotice" role="status" hidden>
+  <span id="updateText"></span>
+  <button class="small-btn" id="applyUpdate" type="button" data-icon="refresh-cw"><span data-i18n="updateAction">Update</span></button>
+  <button class="small-btn" id="laterUpdate" type="button" data-icon="x"><span data-i18n="updateLater">Later</span></button>
+</div>
 <main class="workspace">
   <h1 class="visually-hidden" data-i18n="workspace">Workspace</h1>
   <div class="main-tools">
@@ -40,6 +45,7 @@
       <div class="canvas-toolbar">
         <div class="segmented" role="group" aria-label="Preview" data-i18n-aria-label="preview"><button id="processedTab" class="selected" aria-pressed="true" data-icon="layers"><span data-i18n="processed">Result</span></button><button id="originalTab" aria-pressed="false" data-icon="image"><span data-i18n="original">Original</span></button></div>
         <div class="zoom"><button id="zoomOut" aria-label="Zoom out" data-i18n-aria-label="zoomOut" data-i18n-title="zoomOut" data-icon="zoom-out"></button><button id="zoomFit" title="Fit" data-i18n-title="fit" data-i18n-aria-label="fitHint" data-icon="maximize"><span data-i18n="fit">Fit</span></button><button id="zoomIn" aria-label="Zoom in" data-i18n-aria-label="zoomIn" data-i18n-title="zoomIn" data-icon="zoom-in"></button></div>
+        <button id="toggleSettings" class="icon-btn" type="button" aria-controls="modelSettings" aria-expanded="true" hidden data-icon="panel-right-close"></button>
       </div>
       <div class="canvas-work">
         <div class="edit-rail" role="group" data-i18n-aria-label="imageTools">
@@ -91,7 +97,7 @@
       <p class="muted" id="arachneHint" data-i18n="arachneHint">For thin lines, set the perimeter generator to Arachne in your slicer before slicing.</p>
     </section>
   </section>
-  <aside class="settings-column" aria-labelledby="settingsHeading">
+  <aside class="settings-column" id="modelSettings" aria-labelledby="settingsHeading">
     <div class="settings-head">
       <h2 id="settingsHeading" data-icon="settings-2"><span data-i18n="modelSettings">Model settings</span></h2>
       <div class="inline-actions">
@@ -411,6 +417,8 @@
     <g id="icon-maximize-2"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" x2="14" y1="3" y2="10" /><line x1="3" x2="10" y1="21" y2="14" /></g>
     <g id="icon-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></g>
     <g id="icon-paint-bucket"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z" /><path d="m5 2 5 5" /><path d="M2 13h15" /><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z" /></g>
+    <g id="icon-panel-right-close"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M15 3v18" /><path d="m8 9 3 3-3 3" /></g>
+    <g id="icon-panel-right-open"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M15 3v18" /><path d="m10 15-3-3 3-3" /></g>
     <g id="icon-palette"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></g>
     <g id="icon-panels-top-left"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" /></g>
     <g id="icon-pencil"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></g>

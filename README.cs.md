@@ -10,13 +10,17 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
-**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.22.7` · Formát projektu 8
+**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.23.0` · Formát projektu 8
 
 [Stabilní v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
 Obrázek můžete oříznout a překlopit. Pro model zvolte obdélník, zaoblete rohy nebo nechte aplikaci vytvořit obrys podle průhlednosti. Pro rámeček nebo podklad můžete přidat filament bez změny barev motivu. Přehled změn od v1.0 otevřete tlačítkem **Co je nového**.
 
 ### Pracovní plocha a nastavení
+
+Na počítači skryjete nebo zobrazíte panel nastavení ikonou vedle přiblížení. Náhled zachová zvolené přiblížení. Prohlížeč si rozložení pamatuje nezávisle na projektu. Na úzké obrazovce je nastavení vždy pod náhledem. Pokud hodnota vyžaduje opravu, otevře se příslušná sekce.
+
+Ve sbalené sekci **Detaily a tisk** uvidíte styl převodu, úroveň detailů, trysku a ručně nastavenou velikost pixelu. Souhrn **Podklad a rámeček** zohledňuje skutečné použití barev. Při probarvení celé tloušťky nevzniká podkladová vrstva. Barva podkladu se ale může použít na výplň otvorů v obrysu podle průhlednosti. Tu aplikace pozná z vypočteného náhledu.
 
 V horní liště otevřete obrázek nebo projekt, uložíte projekt a vyexportujete PNG nebo 3MF. U náhledu najdete vedle sebe ořez, vodorovné a svislé překlopení a štětec pro ruční přebarvení. Tlačítko **EasyPrint / PrusaSlicer** otevře možnosti předání modelu. Pod náhledem najdete rozměry, přehled materiálů, upozornění a doporučení pro generátor stěn Arachne.
 
@@ -30,7 +34,11 @@ Prostřední tlačítko přiblížení ukazuje **Přizpůsobit** nebo aktuální
 
 ## Spuštění v prohlížeči
 
-Pro práci offline otevřete statickou aplikaci na GitHub Pages s připojením k internetu, vytvořte náhled a jednou exportujte 3MF. Příště použijte stejnou adresu a profil prohlížeče. Vymazáním dat webu odstraníte mezipaměť i knihovny uložené v prohlížeči. Pokud vidíte starší sestavení, zavřete všechny karty aplikace a otevřete web znovu s připojením. Převod probíhá ve vašem zařízení. Viz [návod pro GitHub Pages](PUBLISHING.md).
+Pro práci offline otevřete statickou aplikaci na GitHub Pages s připojením k internetu, vytvořte náhled a jednou exportujte 3MF. Příště použijte stejnou adresu a profil prohlížeče. Vymazáním dat webu odstraníte mezipaměť i knihovny uložené v prohlížeči.
+
+Webová verze ověřuje aktualizace při spuštění, po návratu po delší pauze a při obnovení připojení. Když je celé sestavení připravené, prázdná karta se sama obnoví. Při práci s obrázkem můžete vybrat **Později**. Před volbou **Aktualizovat** uložte projekt jako soubor `.c2m`. Každá karta se rozhoduje o obnovení samostatně. Převod probíhá ve vašem zařízení. Viz [návod pro GitHub Pages](PUBLISHING.md).
+
+Při prvním přechodu z verze bez upozornění na aktualizaci nejprve uložte projekt. Po instalaci nového Service Workeru může být potřeba stránku jednou běžně obnovit. Ruční mazání dat webu může odstranit vlastní knihovnu filamentů. Lokální Pythonový server i EXE používají soubory nainstalované v počítači.
 
 ## Spuštění na Windows
 
