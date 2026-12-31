@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.7 · v1.2-dev — What’s New
+
+- Keep bug fixes in the technical changelog and reserve the in-app overview for features and workflow improvements.
+
 ## 1.22.6 · v1.2-dev — Preview zoom
 
 - Keep the top and left edges of a zoomed image reachable when scrolling the preview.

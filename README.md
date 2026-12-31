@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.6` · Project format 8
+**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.7` · Project format 8
 
 [Stable v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
