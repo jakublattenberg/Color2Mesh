@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.6 · v1.2-dev — Preview zoom
+
+- Keep the top and left edges of a zoomed image reachable when scrolling the preview.
+
 ## 1.22.5 · v1.2-dev — Colour palette
 
 - Move the saved palette selector and its actions below Add colour. Show the matching palette name with the swatches in the collapsed heading.
