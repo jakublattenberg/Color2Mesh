@@ -8,11 +8,11 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.23.0` · Project format 8
+**Stable release v1.2 · User Interface & Workflow** · Internal build `1.24.0` · Project format 8
 
-[Stable v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
+[Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
-Crop or flip the artwork, then choose a rectangle, round its corners or trace the image’s transparency. Add a filament for the frame or backing without changing the colours already assigned to the picture. **What’s New** in the top bar lists the changes since v1.0.
+Use the toolbar beside the preview to crop, flip and recolour your image. Hide the settings panel for a larger preview, or collapse individual sections to keep the current values in view. **What’s New** in the header lists the highlights of each release.
 
 ## What it does
 
@@ -37,7 +37,7 @@ Use the brush beside the preview to open **Manual recolouring**. Choose a mode a
 
 The settings panel has six sections. Start with **Colour detection**, **Colour palette** and **Model dimensions**. Under **Colour palette**, use **Saved palettes** below **Add colour** to apply, save or delete a palette. Expand **Model outline**, **Backing & Frame** or **Detail and printing** as needed. Click any heading or use Enter or Space to toggle it. The two buttons above the sections expand or collapse all six. Collapsed headings show current settings. The browser remembers which sections are open for this site, independently of the project. Changing section visibility keeps your preview and edits.
 
-On phones the top toolbar shows icons in one row. The orange buttons at either end open an image and export a 3MF. In between, from left to right, are the sample image, open project, save project, PNG export and slicer transfer. A teal highlight marks the active preview and flips. Use Tab to move between controls and Enter or Space to activate a focused button. Hover over an icon-only button for its name. Crop and the two flip buttons sit beside the project controls.
+On phones the top toolbar shows icons in one row. The orange buttons at either end open an image and export a 3MF. In between, from left to right, are the sample image, open project, save project, PNG export and slicer transfer. A teal highlight marks the active preview and flips. Use Tab to move between controls and Enter or Space to activate a focused button. Hover over an icon-only button for its name.
 
 The centre zoom control shows **Fit** or the current percentage. Click it to fit the preview to the window. Switching language or theme keeps the current zoom and palette. The icons are part of the page and work offline.
 
@@ -45,7 +45,7 @@ The centre zoom control shows **Fit** or the current percentage. Click it to fit
 
 The static app runs from the GitHub Pages project root. For offline use, open the site online, generate a preview and export a 3MF once. Reopen the same address in the same browser profile. Clearing site data removes the offline cache and browser libraries.
 
-The web version checks for updates on opening, when you return after a break and when connectivity returns. A complete update reloads an empty tab automatically. With an image or work in progress, choose **Later** or save your project as a `.c2m` file before selecting **Update**. Each tab decides when to reload. Conversion runs on this device. See the [publishing guide](PUBLISHING.md).
+The web version checks for updates on opening, when you return after a break and when connectivity returns. When the update is ready, an empty tab reloads automatically as soon as it is visible. With an image or work in progress, choose **Later** or save your project as a `.c2m` file before selecting **Update**. Each tab decides when to reload. Conversion runs on this device. See the [publishing guide](PUBLISHING.md).
 
 When moving from a build predating the update prompt, save your project and reload the page once after the new worker is installed. Manual cache clearing can remove your filament library. The local Python server and EXE use the files you install locally.
 
@@ -87,7 +87,7 @@ The EasyPrint file uses one object and one named volume per used colour. Each vo
 
 If a transfer fails, **Send directly to EasyPrint** resubmits the generated 3MF using the Printables form in a new tab. **Download 3MF** saves that same model for manual import in PrusaSlicer without another upload or conversion.
 
-Select **EasyPrint / PrusaSlicer…** and confirm **Send 3MF to Printables**. Open the uploaded model in EasyPrint in a new tab or in the installed desktop PrusaSlicer with its downloader enabled. Mobile devices offer EasyPrint only. Review filament assignments in the slicer.
+Select **EasyPrint / PrusaSlicer** and confirm **Send 3MF to Printables**. Open the uploaded model in EasyPrint in a new tab or in the installed desktop PrusaSlicer with its downloader enabled. Mobile devices offer EasyPrint only. Review filament assignments in the slicer.
 
 Both shortcuts use the [Printables import service](https://slicer.printables.com/developers/import). Only the confirmed transfer sends the model, including its preview and material names, with a generic title and filename. The temporary link works for 30 minutes. Printables documents automatic storage cleanup within a day and a 100 MB size limit. **Export 3MF** stays local and works offline.
 
@@ -144,11 +144,11 @@ The preview updates as you drag. Automatic detection samples the visible image a
 
 ## What’s New
 
-Open **What’s New** to see v1.2 development updates above the v1.1 and v1.0 release notes. The dot disappears when you open the list. Your browser remembers the last revision you read. The list also works offline.
+Open **What’s New** to read about v1.2, v1.1 and v1.0, newest first. The dot disappears when you open the list. Your browser remembers the last revision you read. The list also works offline.
 
 ## Compatibility and limits
 
-- v1.1 opens project formats 1–8. **Save project** writes format 8. Keep a separate copy of the old file if you still use v1.0. Saving a cropped project includes the entire source image.
+- v1.2 opens project formats 1–8. **Save project** writes format 8. Keep a separate copy of the old file if you still use v1.0. Saving a cropped project includes the entire source image.
 - Choose one outline at a time. Corner radii belong to the rounded rectangle. Image transparency uses the input image’s alpha channel. A solid white JPEG background stays part of the picture.
 - The app converts flat colours into material regions. Gradients, narrow gaps and fine lines can change with the print resolution. Check the layer preview and the filament mapping before printing.
 - PNG and standard 3MF export work offline after caching. Sending a model to Printables requires a connection. If the browser reports that it is offline, close the slicer dialog and use **Export 3MF**.
@@ -226,8 +226,8 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 
 ## Roadmap
 
-- **v1.1 · Image Editing & Geometry** — stable.
-- **v1.2 · User Interface & Workflow** — in development. Stages 1 and 2 cover icons, the toolbar, preview tools and collapsible settings.
+- **v1.1 · Image Editing & Geometry** — previous release.
+- **v1.2 · User Interface & Workflow** — stable.
 - **v1.3 · Color Processing 2.0** — planned.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.

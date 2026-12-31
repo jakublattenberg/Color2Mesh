@@ -1,18 +1,16 @@
 # Publikování na GitHub Pages
 
-## Vývojové sestavení v1.2-dev
+## Stabilní verze v1.2
 
-Ve větvi `develop/v1.2` se připravuje dokončení rozhraní a aktualizace webu (interní sestavení `1.23.0`). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a `web/updates.js` i jejich zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
+Veřejné označení je **Color2Mesh v1.2**, interní sestavení `1.24.0`. Anglický text pro GitHub Release najdete v [poznámkách k v1.2](RELEASE_NOTES_v1.2.md). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a `web/updates.js` i jejich zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
 
 ### Kontrola aktualizací před zveřejněním
 
 Vždy nasaďte i `offline.js` a `web/updates.js`. Na statickém serveru zkontrolujte, že všechny cesty v `appFiles` vracejí stav 200. Worker ověřuje číslo sestavení v HTML i převodním jádru. Neúplný balíček odmítne. Pro každý změněný balíček použijte nové číslo sestavení.
 
-Při zkoušce ponechte v jedné kartě rozpracovaný obrázek. V druhé otevřete prázdnou aplikaci, nahraďte soubory novým sestavením na stejné adrese a ověřte, že se obnovila jen prázdná karta. V kartě s obrázkem vyberte **Později**, uložte projekt a ověřte aktualizaci po novém otevření. Potom aplikaci načtěte bez připojení. Při prvním přechodu z původního workeru může být nutné po uložení projektu jednou obnovit stránku.
+Při zkoušce ponechte v jedné kartě rozpracovaný obrázek. Ve druhé otevřete prázdnou aplikaci a nahraďte soubory novým sestavením na stejné adrese. Přepněte se na prázdnou kartu a ověřte, že se sama obnovila. Karta s obrázkem musí zachovat rozpracovaný projekt. V kartě s obrázkem vyberte **Později**, uložte projekt a ověřte aktualizaci po novém otevření. Potom aplikaci načtěte bez připojení. Při prvním přechodu z původního workeru může být nutné po uložení projektu jednou obnovit stránku.
 
-## Stabilní verze v1.1
-
-V rozhraní je stabilní verze **Color2Mesh v1.1**. Interní sestavení `1.20.0` používají převodní jádro, atribut `data-build` a mezipaměť v `offline.js`. Formát projektů `.c2m` má samostatnou verzi 8. Anglický text pro GitHub Release je v [poznámkách k v1.1](RELEASE_NOTES_v1.1.md).
+### Soubory a licence
 
 - Kód Color2Mesh je dostupný pod [licencí MIT](LICENSE). Podmínky přibaleného katalogu a Pillow platí samostatně.
 - Pro náhledy v GitHub repozitáři použijte vestavěný ukázkový obrázek. Vhodný je snímek náhledu s výsledným modelem a druhý snímek s výběrem skutečných filamentů. Logo je v [`web/color2mesh-logo.png`](web/color2mesh-logo.png).
@@ -42,7 +40,7 @@ Otevřete [místní webovou verzi](http://127.0.0.1:8788/). Vyzkoušejte vestav�
 
 Pro kontrolu projektové adresy použijte export verzovaných souborů do dočasné složky `Color2Mesh`. Statický server spusťte nad touto složkou a otevřete cestu `/Color2Mesh/`. Po prvním převodu obnovte stránku bez internetu a ověřte, že znovu vytvoří náhled i 3MF.
 
-Pro tuto stabilní verzi ověřte, že se v záhlaví i v přehledu novinek zobrazuje v1.1, nadpis dialogu sliceru obsahuje jen lokalizovaný název a mezipaměť končí na `1.20.0`. Zkontrolujte cesty i z podadresáře. Při ověřování aktualizace použijte dvě místní sestavení a stejný port i cestu. Zvyšte verzi včetně `offline.js` při každé změně publikovaných souborů. Nasazujte celé sestavení společně. Na GitHub Pages ponechte relativní cesty.
+Pro tuto stabilní verzi ověřte, že se v záhlaví i v přehledu novinek zobrazuje v1.2, nadpis dialogu sliceru obsahuje jen lokalizovaný název a mezipaměť končí na `1.24.0`. Zkontrolujte cesty i z podadresáře. Při ověřování aktualizace použijte dvě místní sestavení a stejný port i cestu. Zvyšte verzi včetně `offline.js` při každé změně publikovaných souborů. Nasazujte celé sestavení společně. Na GitHub Pages ponechte relativní cesty.
 
 ## Obsah veřejného repozitáře
 

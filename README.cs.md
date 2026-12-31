@@ -10,11 +10,11 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
 
-**Vývojová verze v1.2-dev · User Interface & Workflow** · Interní sestavení `1.23.0` · Formát projektu 8
+**Stabilní verze v1.2 · User Interface & Workflow** · Interní sestavení `1.24.0` · Formát projektu 8
 
-[Stabilní v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
+[Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
-Obrázek můžete oříznout a překlopit. Pro model zvolte obdélník, zaoblete rohy nebo nechte aplikaci vytvořit obrys podle průhlednosti. Pro rámeček nebo podklad můžete přidat filament bez změny barev motivu. Přehled změn od v1.0 otevřete tlačítkem **Co je nového**.
+U náhledu můžete obrázek oříznout, překlopit a ručně přebarvit. Pro větší náhled skryjte panel nastavení. Když sbalíte jen některé sekce, v jejich záhlaví dál uvidíte zvolené hodnoty. Přehled vydání otevřete tlačítkem **Co je nového**.
 
 ### Pracovní plocha a nastavení
 
@@ -28,7 +28,7 @@ V horní liště otevřete obrázek nebo projekt, uložíte projekt a vyexportuj
 
 Panel nastavení má šest sekcí. Při prvním spuštění jsou otevřené **Detekce barev**, **Paleta barev** a **Rozměry modelu**. V sekci **Paleta barev** pod tlačítkem **Přidat barvu** najdete **Uložené palety**. Zde můžete paletu použít, uložit nebo smazat. Podle potřeby otevřete **Obrys modelu**, **Podklad a rámeček** nebo **Detaily a tisk**. Na záhlaví klikněte nebo použijte Enter či mezerník. Dvě tlačítka nad sekcemi rozbalí či sbalí všech šest najednou. Sbalené sekce zobrazují souhrny hodnot. Prohlížeč si otevřené sekce pamatuje pro danou adresu aplikace nezávisle na projektu. Sbalení zachová náhled i rozpracované úpravy.
 
-Na telefonu má horní lišta jeden řádek ikon. Oranžovým tlačítkem vlevo otevřete obrázek, oranžovým tlačítkem vpravo vyexportujete 3MF. Mezi nimi jsou zleva ukázkový obrázek, otevření projektu, uložení projektu, export PNG a předání do sliceru. Tyrkysová označuje zvolený náhled a aktivní překlopení. Klávesou Tab přejdete na další ovládací prvek, Enter nebo mezerník stiskne vybrané tlačítko. Název samostatné ikony zobrazíte najetím myší. Ořez i obě překlopení najdete vedle tlačítek projektu.
+Na telefonu má horní lišta jeden řádek ikon. Oranžovým tlačítkem vlevo otevřete obrázek, oranžovým tlačítkem vpravo vyexportujete 3MF. Mezi nimi jsou zleva ukázkový obrázek, otevření projektu, uložení projektu, export PNG a předání do sliceru. Tyrkysová označuje zvolený náhled a aktivní překlopení. Klávesou Tab přejdete na další ovládací prvek, Enter nebo mezerník stiskne vybrané tlačítko. Název samostatné ikony zobrazíte najetím myší.
 
 Prostřední tlačítko přiblížení ukazuje **Přizpůsobit** nebo aktuální procento. Kliknutím na něj přizpůsobíte náhled oknu. Při změně jazyka či motivu zůstane přiblížení i paleta zachovaná. Ikony jsou přímo součástí stránky a fungují offline.
 
@@ -36,7 +36,7 @@ Prostřední tlačítko přiblížení ukazuje **Přizpůsobit** nebo aktuální
 
 Pro práci offline otevřete statickou aplikaci na GitHub Pages s připojením k internetu, vytvořte náhled a jednou exportujte 3MF. Příště použijte stejnou adresu a profil prohlížeče. Vymazáním dat webu odstraníte mezipaměť i knihovny uložené v prohlížeči.
 
-Webová verze ověřuje aktualizace při spuštění, po návratu po delší pauze a při obnovení připojení. Když je celé sestavení připravené, prázdná karta se sama obnoví. Při práci s obrázkem můžete vybrat **Později**. Před volbou **Aktualizovat** uložte projekt jako soubor `.c2m`. Každá karta se rozhoduje o obnovení samostatně. Převod probíhá ve vašem zařízení. Viz [návod pro GitHub Pages](PUBLISHING.md).
+Webová verze ověřuje aktualizace při spuštění, po návratu po delší pauze a při obnovení připojení. Jakmile je aktualizace připravená, aktivní prázdná karta se sama obnoví. Prázdná karta na pozadí se obnoví až při návratu. Při práci s obrázkem můžete vybrat **Později**. Před volbou **Aktualizovat** uložte projekt jako soubor `.c2m`. Každá karta se rozhoduje o obnovení samostatně. Převod probíhá ve vašem zařízení. Viz [návod pro GitHub Pages](PUBLISHING.md).
 
 Při prvním přechodu z verze bez upozornění na aktualizaci nejprve uložte projekt. Po instalaci nového Service Workeru může být potřeba stránku jednou běžně obnovit. Ruční mazání dat webu může odstranit vlastní knihovnu filamentů. Lokální Pythonový server i EXE používají soubory nainstalované v počítači.
 
@@ -86,7 +86,7 @@ Soubor pro EasyPrint obsahuje jeden objekt a jeden pojmenovaný díl pro každou
 
 Pokud se předání nezdaří, tlačítkem **Odeslat přímo do EasyPrint** odešlete hotové 3MF znovu formulářem v nové kartě. **Stáhnout 3MF** uloží tentýž model pro ruční otevření v PrusaSliceru bez dalšího odesílání a přepočtu.
 
-U výsledného modelu vyberte **EasyPrint / PrusaSlicer…** a potvrďte **Odeslat 3MF na Printables**. Potom otevřete model v nové kartě EasyPrint nebo v nainstalovaném PrusaSliceru s povoleným stahováním z webu. Na telefonu a tabletu se nabízí jen EasyPrint. Před slicováním zkontrolujte přiřazení filamentů.
+V horní liště vyberte **EasyPrint / PrusaSlicer** a potvrďte **Odeslat 3MF na Printables**. Potom otevřete model v nové kartě EasyPrint nebo v nainstalovaném PrusaSliceru s povoleným stahováním z webu. Na telefonu a tabletu se nabízí jen EasyPrint. Před slicováním zkontrolujte přiřazení filamentů.
 
 Obě zkratky využívají [službu Printables](https://slicer.printables.com/developers/import). Teprve po potvrzení se odešle model včetně náhledu a názvů materiálů pod obecným názvem bez jména zdrojového obrázku. Dočasný odkaz funguje 30 minut. Printables uvádí automatické smazání uložených dat do jednoho dne a limit 100 MB. Tlačítko **Exportovat 3MF** ukládá model místně a funguje i bez internetu.
 
@@ -137,11 +137,11 @@ Obrys v náhledu se mění už při tažení. Po krátké pauze automatická det
 
 ## Co je nového
 
-Tlačítko **Co je nového** otevře novinky z vývoje v1.2 a přehled vydaných verzí v1.1 a v1.0. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi. Přehled funguje i offline.
+Tlačítko **Co je nového** otevře přehled verzí v1.2, v1.1 a v1.0 od nejnovější po nejstarší. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi. Přehled funguje i offline.
 
 ## Kompatibilita a omezení
 
-- Verze v1.1 otevírá projekty formátů 1–8. **Uložit projekt** zapisuje formát 8. Pokud stále používáte v1.0, ponechte si také původní soubor. Projekt s ořezem obsahuje celý zdrojový obrázek.
+- Verze v1.2 otevírá projekty formátů 1–8. **Uložit projekt** zapisuje formát 8. Pokud stále používáte v1.0, ponechte si také původní soubor. Projekt s ořezem obsahuje celý zdrojový obrázek.
 - Vždy je aktivní jeden typ obrysu. Poloměry rohů patří k zaoblenému obdélníku. Obrys podle průhlednosti využívá alfa kanál obrázku. Souvislé bílé pozadí JPEG zůstane součástí motivu.
 - Barevné přechody, úzké mezery a tenké linky se mohou při převodu na tiskové rozlišení změnit. Před tiskem zkontrolujte náhled vrstev a přiřazení filamentů.
 - PNG i standardní 3MF můžete po uložení aplikace do mezipaměti exportovat offline. Předání na Printables vyžaduje internet. Pokud prohlížeč hlásí práci offline, zavřete dialog sliceru a zvolte **Exportovat 3MF**.
@@ -199,8 +199,8 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 
 ## Plán vývoje
 
-- **v1.1 · Image Editing & Geometry** — stabilní verze.
-- **v1.2 · User Interface & Workflow** — ve vývoji. První dvě etapy sjednocují ikony, hlavní lištu, nástroje u náhledu a sbalitelné sekce nastavení.
+- **v1.1 · Image Editing & Geometry** — předchozí verze.
+- **v1.2 · User Interface & Workflow** — stabilní verze.
 - **v1.3 · Color Processing 2.0** — plánované zpracování barev.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.

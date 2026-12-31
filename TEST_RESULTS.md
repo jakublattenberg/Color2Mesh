@@ -1,5 +1,14 @@
 # Výsledky ověření Color2Mesh
 
+## v1.2 – User Interface & Workflow · interní sestavení 1.24.0
+
+- **Regrese:** všech 68 testů `unittest discover -s tests` prošlo. Pokrývají mimo jiné úpravy obrázku, geometrii, materiály, standardní export a balíček pro EasyPrint. Kontrola syntaxe všech 11 skriptů v `web/` a souboru `offline.js` i kontrola závislostí `pip check` prošly.
+- **Lokální server:** HTTP test ověřil vestavěný obrázek a vlastní PNG s vyhlazováním. U obou 3MF zkontroloval archiv, rozměry a počet komponent. Automatizovaný průchod v Chromu zahrnoval i ukončení aplikace tlačítkem v prohlížeči.
+- **Oba režimy v Chromu:** ověřeno označení v1.2 v záhlaví a v českém i anglickém přehledu novinek. Načtení ukázky, přepnutí na originál a zpět, změna šířky, ruční obnova náhledu, import dvoubarevného PNG, uložení a otevření projektu, stažení PNG a 3MF. Exportovaný model měl šířku 60 mm a dvě komponenty. PrusaSlicer při načtení lokálního exportu přes `--info` uvedl rozměry 60 × 47,14 × 1 mm.
+- **Aktualizace a offline režim:** na místním statickém serveru pod cestou `/Color2Mesh/` proběhl přechod z 1.23.0 na 1.24.0. Volba **Později** zachovala náhled, projekt šel uložit a po obnovení načíst. Při zkoušce dvou karet se po aktivaci prázdné karty načetlo nové sestavení. Karta se simulovanou rozpracovanou prací používala původní sestavení včetně převodního jádra. Po odpojení sítě v Chromu a obnovení stránky fungoval převod i export.
+- **Projekty:** zkušební archivy se společnými poli a verzemi 1–8 se načetly se shodným nastavením a paletou. Ukládání dál používá formát 8.
+- **Rozsah:** vizuální kontrolu již provedl uživatel. Benchmark barevných algoritmů byl ze zadání vynechán. Přímé odeslání na Printables, živý import v EasyPrint, spuštění PrusaSliceru přes webový odkaz, fyzický tisk a veřejné nasazení nebyly součástí tohoto ověření.
+
 ## v1.1 – Image Editing & Geometry · interní sestavení 1.20.0
 
 - **Regrese:** všech 67 testů `unittest discover -s tests` prošlo. Místní HTTP test ověřil ukázku i import PNG s vyhlazováním a vytvořil dvě platná 3MF. Kontrola syntaxe všech deseti skriptů včetně `offline.js` a kontrola závislostí `pip check` prošly. Kontrola odkazů na 200 jedinečných ID, dvojic českých a anglických překladů a shody parametrů textů prošla.

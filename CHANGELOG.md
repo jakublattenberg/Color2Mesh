@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.24.0 · Public version v1.2 — User Interface & Workflow
+
+- Mark v1.2 as stable in the application, local server and bilingual What’s New overview. Update the offline cache to `color2mesh-1.24.0`. See [GitHub release notes](RELEASE_NOTES_v1.2.md).
+- Bring together the compact toolbar, preview tools, collapsible settings, saved palettes, filament swatches and web update prompts. Continue reading project formats 1–8 and writing format 8.
+- Align both guides with the preview toolbar and slicer controls. The development entries below retain their original build labels.
+
 ## 1.23.0 · v1.2-dev — Focus mode and web updates
 
 - Hide desktop settings from the preview toolbar and restore them on demand or on validation errors. Remember the layout locally.

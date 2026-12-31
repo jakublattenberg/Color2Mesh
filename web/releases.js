@@ -4,18 +4,18 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.2', development:true, revision:9,
+  version:'1.2', revision:10,
   cs:[
-   'Na počítači skryjete panel nastavení ikonou vedle přiblížení. Získáte více místa pro obrázek. Stejnou ikonou panel opět zobrazíte.',
+   'Na počítači můžete skrýt panel nastavení a získat víc místa pro náhled. Panel skryjete i zobrazíte stejnou ikonou vedle přiblížení.',
    'Webová aplikace kontroluje nové verze. Když máte otevřený obrázek, můžete aktualizaci odložit a projekt si nejprve uložit.',
    'Na telefonu se všech sedm tlačítek horní lišty vejde do jednoho řádku ikon. Oranžové ikony slouží k otevření obrázku a exportu 3MF.',
    'V horní liště otevřete obrázek nebo projekt, uložíte projekt a vyberete export PNG, 3MF nebo předání do sliceru. Ořez a obě překlopení najdete u náhledu před štětcem.',
    'Uložené palety najdete přímo v sekci Paleta barev pod tlačítkem Přidat barvu.',
-   'Šest sekcí nastavení můžete sbalit jednotlivě nebo všechny najednou. V záhlaví uvidíte aktuální hodnoty a barvy. Prohlížeč si vaše rozložení zapamatuje.',
+   'Šest sekcí nastavení můžete sbalit jednotlivě nebo všechny najednou. I po sbalení vidíte v záhlaví aktuální hodnoty a barvy. Prohlížeč si rozložení zapamatuje.',
    'Štětcem vedle náhledu otevřete ruční přebarvení. Cílový filament vyberete i kliknutím na vzorek. Na telefonu najdete nástroje nad obrázkem.',
-   'Ikony Lucide teď spojují nástroje obrázku, palety a exportu s nadpisy nastavení. Načítají se přímo z aplikace a fungují i offline.',
+   'Nástroje pro úpravy obrázku, palety i export používají stejné ikony Lucide jako nadpisy nastavení. Ikony fungují i offline.',
    'Hlavní akce mají ikonu i text. Přejetím ukazatelem přes samostatnou ikonu zobrazíte název akce. Při procházení klávesou Tab uvidíte zvýrazněné tlačítko.',
-   'Aktivní režim náhledu a překlopení motivu poznáte podle tyrkysového zvýraznění ve světlém i tmavém motivu.'
+   'Tyrkysové zvýraznění ukazuje zvolený náhled a aktivní překlopení ve světlém i tmavém motivu.'
   ],
   en:[
    'On desktop, use the panel icon next to zoom to give the preview more room. Click it again to restore settings.',
@@ -24,7 +24,7 @@ const releases = [
    'Use the top toolbar to open an image or project, save a project, export PNG or 3MF, or open a slicer. Crop and both flip buttons sit beside the preview, just before the brush.',
    'Find saved palettes under Add colour in the Colour palette section.',
    'Collapse any of the six settings sections to see its current values or colours. Expand or collapse all at once. Your browser remembers the layout.',
-   'Open manual recolouring with the brush beside the preview and pick a target filament from the swatches. On phones the tools sit above the image.',
+   'Click the brush beside the preview to recolour regions or pixels. Pick a target filament from the swatches. On phones the tools sit above the image.',
    'Local Lucide icons now identify image tools, palette actions, exports and settings sections. They also work offline.',
    'Key actions pair icons with text. Hover over an icon-only button for its name, or use Tab to see which control has keyboard focus.',
    'Teal highlights show the selected preview mode and active flips in both light and dark themes.'
