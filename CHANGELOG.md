@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.4 · v1.2-dev — Compact mobile toolbar
+
+- Keep all seven file, project and export actions in one row of icons on small screens. Preserve translated button names and the labelled file picker in the empty preview.
+
 ## 1.22.3 · v1.2-dev — Image tools
 
 - Move crop and both flip buttons next to the recolouring brush in the preview toolbar.

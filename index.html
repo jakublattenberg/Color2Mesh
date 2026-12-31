@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.22.3">v1.2-dev</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.22.4">v1.2-dev</span></div>
   <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew" data-icon="sparkles"><span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme" data-icon="sun"></button><button id="quit" class="small-btn" data-i18n-title="quit" data-i18n-aria-label="quit" data-icon="power"><span data-i18n="quit">Quit</span></button></div>
 </header>
@@ -20,7 +20,7 @@
   <h1 class="visually-hidden" data-i18n="workspace">Workspace</h1>
   <div class="main-tools">
     <div class="tool-group file-tools" role="group" data-i18n-aria-label="fileTools">
-      <button class="primary" id="upload" data-icon="image-plus"><span data-i18n="open">Open image</span></button>
+      <button class="primary" id="upload" data-i18n-title="open" data-i18n-aria-label="open" data-icon="image-plus"><span data-i18n="open">Open image</span></button>
       <button data-i18n-title="sample" data-i18n-aria-label="sample" class="small-btn" id="sample" data-icon="images"><span data-i18n="sample">Sample image</span></button>
       <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden>
     </div>
@@ -32,7 +32,7 @@
     <div class="tool-group export-actions" role="group" data-i18n-aria-label="exportTools">
       <button id="downloadPng" class="small-btn" disabled data-i18n-title="png" data-i18n-aria-label="png" data-icon="image-down"><span data-i18n="png">Save PNG</span></button>
       <button data-i18n-title="slicerTitle" id="slicer" class="small-btn" aria-haspopup="dialog" disabled data-icon="layers"><span>EasyPrint / PrusaSlicer</span></button>
-      <button id="export" class="primary export" disabled aria-describedby="arachneHint" data-icon="box"><span data-i18n="export3mf">Export 3MF</span></button>
+      <button id="export" data-i18n-title="export3mf" data-i18n-aria-label="export3mf" class="primary export" disabled aria-describedby="arachneHint" data-icon="box"><span data-i18n="export3mf">Export 3MF</span></button>
     </div>
   </div>
   <section class="canvas-column" aria-label="Workspace" data-i18n-aria-label="workspace">

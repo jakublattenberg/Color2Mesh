@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.3` · Project format 8
+**Development build v1.2-dev · User Interface & Workflow** · Internal build `1.22.4` · Project format 8
 
 [Stable v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -33,7 +33,7 @@ Use the brush beside the preview to open **Manual recolouring**. Choose a mode a
 
 The settings panel has seven sections. Start with **Colour detection**, **Colour palette** and **Model dimensions**. Expand **Saved palettes**, **Model outline**, **Backing & Frame** or **Detail and printing** as needed. Click any heading or use Enter or Space to toggle it. The two buttons above the sections expand or collapse all seven. Collapsed headings show current settings. The browser remembers which sections are open for this site, independently of the project. Changing section visibility keeps your preview and edits.
 
-**Open image**, **Apply colouring** and **Export 3MF** pair an orange button with an icon and a label. A teal highlight marks the active preview and flips. Use Tab to move between controls and Enter or Space to activate a focused button. Hover over an icon-only button for its name. Crop and the two flip buttons sit beside the project controls.
+On phones the top toolbar shows icons in one row. The orange buttons at either end open an image and export a 3MF. In between, from left to right, are the sample image, open project, save project, PNG export and slicer transfer. A teal highlight marks the active preview and flips. Use Tab to move between controls and Enter or Space to activate a focused button. Hover over an icon-only button for its name. Crop and the two flip buttons sit beside the project controls.
 
 The centre zoom control shows **Fit** or the current percentage. Click it to fit the preview to the window. Switching language or theme keeps the current zoom and palette. The icons are part of the page and work offline.
 

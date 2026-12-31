@@ -476,8 +476,6 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
 @media(max-width:1100px){
  .workspace{--sidebar:315px;--gutter:10px;padding-inline:12px}
  .tool-group button:where(:not(.primary)){padding-inline:7px}
- .project-actions button span,.file-tools #sample span{display:none}
- .main-tools .project-actions button,.main-tools #sample{width:var(--control-height);padding:0}
  .main-tools,.tool-group+.tool-group{gap:5px}
  .tool-group+.tool-group{padding-left:6px}
  .section-body{padding:11px}
@@ -489,11 +487,17 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
 }
 @media(max-width:900px){
  .main-tools{gap:8px}
+ .canvas-toolbar .zoom{margin-left:auto}
+ .canvas-toolbar .segmented button,.canvas-toolbar .zoom button{padding-inline:5px;gap:4px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .project-actions button span,.file-tools #sample span{display:none}
+ .main-tools .project-actions button,.main-tools #sample{width:var(--control-height);padding:0}
+}
+@media(min-width:761px) and (max-width:900px){
  .main-tools .export-actions{flex:1 0 100%;border:0;border-top:1px solid var(--line);padding:7px 0 0}
  .main-tools .export-actions>*{flex:1 1 auto}
  .main-tools .export-actions #downloadPng{flex-grow:0}
- .canvas-toolbar .zoom{margin-left:auto}
- .canvas-toolbar .segmented button,.canvas-toolbar .zoom button{padding-inline:5px;gap:4px}
 }
 @media(max-width:760px){
  .workspace{grid-template-columns:minmax(0,1fr);padding:9px}
@@ -501,10 +505,27 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  .workspace .canvas-card{grid-row:2}
  .workspace .summary-card{grid-row:3}
  .workspace>.settings-column{grid-row:4}
- .main-tools{justify-content:space-between}
- .tool-group+.tool-group{border:0;padding:0}
- .tool-group{gap:5px}
- .main-tools .export-actions{gap:6px}
+ /* Keep the seven touch targets in one row, grouped by task. */
+ .main-tools{--control-height:44px;padding:6px;gap:clamp(6px,2.4vw,16px);flex-wrap:nowrap}
+ .main-tools .tool-group{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  flex:2;
+  min-width:0;
+  gap:clamp(3px,1vw,6px);
+  border:0;
+  padding:0;
+ }
+ .main-tools .export-actions{flex:3}
+ .main-tools .tool-group button{padding:0;--icon-size:19px}
+ .main-tools button span{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+ }
  .canvas-work{flex-direction:column}
  .canvas-card .canvas-area{height:clamp(190px,32dvh,370px)}
  .canvas-card .canvas-toolbar,.canvas-card .canvas-footer{padding:6px 8px}
@@ -545,24 +566,12 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  #news{margin-left:4px}
  .topbar :is(select,.icon-btn,.small-btn){min-height:var(--control-height)}
  .panel-head{flex-wrap:wrap}
- .main-tools .tool-group{flex:none}
- .main-tools .export-actions{flex:1 0 100%}
- .main-tools .export-actions button{padding-inline:7px;font-size:12px;gap:5px}
  .canvas-footer{flex-direction:column;align-items:flex-start;gap:2px}
  #previewInfo{margin:0}
  #fileMeta{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 }
 @media(max-width:480px){
  .workspace{--control-height:38px;--gutter:8px}
- .main-tools{padding:6px;gap:6px}
- .main-tools .file-tools{flex-basis:100%}
- .main-tools #upload{flex:1}
- .main-tools #sample{width:auto;padding-inline:8px}
- .main-tools #sample span{display:inline}
- .main-tools .project-actions{flex:1 0 100%;gap:4px}
- .main-tools .project-actions button{flex:1;min-width:0;padding:0 6px}
- .project-actions button span{display:inline}
- .main-tools .export-actions>.primary{flex:1 1 auto}
  .canvas-toolbar .segmented,.canvas-toolbar .zoom{padding:2px}
  .canvas-toolbar .segmented button,.canvas-toolbar .zoom button{padding-inline:5px;min-height:34px}
  .summary-card{padding:10px}
@@ -577,15 +586,9 @@ button:not(:disabled):active,a[data-icon]:active{filter:brightness(.93)}
  .canvas-toolbar .segmented button,.canvas-toolbar .zoom button{padding-inline:4px;gap:3px}
  .canvas-toolbar .icon{--icon-size:15px}
  .zoom #zoomFit{min-width:60px}
- .main-tools .export-actions{display:grid;grid-template-columns:auto minmax(0,1fr)}
- .main-tools .export-actions #export{grid-column:1/-1}
- .tool-group button{overflow-wrap:anywhere}
 }
 @media(max-width:370px){
  .edit-rail{--control-height:36px;padding-inline:5px;gap:4px}
- .main-tools .file-tools{display:grid;grid-template-columns:minmax(0,1fr) auto}
- .main-tools #sample{width:var(--control-height);padding:0}
- .main-tools #sample span{display:none}
  .section-body .palette-headers,.section-body .palette-row{grid-template-columns:48px 48px minmax(0,1fr) 32px;gap:4px}
  .canvas-card .canvas-area{height:clamp(170px,28dvh,235px)}
 }

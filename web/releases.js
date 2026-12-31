@@ -4,9 +4,10 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.2', development:true, revision:4,
+  version:'1.2', development:true, revision:5,
   cs:[
    'Náhled se přizpůsobí volnému místu. V nízkém okně se k údajům o modelu dostanete posunutím stránky. Po přiblížení vrátíte celý obrázek do záběru kliknutím na procenta.',
+   'Na telefonu se všech sedm tlačítek horní lišty vejde do jednoho řádku ikon. Oranžové ikony slouží k otevření obrázku a exportu 3MF.',
    'V horní liště otevřete obrázek nebo projekt, uložíte projekt a vyberete export PNG, 3MF nebo předání do sliceru. Ořez a obě překlopení najdete u náhledu před štětcem.',
    'Sedm sekcí nastavení můžete sbalit jednotlivě nebo všechny najednou. V záhlaví uvidíte aktuální hodnoty a barvy. Prohlížeč si vaše rozložení zapamatuje.',
    'Štětcem vedle náhledu otevřete ruční přebarvení. Cílový filament vyberete i kliknutím na vzorek. Na telefonu najdete nástroje nad obrázkem.',
@@ -16,6 +17,7 @@ const releases = [
   ],
   en:[
    'The preview fits the available space. In short windows, scroll the page to see the model details. Click the zoom percentage to fit the image again.',
+   'On phones, all seven toolbar actions fit in one row of icons. The orange buttons open an image and export a 3MF.',
    'Use the top toolbar to open an image or project, save a project, export PNG or 3MF, or open a slicer. Crop and both flip buttons sit beside the preview, just before the brush.',
    'Collapse any of the seven settings sections to see its current values or colours. Expand or collapse all at once. Your browser remembers the layout.',
    'Open manual recolouring with the brush beside the preview and pick a target filament from the swatches. On phones the tools sit above the image.',

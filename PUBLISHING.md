@@ -2,7 +2,7 @@
 
 ## Vývojové sestavení v1.2-dev
 
-Ve větvi `develop/v1.2` je druhá etapa úprav rozhraní (interní sestavení `1.22.3`). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a jeho zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
+Ve větvi `develop/v1.2` je druhá etapa úprav rozhraní (interní sestavení `1.22.4`). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a jeho zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
 
 ## Stabilní verze v1.1
 
