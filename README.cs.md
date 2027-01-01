@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 Detekce vybírá odstíny přímo ze vzorku obrázku.
 
-**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.25.0` · Formát projektu 8
+**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.26.0` · Formát projektu 8
 
 [Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -155,6 +155,16 @@ Když je zdroj barev nastavený na **Automaticky**, vyberte metodu detekce a sti
 - **Fotografie** upřednostňuje věrnost tónů ve stínech, světlech a přechodech.
 - **Výrazné barvy** zvýhodňují menší souvislé plochy sytých barev. Celková barevná věrnost může klesnout.
 
+### Pokročilé nastavení barev
+
+Jako zdroj barev zvolte **Automaticky** a jako metodu **Výrazné barvy**. Pod metodou rozbalte **Pokročilé nastavení barev**.
+
+- **Ochrana drobných barev** zvyšuje šanci, že se do palety dostane barva malého souvislého detailu. Vyberte **Vypnuto** (0), **Mírná** (4), **Standardní** (8, výchozí) nebo **Silná** (12). I při vypnutí má sytost dál vliv. Silnější ochrana může vytlačit častější odstín a nezaručí vytisknutí detailu.
+- **Potlačit izolovaný barevný šum** je ve výchozím stavu zapnuté. Snižuje vliv rozptýlených pixelů na výběr barev. Pokud zmizí drobný akcent, zkuste volbu vypnout. Nemění pixely zdroje ani minimální tisknutelnou velikost.
+- **Obnovit výchozí** vrátí standardní ochranu a zapne potlačení šumu. Náhled a ruční úpravy zůstanou zachované až do nové detekce tlačítkem **Použít obarvení**. Pro porovnání obou výsledků si nejprve uložte kopii projektu.
+
+Upozornění pod nastavením rozlišuje čekající volby od naposledy použitých. Projekt ukládá obojí do volitelných polí formátu 8. Při otevření starého projektu se obnoví uložená paleta. Pro příští detekci v režimu Výrazné barvy je připravená standardní ochrana se zapnutým potlačením šumu. Ořez a aktualizace obrysu používají naposledy potvrzené hodnoty. Přesné barvy i detekce uvnitř obrysu používají dosavadní pravidla. Párování filamentů využívá vlastní zdroj barev.
+
 Ve v1.3-dev vybírá jádro K10 odstíny z aktuálního výřezu. **Automaticky** určuje počet barev stejně jako ve v1.2. Pokud se všechny barvy vzorku vejdou do limitu až devíti barev, zůstanou zachované i jednotlivé izolované pixely. Podobné odstíny mohou tvořit jednu skupinu, takže výsledná paleta může mít méně barev, než jste zadali. U zaoblených rohů a obrysu podle průhlednosti aplikace používá původní detekci uvnitř obrysu modelu.
 
 Samotná změna metody zachová paletu i úpravy. Před novou redukcí si uložte kopii projektu. Při otevření projektu se obnoví uložené barvy i ruční úpravy. Nová detekce může trvat déle, zejména ve webové verzi.
@@ -187,7 +197,7 @@ Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.
 
 ## Soubory a další vývoj
 
-Pro porovnání produkční detekce s externí referencí K10 spusťte v prostředí projektu `python -B tests/verify_k10.py <adresář-sady>`. Přepínač `--prior` ověří starší sadu palet. Kontrola čte místní podklady a hlásí pořadí barev, automatické počty, otisky PNG a shodu pixelů. S přepínačem `--strict-png` vyžaduje v referenčním prostředí i shodu všech bajtů souborů PNG. Sadu uchovávejte mimo repozitář.
+Pro porovnání produkční detekce s externí referencí K10 spusťte v prostředí projektu `python -B tests/verify_k10.py <adresář-sady>`. Přepínač `--prior` ověří starší sadu palet. Kontrola čte místní podklady a hlásí pořadí barev, automatické počty, otisky PNG a shodu pixelů. S přepínačem `--strict-png` vyžaduje v referenčním prostředí i shodu všech bajtů souborů PNG. Sadu uchovávejte mimo repozitář. Přepínač `--vivid` ověří 60 konfigurací etapy B a 12 výchozích kombinací proti etapě A.
 
 - `app.py` – lokální HTTP rozhraní
 - `conversion.py` – společné převodní operace obou režimů
@@ -207,7 +217,7 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 
 - **v1.1 · Image Editing & Geometry** — předchozí verze.
 - **v1.2 · User Interface & Workflow** — stabilní verze.
-- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10.
+- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10. Etapa B přidává pokročilé nastavení režimu Výrazné barvy.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.
 

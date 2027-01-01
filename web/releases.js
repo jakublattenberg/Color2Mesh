@@ -4,15 +4,19 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.3', development:true, revision:1,
+  version:'1.3', development:true, revision:2,
   cs:[
    'Automatické obarvení teď vybírá odstíny z obrázku podle metody. Vyvážená kombinuje plochy a odstíny, Plochá grafika vybírá typické barvy ploch a Fotografie upřednostňuje věrnost tónů.',
    'Výrazné barvy dávají přednost menším souvislým barevným detailům. Celková barevná věrnost může klesnout.',
+   'V metodě Výrazné barvy otevřete Pokročilé nastavení barev. Zvolte ochranu drobných barev, zapněte nebo vypněte potlačení izolovaného šumu a změny potvrďte tlačítkem Použít obarvení.',
+   'Projekt si pamatuje použité i zatím nepotvrzené volby. Obnovit výchozí nastaví standardní ochranu se zapnutým potlačením šumu a zachová aktuální náhled.',
    'Automatický počet barev, přesné barvy v rámci limitu a výběr odstínů uvnitř zaobleného nebo průhledností určeného obrysu fungují jako ve v1.2.'
   ],
   en:[
    'Automatic colouring now picks source shades according to the method. Balanced combines flat areas and typical shades, Flat artwork favours common colours within each group, and Photographs prioritises tonal fidelity.',
    'Vivid colours favours small, connected colour accents, which can reduce overall colour fidelity.',
+   'Open Advanced colour settings in Vivid colours to adjust small accent protection and suppress isolated colour noise. Select Apply colouring to run a new detection.',
+   'Projects remember both applied and pending choices. Reset defaults selects Normal protection and enables noise suppression while keeping the current preview.',
    'Automatic colour count, exact colours within the limit and shade selection inside rounded or transparency outlines work as in v1.2.'
   ]
  },

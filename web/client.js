@@ -381,7 +381,30 @@ $('addColor').onclick=()=>{
  setAppliedPreset('');paletteRows();paletteOnly();
 };
 $('count').onchange=()=>filamentUI.sync();
+const defaultVividOptions={rareStrength:8,noiseGuard:true};
+let appliedDetectionMode='balanced', appliedDetectionOptions={...defaultVividOptions};
+
+function vividOptions(){
+ return {rareStrength:Number($('rareStrength').value),noiseGuard:$('noiseGuard').checked};
+}
+function showVividOptions(options){
+ $('rareStrength').value=String(options.rareStrength);
+ $('noiseGuard').checked=options.noiseGuard;
+ renderDetectionHelp();
+}
+function renderVividStatus(){
+ const vivid=$('detectionMode').value==='vivid';
+ $('vividOptions').hidden=!vivid;
+ const options=vividOptions();
+ const pending=options.rareStrength!==appliedDetectionOptions.rareStrength||
+  options.noiseGuard!==appliedDetectionOptions.noiseGuard;
+ $('vividPending').hidden=!vivid||!pending;
+}
+$('rareStrength').onchange=$('noiseGuard').onchange=renderVividStatus;
+$('resetVivid').onclick=()=>showVividOptions(defaultVividOptions);
+
 function renderDetectionHelp(){
+ renderVividStatus();
  showMessage('detectionHelp',$('detectionMode').selectedOptions[0].dataset.hint);
 }
 $('detectionMode').onchange=renderDetectionHelp;
@@ -394,7 +417,8 @@ async function detectPalette(requested,{reset=false}={}){
  const sourceId=state.source.id, revision=state.rev, pending={};
  state.detecting=pending;busy(true,'detecting');syncControls();
  try{
-  const result=await api('palette',{sourceId,crop:state.source.crop,count,mode,shape:currentSettings()});
+  const detectionOptions=vividOptions();
+  const result=await api('palette',{sourceId,crop:state.source.crop,count,mode,detectionOptions,shape:currentSettings()});
   if(state.closing||sourceId!==state.source?.id||state.detecting!==pending)return;
   if(revision!==state.rev||(!reset&&requested!==$('count').value)){setColorCount(state.activeCount||'auto');return}
   if(reset){
@@ -404,6 +428,9 @@ async function detectPalette(requested,{reset=false}={}){
    renderDetectionHelp();
    filamentUI.setMode('auto');
   }
+  appliedDetectionMode=mode;
+  if(mode==='vivid')appliedDetectionOptions=detectionOptions;
+  renderVividStatus();
   setColorCount(requested);setAppliedPreset('');
   rowsFromPalette(result.palette,locked.map(activateRow),count??Math.max(result.palette.length,locked.length));
   markDirty();
@@ -803,8 +830,9 @@ async function cropPalette(crop,settings){
  // Automatic detection may only replace generated colours, never user assignments.
  if(!state.autoPalette||state.filamentBaseline||state.rows.some(r=>r.filament))return state.rows;
  const count=state.activeCount==='auto'?null:Number(state.activeCount);
- const mode=$('detectionMode').value;
- const {palette}=await api('palette',{sourceId:state.source.id,crop,count,mode,shape:settings});
+ // Crops and outline changes must never consume the pending controls.
+ const mode=appliedDetectionMode;
+ const {palette}=await api('palette',{sourceId:state.source.id,crop,count,mode,detectionOptions:appliedDetectionOptions,shape:settings});
  const keep=state.rows.filter(row=>row.locked||
   (state.backPinned&&row.target===settings.backColor)||
   (settings.frameWidth>0&&row.target===settings.frameColor)||
@@ -869,7 +897,9 @@ function restoreProject({source,project,preview}){
  state.paletteDistance=settings.paletteDistance;state.filamentBaseline=project.filamentBaseline||null;
  const filamentView=project.filamentView;
  $('detectionMode').value=view.detectionMode||'balanced';
- renderDetectionHelp();
+ appliedDetectionMode=view.appliedDetectionMode||$('detectionMode').value;
+ appliedDetectionOptions={...defaultVividOptions,...view.appliedDetectionOptions};
+ showVividOptions({...defaultVividOptions,...view.detectionOptions});
  filamentUI.setMode(filamentView?.mode||'auto');
  $('preserveRegions').checked=view.preserveRegions??true;
  state.preview=preview;state.mode=view.mode;state.zoom=view.zoom;state.verified=false;state.dirty=false;
@@ -906,11 +936,12 @@ async function loadSource(request,demo=false,project=false){
    ...corners.settings(Number(size.width),Number(size.height))};
   if(shape.outlineType==='alpha'&&!result.hasAlpha)shape.outlineType='rectangle';
   const {palette}=shape.outlineType==='alpha'||shape.outlineType==='rounded'&&shape.cornerRadii.some(Boolean)||(mode!=='balanced'&&$('filamentMode').value==='auto')?
-   await api('palette',{sourceId:result.id,mode,shape}):result;
+   await api('palette',{sourceId:result.id,mode,detectionOptions:appliedDetectionOptions,shape}):result;
   if(state.closing)return;
   resetSelection();clearPixelDraft();
   state.backPinned=false;
   restoreFlips();
+  appliedDetectionMode=$('filamentMode').value==='auto'?mode:'balanced';
   state.source={...result,demo,crop:null};state.preview=null;state.verified=false;state.mode='processed';state.zoom=1;state.edits=[];
   $('paintControls').hidden=true;$('paintToggle').setAttribute('aria-expanded','false');
   $('paintMode').value='region';
@@ -1149,6 +1180,7 @@ function projectState(){
  filamentBaseline:state.filamentBaseline,filamentView:{mode:$('filamentMode').value,setId:$('filamentSet').value,limit:Number(count)||9},view:{
   demo:state.source.demo,autoPalette:state.autoPalette,backPinned:state.backPinned,mode:state.mode,zoom:state.zoom,lockAspect:$('lockAspect').checked,
   autoIsland:$('autoIsland').checked,count,appliedCount:state.activeCount||'auto',detectionMode:$('detectionMode').value,preserveRegions:$('preserveRegions').checked,
+  detectionOptions:vividOptions(),appliedDetectionMode,appliedDetectionOptions,
   preset:preset.startsWith('custom:')?'':preset,
   detailPreset:$('detailPreset').value,paintOpen:!$('paintControls').hidden,
   paintMode:$('paintMode').value,paintTarget:$('paintTarget').value

@@ -153,7 +153,10 @@ class ProjectTests(unittest.TestCase):
         self.assertNotEqual(baseline["image"], edited["image"])
         project = {
             "settings": self.settings, "palette": self.rows, "edits": history,
-            "view": dict(self.view, detectionMode="vivid", preserveRegions=False),
+            "view": dict(self.view, detectionMode="vivid", preserveRegions=False,
+                         detectionOptions={"rareStrength": 0, "noiseGuard": False},
+                         appliedDetectionMode="vivid",
+                         appliedDetectionOptions={"rareStrength": 12, "noiseGuard": True}),
         }
         saved = self.session.request("save-project", {"sourceId": self.source["id"], "project": project})
         with zipfile.ZipFile(io.BytesIO(saved.data)) as archive:
@@ -247,6 +250,17 @@ class ProjectTests(unittest.TestCase):
         after = fresh.request("export", {"previewId": restored["preview"]["id"], "format": "3mf"}).data
         with zipfile.ZipFile(io.BytesIO(before)) as a, zipfile.ZipFile(io.BytesIO(after)) as b:
             self.assertEqual(a.read("3D/3dmodel.model"), b.read("3D/3dmodel.model"))
+
+    def test_detection_preferences_are_validated_without_replacing_saved_colours(self):
+        from project import checked_view
+        for key in ("detectionOptions", "appliedDetectionOptions"):
+            for bad in (None, [], {"rareStrength": False}, {"rareStrength": 6}, {"noiseGuard": 1}, {"unknown": 4}):
+                with self.subTest(key=key, bad=bad), self.assertRaises(UserError):
+                    checked_view({key: bad})
+        with self.assertRaises(UserError):
+            checked_view({"appliedDetectionMode": "invalid"})
+        self.assertEqual(checked_view(dict(detectionOptions={"rareStrength": 4}))["detectionOptions"],
+                         dict(rareStrength=4, noiseGuard=True))
 
     def test_old_project_version_still_opens(self):
         project = {

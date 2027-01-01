@@ -71,6 +71,48 @@ class DetectionTests(unittest.TestCase):
             self.assertNotIn("#0044EE", palette.detect(image, 5, mode))
         self.assertIn("#E22222", palette.detect(image, 5, "vivid"))
 
+    def test_vivid_options_and_bad_payloads(self):
+        image = Image.fromarray(np.random.default_rng(16).integers(0, 256, (40, 50, 3), dtype=np.uint8))
+        session = ConversionSession()
+        source = session.upload(palette.png_bytes(image), "accents.png")
+        query = dict(sourceId=source["id"], mode="vivid", count=4)
+        default = session.request("palette", query)
+        for obj in ({}, {"noiseGuard": True}, {"rareStrength": 8},
+                    {"rareStrength": 8, "noiseGuard": True}):
+            self.assertEqual(default, session.request("palette", dict(query, detectionOptions=obj)))
+        for strength in (0, 4, 8, 12):
+            for guard in (True, False):
+                options = dict(rareStrength=strength, noiseGuard=guard)
+                result = session.request("palette", dict(query, detectionOptions=options))
+                self.assertEqual(result["palette"], palette.detect(image, 4, "vivid", detection_options=options))
+        for bad in [None, [], 0, "4", {"rareStrength": True}, {"rareStrength": 8.0},
+                    {"rareStrength": -4}, {"rareStrength": 2}, {"rareStrength": "8"},
+                    {"noiseGuard": 0}, {"noiseGuard": None}, {"noiseGuard": "true"}, {"extra": 1}]:
+            with self.subTest(bad=bad), self.assertRaises(UserError) as error:
+                session.request("palette", dict(query, detectionOptions=bad))
+            self.assertEqual(error.exception.key, "invalidDetectionOptions")
+
+    def test_vivid_controls_leave_other_modes_and_shortcuts_unchanged(self):
+        image = Image.fromarray(np.random.default_rng(7).integers(0, 256, (26, 33, 3), dtype=np.uint8))
+        options = dict(rareStrength=0, noiseGuard=False)
+        for mode in ("balanced", "photo", "graphic"):
+            self.assertEqual(palette.detect(image, 5, mode),
+                             palette.detect(image, 5, mode, detection_options=options))
+        flat = Image.new("RGB", (20, 20), "white")
+        flat.putpixel((0, 0), (0, 0, 255))
+        self.assertEqual(palette.detect(flat, 5, "vivid", detection_options=options), ["#FFFFFF", "#0000FF"])
+
+    def test_vivid_skips_spatial_options_in_outlines(self):
+        image = Image.fromarray(np.random.default_rng(515).integers(0, 256, (40, 40, 3), dtype=np.uint8))
+        settings = palette.settings_checked(dict(width=40, height=40, outlineType="rounded",
+                                                 cornerRadii=[7]*4, frameWidth=1))
+        boundary = footprint(settings, image)
+        self.assertIsNotNone(boundary)
+        kwargs = dict(outline=boundary, inset=1)
+        original = palette.detect(image, 5, "vivid", **kwargs)
+        for values in (dict(rareStrength=0, noiseGuard=False), dict(rareStrength=12)):
+            self.assertEqual(original, palette.detect(image, 5, "vivid", detection_options=values, **kwargs))
+
     def test_invalid_queries(self):
         image = Image.new("RGB", (1, 1))
         for value in (0, 1, 10, "5", 2.5, True):

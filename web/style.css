@@ -11,6 +11,11 @@
 .panel .back-color{grid-template-columns:15px minmax(0,1fr) auto}
 .frame-fields select{display:block;width:100%;margin-top:5px;height:35px}
 #detectionHelp{margin-top:7px}
+#vividOptions{margin-top:8px}
+#vividOptions[open]>:last-child{margin-bottom:0}
+#vividOptions .check{align-items:flex-start}
+#vividOptions .check span{min-width:0;overflow-wrap:anywhere}
+#vividPending{color:var(--accent);margin-top:7px}
 #filamentBudget{margin-top:8px;font-variant-numeric:tabular-nums}
 .toast{pointer-events:none}
 .filament-panel,.filament-panel details{border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0}

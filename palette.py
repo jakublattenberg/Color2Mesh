@@ -15,6 +15,19 @@ HEX=re.compile(r'^#[a-fA-F0-9]{6}$')
 MAX_PIXELS=40_000_000
 IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "BMP", "TIFF")
 DETECTION_MODES = ("balanced", "graphic", "photo", "vivid")
+DEFAULT_RARE_STRENGTH = 8
+
+
+def checked_detection_options(options):
+    """Normalise the only two controls supported by Vivid. Reject coerced JSON types."""
+    if not isinstance(options, dict) or options.keys() - {"rareStrength", "noiseGuard"}:
+        raise UserError("invalidDetectionOptions")
+    strength = options.get("rareStrength", DEFAULT_RARE_STRENGTH)
+    guard = options.get("noiseGuard", True)
+    if type(strength) is not int or strength not in (0, 4, 8, 12) or type(guard) is not bool:
+        raise UserError("invalidDetectionOptions")
+    return {"rareStrength": strength, "noiseGuard": guard}
+
 Image.MAX_IMAGE_PIXELS=MAX_PIXELS
 def valid_color(x):
     if not isinstance(x,str) or not HEX.fullmatch(x):raise UserError("invalidColor")
@@ -280,7 +293,7 @@ def _artwork_palette(histogram, shades, allowed):
     return [colour for _, colour in sorted(choices, key=lambda pair: -pair[0])]
 
 
-def _k10(histogram, count, mode):
+def _k10(histogram, count, mode, options):
     guard, rare = histogram.spatial_weights()
     allowed = guard >= 1
     if not allowed.any():
@@ -298,7 +311,10 @@ def _k10(histogram, count, mode):
     centres = histogram.centres
     if mode == "vivid":
         chroma = np.linalg.norm(centres[:, 1:], axis=1)
-        weights = histogram.weights * (1 + np.minimum(chroma / 40, 2) ** 2) * (1 + 8 * rare) * guard
+        # Turning off rare accents leaves chroma weighting and noise protection independent.
+        if not options["noiseGuard"]:
+            guard = np.ones_like(guard)
+        weights = histogram.weights * (1 + np.minimum(chroma / 40, 2) ** 2) * (1 + options["rareStrength"] * rare) * guard
         selected = _cluster(centres, representatives, weights, count)
     else:
         weights = histogram.weights * guard
@@ -323,11 +339,12 @@ def _k10(histogram, count, mode):
     return [hex_color(source[selected[i]]) for i in order]
 
 
-def detect(im, n=None, mode="balanced", *, outline=None, inset=0):
+def detect(im, n=None, mode="balanced", *, outline=None, inset=0, detection_options=None):
     if n is not None and (type(n) is not int or not 2 <= n <= 9):
         raise UserError("detectRange")
     if mode not in DETECTION_MODES:
         raise UserError("invalidDetectionMode")
+    options = checked_detection_options({} if detection_options is None else detection_options)
     # Read exact flat colours first; only use adaptive palette when genuinely needed.
     if hasattr(outline, "artwork"):
         im=outline.artwork(im)
@@ -351,7 +368,7 @@ def detect(im, n=None, mode="balanced", *, outline=None, inset=0):
         return _legacy_palette(histogram, n, mode)
     if n is None:
         n = len(_legacy_palette(histogram, None, mode))
-    return _k10(histogram, n, mode)
+    return _k10(histogram, n, mode, options)
 
 def closest(rgb,palette,distance=None):
     a=lab(rgb);p=lab([rgb_tuple(c) for c in palette])

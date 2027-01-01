@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.26.0 · v1.3-dev — Color Processing 2.0 · Stage B
+
+- Add four small accent protection levels and an independent noise guard to Vivid colours. Reset restores Normal (8) and guard on. Only an explicit Apply colouring commits the changes.
+- Validate optional detectionOptions in the shared palette API and project view. Store pending and applied choices separately so a preview refresh, crop or project load cannot apply pending changes. Retain format 8 and the saved palette, locks and manual history.
+- Add a read-only `--vivid` check for the 60 parameter references and a comparison with the Stage A defaults.
+
 ## 1.25.0 · v1.3-dev — Color Processing 2.0 · Stage A
 
 - Integrate the K10 detector in the shared Python core for automatic colour selection. Reuse a single histogram for Auto and shade selection. Keep the v1.2 masked path for rounded and alpha outlines and preserve exact colours within the limit.

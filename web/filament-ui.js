@@ -259,6 +259,7 @@ const filamentUI = (() => {
   const automatic = $('filamentMode').value === 'auto';
   $('detectionOptions').hidden = !automatic;
   $('detectionMode').disabled = !!busy;
+  for (const id of ['rareStrength','noiseGuard','resetVivid']) $(id).disabled = !!busy;
   const {records, maxColors, matched, matchSlots} = assignmentOptions();
   const available = records.size > 0;
   const count = targetColorCount();

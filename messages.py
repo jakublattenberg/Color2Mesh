@@ -21,6 +21,7 @@ ERRORS = {
     "expired": "Obrázek nebo náhled už není dostupný. Vytvořte nový náhled.",
     "detectRange": "Počet barev musí být 2–9.",
     "invalidDetectionMode": "Neplatná metoda detekce barev.",
+    "invalidDetectionOptions": "Neplatné pokročilé nastavení barev.",
     "invalidColor": "Neplatná barva HEX.",
     "invalidFilamentData": "Neplatná data filamentů.",
     "filamentShortage": "Je potřeba {0} různých odstínů. K dispozici je {1}.",

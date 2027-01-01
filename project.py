@@ -5,7 +5,7 @@ import zipfile
 import zlib
 
 from messages import UserError
-from palette import DETECTION_MODES, checked_region_edit, settings_checked, valid_color
+from palette import DETECTION_MODES, checked_detection_options, checked_region_edit, settings_checked, valid_color
 
 MAX_UPLOAD = 35 * 1024 * 1024
 MAX_MANIFEST = 1024 * 1024
@@ -114,6 +114,17 @@ def checked_view(view):
         if mode not in DETECTION_MODES:
             raise UserError("invalidProject")
         result["detectionMode"] = mode
+    # Optional view preferences do not change the stored palette or the raster format.
+    if "appliedDetectionMode" in view:
+        if view["appliedDetectionMode"] not in DETECTION_MODES:
+            raise UserError("invalidProject")
+        result["appliedDetectionMode"] = view["appliedDetectionMode"]
+    for field in ("detectionOptions", "appliedDetectionOptions"):
+        if field in view:
+            try:
+                result[field] = checked_detection_options(view[field])
+            except UserError as exc:
+                raise UserError("invalidProject") from exc
     if "preserveRegions" in view:
         if not isinstance(view["preserveRegions"], bool):
             raise UserError("invalidProject")

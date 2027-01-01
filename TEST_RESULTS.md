@@ -1,5 +1,12 @@
 # Výsledky ověření Color2Mesh
 
+## v1.3-dev – Color Processing 2.0 · etapa B · interní sestavení 1.26.0
+
+- **Referenční porovnání:** `tests/verify_k10.py --vivid` ověřil 60 konfigurací na čtyřech vstupech při 4, 5 a 8 barvách. Ve všech případech souhlasilo pořadí HEX i dekódovaný náhled. Při místním kódování PNG se lišily binární otisky proti externí sadě. Všech 12 výchozích kombinací (8, zapnuto) mělo stejné palety a bajtově shodné místně generované PNG s volbami i bez nich. Odpovídající externí reference etap A a B mají shodné SHA-256.
+- **Chrome:** ověřeny volby, reset, klávesnice, čekající změny, ruční použití a zachování náhledu. Lokální aplikace vrátila pět očekávaných palet pro pět barev na snímku s izolovaným šumem. Ořez použil naposledy potvrzené nastavení, uložený projekt po otevření zachoval ruční odstín a uzamčený filament.
+- **Statický web:** po odpojení prohlížeče od sítě a novém načtení proběhla detekce ve workeru, obnovení projektu s ručním přebarvením a exporty PNG i 3MF. Automatizovaná kontrola rozměrů ovládacích prvků zahrnula motivy, oba jazyky a šířky 320, 375 a 1440 px. Fyzický telefon nebyl součástí ověření.
+- Výsledky etapy A jsou uvedené níže. Samostatnou řadu parametrů lze ověřit bez opakování základního benchmarku.
+
 ## v1.3-dev – Color Processing 2.0 · etapa A · interní sestavení 1.25.0
 
 - **Regrese:** 75 testů prošlo. Ukázkový JPEG má při automatice sedm ploch. Test kontroluje všech sedm i při volbě devíti odstínů a v režimu Plochá grafika, kde K10 vybírá jiné reprezentanty. Prošla kontrola syntaxe upravených skriptů, workeru a offline mezipaměti.

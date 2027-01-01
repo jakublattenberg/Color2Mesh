@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.25.0` · Project format 8
+**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.26.0` · Project format 8
 
 [Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -162,6 +162,16 @@ With **Automatically** as the colour source, select a detection method and choos
 - **Photographs** prioritises tonal fidelity in shadows, highlights and gradients.
 - **Vivid colours** favours small, connected accents of saturated colour. The overall image may be less faithful to the original.
 
+### Advanced colour settings
+
+Choose **Automatic** as the colour source and **Vivid colours** as the detection method. Expand **Advanced colour settings** below the method.
+
+- **Small colour accent protection** gives small, connected colours a better chance of getting a palette slot. Choose **Off** (0), **Low** (4), **Normal** (8, default) or **High** (12). Off keeps saturation weighting. Stronger protection can displace a more common shade and cannot guarantee a printable feature.
+- **Suppress isolated colour noise** is on by default. It reduces the influence of scattered pixels on shade selection. Turn it off to compare the result if a small accent disappears. It does not remove pixels or change the minimum printable size.
+- **Reset defaults** selects Normal and turns suppression on. The preview and manual changes stay in place until you choose **Apply colouring** for a new detection. Save a copy first if you want to keep both versions.
+
+The pending notice distinguishes your selection from the settings used for the last detection. Projects store both in optional format 8 view fields. Opening an older project restores the saved palette and uses Normal with suppression on for a future Vivid detection. Crops and outline updates use the last applied settings. Exact-colour and masked detection retain their previous rules. Filament matching uses its own colour source.
+
 In v1.3-dev, K10 selects shades from the active crop. **Automatic** uses the same colour count decision as v1.2. When the sample contains up to nine distinct colours within your limit, all of them are kept, including isolated pixels. Similar shades can share a group, so the palette can contain fewer colours than requested. Rounded corners and transparency outlines use the previous detection method inside the model boundary.
 
 Changing the method alone leaves your palette and edits in place. Save a copy before applying a new reduction. Opening a project restores its saved colours and edits. The new detection can take longer, particularly in the web version.
@@ -184,7 +194,7 @@ Set **Frame (mm)** and select **Frame colour** from the image palette in **Model
 
 ## Development and testing
 
-To compare the production detector with the external K10 reference, use `python -B tests/verify_k10.py <bundle-root>` in the project environment. Add `--prior` to check the earlier palette set. The verifier reads local fixtures and reports palette order, automatic counts, PNG hashes and decoded pixels. Use `--strict-png` to require byte-identical PNGs in the reference environment. Keep the bundle outside the repository.
+To compare the production detector with the external K10 reference, use `python -B tests/verify_k10.py <bundle-root>` in the project environment. Add `--prior` to check the earlier palette set. The verifier reads local fixtures and reports palette order, automatic counts, PNG hashes and decoded pixels. Use `--strict-png` to require byte-identical PNGs in the reference environment. Keep the bundle outside the repository. Use `--vivid` for the 60 Stage B configurations and the 12 default comparisons against Stage A.
 
 | Path | Purpose |
 | --- | --- |
@@ -234,7 +244,7 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 
 - **v1.1 · Image Editing & Geometry** — previous release.
 - **v1.2 · User Interface & Workflow** — stable.
-- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection.
+- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection. Stage B adds advanced Vivid controls.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.
 
