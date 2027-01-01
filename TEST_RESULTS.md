@@ -1,5 +1,25 @@
 # Výsledky ověření Color2Mesh
 
+## v1.3-dev – Color Processing 2.0 · etapa C2 · interní sestavení 1.28.0
+
+### Místní integrace na Windows
+
+- **Zdroj:** kontrola `git apply --check` proti čistému sestavení 1.27.0 na `develop/v1.3` prošla. Patch aplikován bez změny algoritmu. Shodné označení `v1.3-dev` a interní číslo 1.28.0 v převodním jádru, HTML a offline cache.
+- **Cíleně:** prošlo 41/41 testů (8 priorit, 15 K10, 12 projektů, 6 statického webu). Kontrola syntaxe všech čtyř změněných skriptů webu a `offline.js` prošla. Úplnou linuxovou regresi a referenční výpočty jsem podle zadání neopakoval.
+- **Chrome a lokální server:** automatizované ovládání přes DevTools podle scénáře `ui_check.cjs` s dodaným syntetickým PNG. Kliknutí na zdroj během výběru potlačilo otevření systémové volby barvy. Vzorek uprostřed originálu dal `#E02538` a uzamkl řádek. Prošly Esc, opětovné stisknutí tlačítka, obě osy překlopení, ořez, odmítnutí průhledného pixelu a převod s obrysem podle průhlednosti.
+- **Paleta a projekt:** vyzkoušeno 2, 5, 6, 8, 9 barev i Auto, obousměrná synchronizace zámků s katalogem, zachování vlastního názvu a odlišného cílového filamentu, odmítnutí tří zámků při limitu dvou, aktivace ručního řádku až po potvrzení, reset a obnova projektu formátu 8. Při nahrazení zdrojové barvy se změnil výchozí odstín v historii přebarvení, ale cíl, místo zásahu i možnost vrátit úpravu zůstaly zachované i po znovuotevření.
+- **Rozhraní:** v Chromu ověřeny české i anglické popisky, obě témata a šířky 320, 375 a 1440 CSS px. Ovládací prvky palety se nepřekrývaly a panel nepřetékal. Mobilní šířky byly emulované.
+- **Statický web v Chromu:** na místním serveru v podadresáři aplikace proběhla aktualizace 1.27.0 → 1.28.0. Po načtení knihoven jsem odpojil síť v Chromu a znovu načetl stránku. Worker Pyodide offline načetl průhledný PNG, po výběru červené barvy obnovil náhled s prioritou, uložil a otevřel projekt se zámkem a potvrdil novou detekci s obrysem z průhlednosti.
+- **Portréty:** vizuální kontrola vložených náhledů v dodaném HTML pro Fotografie při pěti barvách. Dvě priority u průhledného portrétu zachovaly červené rty i odstín pleti, u cyklistky světlé zuby i odstín pleti. CSV dokládá použité palety. Zdrojové WEBP nebyly v sadě, takže jde o kontrolu dodaných výstupů, nikoli nový převod portrétů.
+- **Rozsah:** bez živého importu do sliceru či EasyPrint a bez fyzického tisku. Podklady zůstaly mimo repozitář.
+
+### Dodané výsledky kandidáta (Linux)
+
+- **Regrese:** 92/92 testů v pracovní kopii sestavení 1.27.0 (Linux, NumPy 2.3.5, SciPy 1.17.0, Pillow 13.0.0, Shapely 2.2.0). Kontrola syntaxe upravených JS prošla. Otestované nativní HTTP a nativní JSON adaptér workeru vracely shodné palety v 8/8 kombinacích režimů a obrysů. Nejde o reálný Pyodide.
+- **Bez priorit:** 504/504 referenčních palet etapy A a 60/60 konfigurací etapy B beze změny včetně pořadí HEX. Neověřovány znovu všechny referenční PNG. Poslední ochranná podmínka se používá pouze při prioritních řádcích.
+- **S prioritami:** na třech portrétech 36 kombinací s jednou prioritou, 18 se dvěma a 18 s původním vložením a ořezáním palety. Finální palety ověřeny proti produkčnímu detect, změněné náhledy znovu vytvořeny skutečným process. U 18 porovnání Fotografie/Výrazné barvy se 13 zlepšilo a 5 bylo shodných podle příslušného globálního váženého kritéria; to nezaručuje zlepšení každého detailu. U průhledného portrétu, Fotografie, 5 barev, dvě priority (rty a pleť) je shoda červeného odstínu rtů 91,6 %, oproti 0 % bez priorit. U cyklistky při pěti barvách a dvou prioritách ΔE₀₀ výřezu zubů 13,488 → 4,966. Rozlišení 0,4 mm/pixel, výška 200 mm, bez změny cílových filamentů. Vybraná místa jsou ruční ROI, nikoli segmentace obličeje.
+- **Omezení původního ověření podkladů:** spustitelný Chromium v prostředí chyběl; skutečné klikání na kapátko, responzivní rozložení, práce s projektem přes UI, Pyodide a offline cache musí být ověřeny po integraci. Připraven test Playwright. Slicer, EasyPrint ani tisk nebyly ověřeny. Stav priorit používá dosavadní zámky formátu 8. Silné akcenty bez manuálního zásahu patří do C3.
+
 ## v1.3-dev – Color Processing 2.0 · etapa C1 · interní sestavení 1.27.0
 
 ### Dodané výsledky kandidáta (Linux)

@@ -513,9 +513,9 @@ const filamentUI = (() => {
    checkbox.type = 'checkbox';
    checkbox.checked = !!row.locked;
    checkbox.onchange = () => {
-    if (working) {checkbox.checked=!!row.locked;return}
+    if (working || state.loading || state.detecting || state.painting || state.exporting) {checkbox.checked=!!row.locked;return}
     row.locked=checkbox.checked;
-    if (row.manual) paletteRows();
+    paletteRows();
    };
    lock.append(checkbox, ' ' + t('filamentLock'));
    const select = document.createElement('select');

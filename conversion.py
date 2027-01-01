@@ -19,7 +19,7 @@ from footprint import footprint
 from masks import usable_alpha
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.27.0"
+VERSION = "1.28.0"
 PUBLIC_VERSION = "v1.3-dev"
 SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
 
@@ -173,11 +173,14 @@ class ConversionSession:
             options = obj.get("detectionOptions", {})
             if not isinstance(options, dict):
                 raise UserError("invalidDetectionOptions")
+            fixed_rows = obj.get("fixedRows", [])
+            if not isinstance(fixed_rows, list):
+                raise UserError("invalidPriorityRows")
             settings = settings_checked(obj.get("shape", {}))
             image = source.raster(obj.get("crop"), settings)
             outline = footprint(settings,image)
             return {"palette": detect(image,count,obj.get("mode", "balanced"), detection_options=options,
-                                      outline=outline, inset=settings.get("frameWidth", 0))}
+                                      outline=outline, inset=settings.get("frameWidth", 0), fixed_rows=fixed_rows)}
         if operation == "preview":
             return self.preview(cached(self.sources, obj.get("sourceId")), obj)
         if operation == "filaments":

@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.27.0` · Project format 8
+**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.28.0` · Project format 8
 
 [Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -178,6 +178,10 @@ Changing the method alone leaves your palette and edits in place. Save a copy be
 
 The project saves the selected method. **Restore automatic colouring** returns to **Balanced**. Manufacturer and library sources use their selected filament colours.
 
+### Priority colours
+
+A lock next to a row keeps its source shade, filament and name. With the automatic colour source, **Apply colouring** reserves those rows within the selected colour count and optimises only the remaining source shades. To sample an important shade, select **Pick priority colour**, click the source swatch of a row to replace, then click the visible original image. The source shade is sampled from the displayed original preview. If the filament still matches the source and has no assigned catalogue entry, both swatches change; otherwise the assigned filament stays unchanged. The row is locked and the preview updates; **Apply colouring** runs the full constrained detection. Cancel with Esc or the same button. A locked manual colour is activated only by an explicit new reduction. If you request fewer colours than locked rows, unlock an unwanted row first. Project format 8 already stores locks. Priorities do not guarantee that every detail prints; assigning a priority takes a slot from other colours.
+
 ## Work with real filaments
 
 1. At the top of settings, choose **Automatically**, **From manufacturers**, or **From my palette**, and set the colour count. The last option accepts your filament library, a named set or a saved colour palette. Manufacturer filters narrow the material and product-line choices, and material selections narrow the product-line choices again. An empty filter includes all available values.
@@ -244,7 +248,7 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 
 - **v1.1 · Image Editing & Geometry** — previous release.
 - **v1.2 · User Interface & Workflow** — stable.
-- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection. Stage B adds advanced Vivid controls. Stage C1 extends K10 to rounded and transparency-based outlines.
+- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection. Stage B adds advanced Vivid controls. Stage C1 extends K10 to rounded and transparency-based outlines. Stage C2 adds constrained detection with priority colours.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.
 

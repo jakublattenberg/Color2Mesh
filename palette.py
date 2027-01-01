@@ -363,12 +363,167 @@ def _k10(histogram, count, mode, options):
     return [hex_color(source[selected[i]]) for i in order]
 
 
-def detect(im, n=None, mode="balanced", *, outline=None, inset=0, detection_options=None):
+
+def checked_priority_rows(rows):
+    """API rows reserve a slot; null source is geometry-only, never an anchor."""
+    if not isinstance(rows, list) or len(rows) > 9:
+        raise UserError("invalidPriorityRows")
+    fixed = []
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"source", "target"}:
+            raise UserError("invalidPriorityRows")
+        try:
+            source = None if row["source"] is None else valid_color(row["source"])
+            target = valid_color(row["target"])
+        except UserError:
+            raise UserError("invalidPriorityRows") from None
+        fixed.append((source, target))
+    return fixed
+
+def _priority_candidates(h, forbidden, allowed):
+    rgb=h.rgb
+    packed=(rgb[:,0]<<16)|(rgb[:,1]<<8)|rgb[:,2]
+    blocked=np.isin(packed,[int(c[1:],16) for c in forbidden])
+    valid=~blocked & allowed[h.bins]
+    if not valid.any():return np.empty((0,3),np.uint8)
+    delta=np.sum((h.perceptual-h.centres[h.bins])**2,axis=1)
+    available=np.flatnonzero(valid)
+    order=available[np.lexsort((available,delta[available],h.bins[available]))]
+    _,first=np.unique(h.bins[order],return_index=True)
+    return rgb[order[first]]
+
+def _best_priority_slot(centres,candidates,weights,residual,unavailable,cache=None):
+    # Bound temporary matrix size in the browser; tie break by candidate ordering.
+    best=-1;loss=np.inf
+    for start in range(0,len(candidates),128):
+        end=min(start+128,len(candidates))
+        ds=cache[:,start:end] if cache is not None else _distances(centres,candidates[start:end])
+        values=np.sum(weights[:,None]*np.minimum(ds,residual[:,None]),axis=0)
+        values[np.asarray(unavailable[start:end],bool)]=np.inf
+        index=int(values.argmin())
+        if values[index]<loss:
+            best=start+index;loss=values[index]
+    return best,float(loss)
+
+def _constrained_palette(h, n, mode, opts, fixed, forbidden, total_count):
+    """Select free source shades against immutable Lab anchors.
+
+    Fixed rows spend slots before optimization. Greedy residual reduction and
+    two coordinate sweeps optimize the remaining weighted Lab error; Photo
+    refines using weighted CIEDE2000 and Graphic picks actual common RGB.
+    This path is used only when a caller provides reserved/priority rows.
+    """
+    guard,rare=h.spatial_weights()
+    allowed=guard>=1
+    if not allowed.any():allowed[:]=True
+    weights=h.weights*guard
+    if mode=='vivid':
+        if not opts['noiseGuard']:guard=np.ones_like(guard)
+        chroma=np.linalg.norm(h.centres[:,1:],axis=1)
+        weights=h.weights*(1+np.minimum(chroma/40,2)**2)*(1+opts['rareStrength']*rare)*guard
+        allowed=np.ones_like(allowed)
+    rgb=_priority_candidates(h,forbidden,allowed)
+    # A rare bin may be the only available source after locks. Use it if all
+    # allowed candidates were blocked; don't add arbitrary non-source colours.
+    if not len(rgb):rgb=_priority_candidates(h,forbidden,np.ones_like(allowed))
+    if not len(rgb) or not n:return []
+    candidates=lab(rgb);fixed_lab=lab([rgb_tuple(c) for c in fixed]) if fixed else np.empty((0,3),np.float32)
+    centres=h.centres
+    cache=_distances(centres,candidates) if len(centres)*len(candidates)<=1_500_000 else None
+    base=_distances(centres,fixed_lab).min(axis=1) if len(fixed_lab) else np.full(len(centres),np.inf)
+    selected=[];used=np.zeros(len(rgb),bool);res=base.copy()
+    for _ in range(min(n,len(rgb))):
+        i,_=_best_priority_slot(centres,candidates,weights,res,used,cache)
+        if i<0:break
+        selected.append(i);used[i]=True
+        res=np.minimum(res,np.sum((centres-candidates[i])**2,axis=1))
+    # Reoptimise free slots holding all priority shades and the other free
+    # slots fixed. Coordinate descent never increases the Lab objective.
+    for _ in range(2):
+        changed=False
+        for j,i in enumerate(selected):
+            others=selected[:j]+selected[j+1:]
+            res=np.minimum(base,_distances(centres,candidates[others]).min(axis=1)) if others else base
+            current=float(np.sum(weights*np.minimum(res,np.sum((centres-candidates[i])**2,axis=1))))
+            used[i]=False
+            trial,loss=_best_priority_slot(centres,candidates,weights,res,used,cache)
+            if trial>=0 and loss<current-1e-8:
+                selected[j]=trial;changed=True
+            used[selected[j]]=True
+        if not changed:break
+    if mode=='photo':
+        # Re-evaluate only plausible neighbouring representatives with the
+        # exact Photo objective while assignments still use Lab.
+        def objective(ids):
+            shades=np.concatenate([fixed_lab,candidates[ids]],axis=0)
+            labels=_distances(centres,shades).argmin(axis=1)
+            return float(np.sum(weights*ciede2000(centres,shades[labels]))),labels
+        loss,labels=objective(selected)
+        for _ in range(2):
+            changed=False
+            for j,i in enumerate(selected):
+                mask=labels==len(fixed_lab)+j
+                if not mask.any():continue
+                center=np.average(centres[mask],axis=0,weights=weights[mask])
+                near=np.argsort(np.sum((candidates-center)**2,axis=1),kind='stable')[:12]
+                for alt in near:
+                    if alt in selected:continue
+                    trial=selected.copy();trial[j]=int(alt)
+                    new,assignment=objective(trial)
+                    if new<loss-1e-8:
+                        selected,loss,labels=trial,new,assignment;changed=True;break
+            if not changed:break
+    if mode=='graphic':
+        shades=np.concatenate([fixed_lab,candidates[selected]],axis=0)
+        ds=_distances(h.perceptual,shades);labels=ds.argmin(axis=1)
+        banned=set(forbidden);output=[]
+        for j,i in enumerate(selected):
+            members=np.flatnonzero((labels==len(fixed_lab)+j)&allowed[h.bins])
+            order=members[np.lexsort((members,ds[members,len(fixed_lab)+j],-h.frequency[members]))]
+            # Do not consume any other planned representative in a tie/empty region.
+            reserved={hex_color(rgb[k]) for k in selected if k!=i}
+            c=next((hex_color(h.rgb[k]) for k in order if hex_color(h.rgb[k]) not in banned|reserved), hex_color(rgb[i]))
+            output.append(c);banned.add(c)
+        return output
+    shades=np.concatenate([fixed_lab,candidates[selected]],axis=0)
+    labels=_distances(centres,shades).argmin(axis=1)
+    population=np.bincount(labels,weights=h.weights,minlength=len(shades))[len(fixed_lab):]
+    result = [hex_color(rgb[selected[j]]) for j in np.argsort(-population,kind='stable')]
+    # Guard against a poorer local optimum than the old prepend/truncate
+    # workflow. Compare the final ordering under the selected mode's actual
+    # weighted objective, keeping the same number of free source shades.
+    previous = [colour for colour in _k10(h, total_count, mode, opts)
+                if colour not in forbidden][:n]
+    if len(previous) == len(result):
+        def final_loss(free):
+            shades = lab([rgb_tuple(colour) for colour in [*fixed, *free]])
+            distances = _distances(centres, shades)
+            if mode == "photo":
+                error = ciede2000(centres, shades[distances.argmin(axis=1)])
+            else:
+                error = distances.min(axis=1)
+            return float(np.sum(weights * error))
+        if final_loss(previous) < final_loss(result) - 1e-8:
+            return previous
+    return result
+
+
+def detect(im, n=None, mode="balanced", *, outline=None, inset=0, detection_options=None, fixed_rows=None):
     if n is not None and (type(n) is not int or not 2 <= n <= 9):
         raise UserError("detectRange")
     if mode not in DETECTION_MODES:
         raise UserError("invalidDetectionMode")
     options = checked_detection_options({} if detection_options is None else detection_options)
+    fixed = checked_priority_rows([] if fixed_rows is None else fixed_rows)
+    if n is not None and len(fixed) > n:
+        raise UserError("filamentLocks")
+    prefix = [source or target for source, target in fixed]
+    anchors = list(dict.fromkeys(source for source, _ in fixed if source is not None))
+    forbidden = set(prefix) | {target for _, target in fixed}
+    if n is not None and fixed and n == len(fixed):
+        if not anchors:
+            raise UserError("paletteRange")
+        return prefix
     # Read exact flat colours first; only use adaptive palette when genuinely needed.
     if hasattr(outline, "artwork"):
         im=outline.artwork(im)
@@ -391,12 +546,28 @@ def detect(im, n=None, mode="balanced", *, outline=None, inset=0, detection_opti
             exact_sample = sample
             visible = None
     exact=exact_sample.getcolors(10)
-    if exact is not None and 1<=len(exact)<=9 and (n is None or n>=len(exact)):
-        return [hex_color(c) for _,c in sorted(exact,reverse=True)]
+    if exact is not None and 1<=len(exact)<=9:
+        colours = [hex_color(c) for _,c in sorted(exact,reverse=True)]
+        if not fixed and (n is None or n>=len(exact)):
+            return colours
+        if fixed:
+            # Auto keeps the original count decision, plus any required
+            # slots. Exact colours survive when the combined palette fits.
+            exact_limit = n if n is not None else min(9, max(len(colours), len(fixed) + int(not anchors)))
+            remaining = [colour for colour in colours if colour not in forbidden]
+            if len(prefix)+len(remaining) <= exact_limit and (anchors or remaining):
+                return prefix + remaining
     histogram = _Histogram(sample, spatial=True, visible=visible)
     if n is None:
-        n = len(_legacy_palette(histogram, None, mode))
-    return _k10(histogram, n, mode, options)
+        n = len(exact) if fixed and exact is not None and 1<=len(exact)<=9 else len(_legacy_palette(histogram, None, mode))
+        if fixed:
+            n = min(9, max(n, len(fixed) + int(not anchors)))
+    if not fixed:
+        return _k10(histogram, n, mode, options)
+    remaining = _constrained_palette(histogram, n-len(fixed), mode, options, anchors, forbidden, n) if n>len(fixed) else []
+    if not anchors and not remaining:
+        raise UserError("paletteRange")
+    return prefix + remaining
 
 def closest(rgb,palette,distance=None):
     a=lab(rgb);p=lab([rgb_tuple(c) for c in palette])

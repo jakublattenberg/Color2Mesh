@@ -253,11 +253,98 @@ function paletteOnly(){
  }
  syncControls();
 }
+// Priority colour selection is a palette edit, not a local repaint.
+let priorityPicker=null;
+function setRowTarget(row,color){
+ const previous=row.target;
+ const used=hasReferences(previous)&&!state.rows.some(r=>r!==row&&r.target===previous);
+ row.target=cs(color);delete row.filament;
+ if(row.manual)row.source=row.target;
+ if(!uniqueTargets().includes(previous)){
+  for(const key of Object.keys(paletteColorFields))if(state[key]===previous)state[key]=row.target;
+  if(used){
+   const replace=value=>value===previous?row.target:value;
+   state.edits=mapEditColors(state.edits,replace);
+   pixelDraft=mapEditColors(pixelDraft,replace);
+  }
+ }
+ return used;
+}
+function togglePriorityLock(row){
+ if(state.dirty||state.detecting||state.loading||state.painting||state.exporting)return;
+ row.locked=!row.locked;paletteRows();syncControls();
+}
+function renderPriorityPicker(){
+ const button=$('priorityPicker'),active=!!priorityPicker;
+ button.setAttribute('aria-pressed',String(active));
+ $('priorityPickerHint').hidden=!active;
+ if(active)showMessage('priorityPickerHint',priorityPicker.row?'priorityPickImage':'priorityPickRow');
+ $('paletteRows').classList.toggle('priority-picking',active&&!priorityPicker.row);
+ $('previewImage').classList.toggle('priority-sample',active&&!!priorityPicker.row&&state.mode==='original');
+}
+function cancelPriorityPicker(){
+ if(!priorityPicker)return;
+ priorityPicker=null;renderPriorityPicker();
+}
+function canPickPriority(){
+ return !!state.source&&!!state.preview&&!state.dirty&&!state.loading&&!state.detecting&&
+        !state.painting&&!state.exporting&&!selecting&&!pixelRefreshPending()&&
+        $('filamentMode').value==='auto'&&state.rows.some(row=>!row.manual);
+}
+$('priorityPicker').onclick=()=>{
+ if(priorityPicker){cancelPriorityPicker();return}
+ if(!canPickPriority())return;
+ priorityPicker={sourceId:state.source.id,row:null};
+ renderPriorityPicker();toast('priorityPickRow');
+};
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&priorityPicker){event.preventDefault();cancelPriorityPicker()}
+});
+function choosePriorityRow(row,event){
+ if(!priorityPicker||priorityPicker.row)return;
+ event.preventDefault();
+ if(row.manual||!canPickPriority()){cancelPriorityPicker();return}
+ priorityPicker.row=row;state.mode='original';showImage();renderPriorityPicker();
+ toast('priorityPickImage');
+ if(matchMedia('(max-width:760px)').matches)$('dropArea').scrollIntoView({block:'center'});
+}
+function samplePriorityColor(event){
+ if(!priorityPicker)return false;
+ const row=priorityPicker.row,img=event.currentTarget;
+ if(!row){toast('priorityPickRow');return true}
+ if(!canPickPriority()||!state.rows.includes(row)||state.source.id!==priorityPicker.sourceId||state.mode!=='original'){
+  cancelPriorityPicker();return true;
+ }
+ if(!img.complete||!img.naturalWidth)return true;
+ const rect=img.getBoundingClientRect(),scale=Math.min(rect.width/img.naturalWidth,rect.height/img.naturalHeight);
+ const width=img.naturalWidth*scale,height=img.naturalHeight*scale;
+ const x=(event.clientX-rect.left-(rect.width-width)/2)/width;
+ const y=(event.clientY-rect.top-(rect.height-height)/2)/height;
+ if(x<0||x>=1||y<0||y>=1)return true;
+ let col=Math.min(img.naturalWidth-1,Math.floor(x*img.naturalWidth)),line=Math.min(img.naturalHeight-1,Math.floor(y*img.naturalHeight));
+ if(state.flipX)col=img.naturalWidth-1-col;
+ if(state.flipY)line=img.naturalHeight-1-line;
+ const canvas=document.createElement('canvas');canvas.width=1;canvas.height=1;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ if(!ctx)return true;
+ ctx.drawImage(img,col,line,1,1,0,0,1,1);
+ const rgba=ctx.getImageData(0,0,1,1).data;
+ const threshold=state.preview.settings.outlineType==='alpha'?Math.max(1,state.preview.settings.alphaThreshold):1;
+ if(rgba[3]<threshold){toast('priorityTransparent');return true}
+ const color='#'+Array.from(rgba.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+ const sameTarget=!row.filament&&row.target===row.source;
+ cancelPriorityPicker();row.source=color;row.locked=true;
+ if(sameTarget)setRowTarget(row,color);
+ state.autoPalette=false;setAppliedPreset('');paletteRows();state.mode='processed';showImage();markDirty();
+ toast('priorityPicked',color);
+ return true;
+}
 function paletteRows(){
  const root=$('paletteRows');root.replaceChildren();
  state.rows.forEach((row,i)=>{
   const div=document.createElement('div');div.className='palette-row';
   const src=document.createElement('input');src.type='color';src.value=row.source.toLowerCase();src.title=t('sourceColor',row.source);src.setAttribute('aria-label',t('sourceColor',i+1));
+  src.addEventListener('click',event=>choosePriorityRow(row,event));
   src.addEventListener('change',()=>{row.source=cs(src.value);filamentUI.renderMatches();markDirty()});
   const manual=document.createElement('button');
   if(row.manual){
@@ -267,23 +354,12 @@ function paletteRows(){
    manual.setAttribute('aria-label',t('useManual',rowName(row)||row.target));
    manual.onclick=()=>{
     if(state.detecting||state.loading||state.painting||state.exporting)return;
-    row.locked=!row.locked;paletteRows();
+    togglePriorityLock(row);
    };
   }
   const target=document.createElement('input');target.type='color';target.value=row.target.toLowerCase();target.title=t('filamentColor',row.target);target.setAttribute('aria-label',t('filamentColor',i+1));
   target.addEventListener('change',()=>{
-   const previous=row.target;
-   const used=hasReferences(previous)&&!state.rows.some(r=>r!==row&&r.target===previous);
-   row.target=cs(target.value);delete row.filament;
-   if(row.manual)row.source=row.target;
-   if(!uniqueTargets().includes(previous)){
-    for(const key of Object.keys(paletteColorFields))if(state[key]===previous)state[key]=row.target;
-    if(used){
-     const replace=color=>color===previous?row.target:color;
-     state.edits=mapEditColors(state.edits,replace);
-     pixelDraft=mapEditColors(pixelDraft,replace);
-    }
-   }
+   const used=setRowTarget(row,target.value);
    $('paletteCount').textContent=plural('colors',state.rows.length);
    refreshPaletteChoices();refreshPaintTargets();filamentUI.renderMatches();
    if(row.manual&&!used)paletteOnly();
@@ -291,14 +367,18 @@ function paletteRows(){
   });
   const name=document.createElement('input');name.type='text';name.value=rowName(row);name.maxLength=70;name.placeholder=t('name');name.setAttribute('aria-label',t('filamentName',i+1));
   name.addEventListener('input',()=>{row.name=name.value;refreshPaletteChoices();refreshPaintTargets();paletteOnly()});
+  const lock=document.createElement('button');lock.type='button';lock.className='priority-lock';
+  lock.append(uiIcon(row.locked?'lock':'lock-open'));lock.setAttribute('aria-pressed',String(!!row.locked));
+  lock.title=t(row.locked?'priorityUnlock':'priorityLock',i+1);lock.setAttribute('aria-label',lock.title);
+  lock.onclick=()=>togglePriorityLock(row);
   const del=document.createElement('button');del.className='remove';del.type='button';del.append(uiIcon('x'));del.title=t('removeColor',i+1);del.setAttribute('aria-label',t('removeColor',i+1));del.disabled=state.rows.length===1||!!row.locked;
   del.onclick=()=>removeRow(row);
-  div.append(row.manual?manual:src,target,name,del);root.append(div);
+  div.append(row.manual?manual:src,target,name,lock,del);root.append(div);
  });
  if(!state.rows.length){let p=document.createElement('p');p.className='placeholder';p.textContent=t('paletteEmpty');root.append(p)}
  $('paletteCount').textContent=plural('colors',state.rows.length);$('addColor').disabled=!state.source||state.rows.length>=9;$('savePalette').disabled=!state.rows.length;
  refreshPaletteChoices();refreshPaintTargets();renderDiagram();filamentUI.renderMatches();
- settingsPanel.update();
+ renderPriorityPicker();settingsPanel.update();
 }
 function resetFilamentPalette(){state.paletteDistance=null;state.filamentBaseline=null}
 function setColorCount(value){$('count').value=value;state.activeCount=value}
@@ -418,7 +498,8 @@ async function detectPalette(requested,{reset=false}={}){
  state.detecting=pending;busy(true,'detecting');syncControls();
  try{
   const detectionOptions=vividOptions();
-  const result=await api('palette',{sourceId,crop:state.source.crop,count,mode,detectionOptions,shape:currentSettings()});
+  const fixedRows=locked.map(activateRow).map(row=>({source:row.source,target:row.target}));
+  const result=await api('palette',{sourceId,crop:state.source.crop,count,mode,detectionOptions,shape:currentSettings(),fixedRows});
   if(state.closing||sourceId!==state.source?.id||state.detecting!==pending)return;
   if(revision!==state.rev||(!reset&&requested!==$('count').value)){setColorCount(state.activeCount||'auto');return}
   if(reset){
@@ -526,7 +607,7 @@ previewResizeObserver.observe($('dropArea'));
 $('zoomIn').onclick=()=>{state.zoom=Math.min(32,state.zoom*1.35);fitImage()};
 $('zoomOut').onclick=()=>{state.zoom=Math.max(.5,state.zoom/1.35);fitImage()};
 $('zoomFit').onclick=()=>{state.zoom=1;fitImage()};
-$('processedTab').onclick=()=>{state.mode='processed';showImage()};
+$('processedTab').onclick=()=>{cancelPriorityPicker();state.mode='processed';showImage()};
 $('originalTab').onclick=()=>{state.mode='original';showImage()};
 function canPaint(){
  return !$('paintControls').hidden&&state.mode==='processed'&&!!$('paintTarget').value&&
@@ -581,6 +662,7 @@ function syncPaintControls(){
  $('refresh').hidden=!$('paintControls').hidden&&!$('refreshPixels').hidden;
  $('refreshPixels').disabled=!idle;
  $('previewImage').classList.toggle('paintable',canPaint());
+ renderPriorityPicker();
  $('paintStatus').textContent=pixelRefreshPending()?t('pixelRefreshHint'):state.mode==='original'?t('switchResult')
   :merge?(count?t('selectedRegions',count):t('mergeHint')):t(pixel?'pixelHint':'clickRegion');
  const highlight=$('regionHighlight');
@@ -646,6 +728,7 @@ async function selectRegion(point){
  finally{selecting=false;if(!state.closing)syncControls()}
 }
 $('previewImage').onclick=event=>{
+ if(samplePriorityColor(event))return;
  const img=event.currentTarget;
  if(!canPaint()||!img.complete||!img.naturalWidth)return;
  const rect=img.getBoundingClientRect();
@@ -680,6 +763,9 @@ function syncControls(){
  const pending=pixelRefreshPending();
  $('crop').disabled=!available||state.loading||busyWithEdit||!!state.detecting||selecting;
  $('addColor').disabled=!ready||state.rows.length>=9;
+ if(priorityPicker&&(!canPickPriority()||state.source?.id!==priorityPicker.sourceId||priorityPicker.row&&!state.rows.includes(priorityPicker.row)))cancelPriorityPicker();
+ $('priorityPicker').disabled=!canPickPriority();
+ for(const button of $('paletteRows').querySelectorAll('.priority-lock'))button.disabled=!ready||selecting;
  for(const id of flipAxes)$(id).disabled=$('crop').disabled;
  $('originalTab').disabled=$('processedTab').disabled=!available;
  $('export').disabled=$('slicer').disabled=$('downloadPng').disabled=!ready||pending;
@@ -832,12 +918,17 @@ async function cropPalette(crop,settings){
  const count=state.activeCount==='auto'?null:Number(state.activeCount);
  // Crops and outline changes must never consume the pending controls.
  const mode=appliedDetectionMode;
- const {palette}=await api('palette',{sourceId:state.source.id,crop,count,mode,detectionOptions:appliedDetectionOptions,shape:settings});
  const keep=state.rows.filter(row=>row.locked||
   (state.backPinned&&row.target===settings.backColor)||
   (settings.frameWidth>0&&row.target===settings.frameColor)||
   (settings.outlineType==='alpha'&&settings.outlineOffset>0&&row.target===settings.offsetColor));
- const rows=paletteRowsFor(palette,keep,count??Math.min(9,palette.length+keep.length));
+ const constrained=keep.some(row=>row.locked&&!row.manual);
+ const fixedRows=constrained?keep.map(row=>({source:row.manual?null:row.source,target:row.target})):[];
+ // Geometry-only rows reserve a slot but cannot attract artwork pixels.
+ // If an older project exceeds its count, retain its palette instead of dropping protected rows.
+ if(constrained&&(keep.length>(count??9)||keep.every(row=>row.manual)&&keep.length===(count??9)))return state.rows;
+ const {palette}=await api('palette',{sourceId:state.source.id,crop,count,mode,detectionOptions:appliedDetectionOptions,shape:settings,fixedRows});
+ const rows=paletteRowsFor(palette,keep,count??Math.min(9,palette.length+(constrained?0:keep.length)));
  const colors=rows.map(row=>row.target);
  for(const key of Object.keys(paletteColorFields))settings[key]=choosePaletteColor(colors,settings[key]);
  return rows;

@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 Detekce vybírá odstíny přímo ze vzorku obrázku.
 
-**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.27.0` · Formát projektu 8
+**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.28.0` · Formát projektu 8
 
 [Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -171,6 +171,10 @@ Samotná změna metody zachová paletu i úpravy. Před novou redukcí si uložt
 
 Projekt ukládá vybranou metodu. **Obnovit automatické obarvení** vrátí režim **Vyvážená**. Při práci s katalogem nebo knihovnou určuje dostupné odstíny výběr filamentů.
 
+### Prioritní barvy
+
+Zámek vedle řádku zachová zdrojový odstín, filament a název. Při automatickém zdroji barev tlačítko **Použít obarvení** vyhradí uzamčené řádky v rámci zvoleného počtu a optimalizuje jen zbývající zdrojové odstíny. Pro výběr důležité barvy klikněte na **Vybrat prioritní barvu**, na zdrojový vzorek řádku, který chcete nahradit, a poté na viditelný odstín v originálu. Barva se získá ze zobrazeného náhledu originálu. Pokud se filament stále shoduje se zdrojovou barvou a nemá přiřazený katalogový záznam, změní se oba vzorky; jinak zůstane přiřazený filament zachován. Řádek se uzamkne a náhled aktualizuje. Tlačítko **Použít obarvení** spustí úplnou detekci s prioritami. Výběr zrušíte klávesou Esc nebo stejným tlačítkem. Uzamčená ruční barva se zapojí až po výslovném použití obarvení. Pokud je počet zámků větší než požadovaný počet barev, odemkněte nepotřebný řádek. Projekt formátu 8 již zámky ukládá. Priorita nezaručuje tisknutelnost detailu a zabírá místo jiné barvě.
+
 ## Práce se skutečnými filamenty
 
 1. V první části nastavení zvolte zdroj barev **Automaticky**, **Podle výrobce** nebo **Podle vlastní palety** a nastavte počet barev. Vlastní zdroj může být celá knihovna, pojmenovaná sada nebo uložená paleta. Filtr výrobců zužuje materiály a oba výběry pak zužují nabídku produktových řad. Prázdný výběr zahrnuje všechny dostupné hodnoty.
@@ -217,7 +221,7 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 
 - **v1.1 · Image Editing & Geometry** — předchozí verze.
 - **v1.2 · User Interface & Workflow** — stabilní verze.
-- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10. Etapa B přidává pokročilé nastavení režimu Výrazné barvy. Etapa C1 rozšiřuje K10 na zaoblené obrysy a obrysy podle průhlednosti.
+- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10. Etapa B přidává pokročilé nastavení režimu Výrazné barvy. Etapa C1 rozšiřuje K10 na zaoblené obrysy a obrysy podle průhlednosti. Etapa C2 přidává detekci s prioritními barvami.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.
 

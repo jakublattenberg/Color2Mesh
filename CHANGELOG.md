@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.0 · v1.3-dev — Color Processing 2.0 · Stage C2
+
+- Reserve locked source shades and filament targets within automatic palette detection. Optimise the remaining slots against fixed Lab anchors using deterministic residual reduction, with method-specific weights and refinement. Keep unchanged K10 when no priorities are supplied.
+- Add in-palette locks and a local original-preview colour picker. Keep source and filament assignments distinct, project format 8 and manual geometry-only rows.
+- Add priority API validation, masked and exact-colour regression tests, bilingual guide and What’s New updates.
+
 ## 1.27.0 · v1.3-dev — Color Processing 2.0 · Stage C1
 
 - Use K10 for adaptive automatic colour detection within rounded and transparency-based outlines. Build the histogram from confirmed artwork pixels, and compute spatial weights only for adjacent valid pixel pairs. Ignore outline edges and holes when evaluating colour contrast.
