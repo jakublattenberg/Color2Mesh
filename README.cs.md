@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 Detekce vybírá odstíny přímo ze vzorku obrázku.
 
-**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.26.0` · Formát projektu 8
+**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.27.0` · Formát projektu 8
 
 [Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -163,9 +163,9 @@ Jako zdroj barev zvolte **Automaticky** a jako metodu **Výrazné barvy**. Pod m
 - **Potlačit izolovaný barevný šum** je ve výchozím stavu zapnuté. Snižuje vliv rozptýlených pixelů na výběr barev. Pokud zmizí drobný akcent, zkuste volbu vypnout. Nemění pixely zdroje ani minimální tisknutelnou velikost.
 - **Obnovit výchozí** vrátí standardní ochranu a zapne potlačení šumu. Náhled a ruční úpravy zůstanou zachované až do nové detekce tlačítkem **Použít obarvení**. Pro porovnání obou výsledků si nejprve uložte kopii projektu.
 
-Upozornění pod nastavením rozlišuje čekající volby od naposledy použitých. Projekt ukládá obojí do volitelných polí formátu 8. Při otevření starého projektu se obnoví uložená paleta. Pro příští detekci v režimu Výrazné barvy je připravená standardní ochrana se zapnutým potlačením šumu. Ořez a aktualizace obrysu používají naposledy potvrzené hodnoty. Přesné barvy i detekce uvnitř obrysu používají dosavadní pravidla. Párování filamentů využívá vlastní zdroj barev.
+Upozornění pod nastavením rozlišuje čekající volby od naposledy použitých. Projekt ukládá obojí do volitelných polí formátu 8. Při otevření starého projektu se obnoví uložená paleta. Pro příští detekci v režimu Výrazné barvy je připravená standardní ochrana se zapnutým potlačením šumu. Ořez a aktualizace obrysu používají naposledy potvrzené hodnoty. Přesné barvy používají dosavadní pravidla. Při adaptivní detekci platí volby Výrazných barev i uvnitř zaobleného obrysu a obrysu podle průhlednosti. Párování filamentů využívá vlastní zdroj barev.
 
-Ve v1.3-dev vybírá jádro K10 odstíny z aktuálního výřezu. **Automaticky** určuje počet barev stejně jako ve v1.2. Pokud se všechny barvy vzorku vejdou do limitu až devíti barev, zůstanou zachované i jednotlivé izolované pixely. Podobné odstíny mohou tvořit jednu skupinu, takže výsledná paleta může mít méně barev, než jste zadali. U zaoblených rohů a obrysu podle průhlednosti aplikace používá původní detekci uvnitř obrysu modelu.
+Ve v1.3-dev vybírá jádro K10 odstíny z aktuálního výřezu. **Automaticky** určuje počet barev stejně jako ve v1.2. Pokud se všechny barvy vzorku vejdou do limitu až devíti barev, zůstanou zachované i jednotlivé izolované pixely. Podobné odstíny mohou tvořit jednu skupinu, takže výsledná paleta může mít méně barev, než jste zadali. U zaoblených rohů a obrysu podle průhlednosti se K10 používá uvnitř skutečného motivu. Histogram a prostorové váhy nezapočítávají pixely mimo motiv včetně mezer a otvorů; samotný obrys nevytváří barevnou hranu.
 
 Samotná změna metody zachová paletu i úpravy. Před novou redukcí si uložte kopii projektu. Při otevření projektu se obnoví uložené barvy i ruční úpravy. Nová detekce může trvat déle, zejména ve webové verzi.
 
@@ -217,7 +217,7 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 
 - **v1.1 · Image Editing & Geometry** — předchozí verze.
 - **v1.2 · User Interface & Workflow** — stabilní verze.
-- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10. Etapa B přidává pokročilé nastavení režimu Výrazné barvy.
+- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10. Etapa B přidává pokročilé nastavení režimu Výrazné barvy. Etapa C1 rozšiřuje K10 na zaoblené obrysy a obrysy podle průhlednosti.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.27.0 · v1.3-dev — Color Processing 2.0 · Stage C1
+
+- Use K10 for adaptive automatic colour detection within rounded and transparency-based outlines. Build the histogram from confirmed artwork pixels, and compute spatial weights only for adjacent valid pixel pairs. Ignore outline edges and holes when evaluating colour contrast.
+- Preserve the exact-colour shortcut, the legacy Auto count decision, project format 8, existing geometry and exports. Vivid controls now work inside outlines.
+- Update both guides, the localised outline hint, What’s New and offline build; add targeted mask-aware regression coverage.
+
 ## 1.26.0 · v1.3-dev — Color Processing 2.0 · Stage B
 
 - Add four small accent protection levels and an independent noise guard to Vivid colours. Reset restores Normal (8) and guard on. Only an explicit Apply colouring commits the changes.

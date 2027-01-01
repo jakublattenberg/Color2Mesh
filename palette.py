@@ -61,14 +61,25 @@ def original_preview(im):
 class _Histogram:
     """One Lab histogram shared by the v1.2 count decision and K10 shade selection."""
 
-    def __init__(self, sample, *, spatial):
+    def __init__(self, sample, *, spatial, visible=None):
         pixels = np.asarray(sample, dtype=np.uint32)
         packed = (pixels[:, :, 0] << 16) | (pixels[:, :, 1] << 8) | pixels[:, :, 2]
-        if spatial:
-            values, inverse, frequency = np.unique(packed, return_inverse=True, return_counts=True)
-            self.inverse = inverse.reshape(packed.shape)
+        # An entirely visible outline follows the identical unmasked path.
+        self.visible = None if visible is None or visible.all() else visible
+        if self.visible is not None:
+            packed_visible = packed[self.visible]
         else:
-            values, frequency = np.unique(packed.ravel(), return_counts=True)
+            packed_visible = packed
+        if spatial:
+            values, inverse, frequency = np.unique(packed_visible, return_inverse=True, return_counts=True)
+            if self.visible is None:
+                self.inverse = inverse.reshape(packed.shape)
+            else:
+                # The placeholder outside the mask never participates in weights.
+                self.inverse = np.zeros(packed.shape, dtype=inverse.dtype)
+                self.inverse[self.visible] = inverse.ravel()
+        else:
+            values, frequency = np.unique(packed_visible.ravel(), return_counts=True)
         self.rgb = np.column_stack((values >> 16, (values >> 8) & 255, values & 255))
         self.frequency = frequency
         self.perceptual = lab(self.rgb)
@@ -97,15 +108,28 @@ class _Histogram:
         coherent = np.zeros(self.inverse.shape, bool)
         for axis in (0, 1):
             distance = np.linalg.norm(np.diff(grid, axis=axis), axis=-1)
-            for side in (slice(None, -1), slice(1, None)):
-                view = (side, slice(None)) if axis == 0 else (slice(None), side)
+            views = [(side, slice(None)) if axis == 0 else (slice(None), side)
+                     for side in (slice(None, -1), slice(1, None))]
+            similar = distance <= 12
+            if self.visible is not None:
+                # Only true four-neighbours inside the artwork count. Polygon
+                # borders, holes and gaps are not artificial colour edges.
+                valid_pair = self.visible[views[0]] & self.visible[views[1]]
+                distance[~valid_pair] = 0
+                similar &= valid_pair
+            for view in views:
                 np.maximum(contrast[view], distance, out=contrast[view])
-                coherent[view] |= distance <= 12
+                coherent[view] |= similar
 
         # Aggregate over radius-10 neighbourhoods so a fringe of a common shade
         # does not qualify as a rare accent on its own.
         edge = np.clip((contrast - 10) / 40, 0, 1) * coherent
-        pixel_bins = self.bins[self.inverse].ravel()
+        if self.visible is not None:
+            pixel_bins = self.bins[self.inverse[self.visible]]
+            coherent = coherent[self.visible]
+            edge = edge[self.visible]
+        else:
+            pixel_bins = self.bins[self.inverse].ravel()
         groups = np.repeat(np.arange(len(self.weights)), [len(g) for g in self.neighbours])
         nearby = np.concatenate(self.neighbours)
 
@@ -123,7 +147,7 @@ class _Histogram:
 
 
 def _legacy_palette(histogram, count, mode):
-    """Original reduction for masked samples and the automatic colour count."""
+    """Original reduction for determining the automatic colour count."""
     rgb, frequency, bins = histogram.rgb, histogram.frequency, histogram.bins
     perceptual, weights = histogram.perceptual, histogram.weights
     centres, neighbours = histogram.centres, histogram.neighbours
@@ -349,23 +373,27 @@ def detect(im, n=None, mode="balanced", *, outline=None, inset=0, detection_opti
     if hasattr(outline, "artwork"):
         im=outline.artwork(im)
     sample=im.copy();sample.thumbnail((640,640),Image.Resampling.NEAREST)
+    visible = None
+    exact_sample = sample
     if outline:
-        pixels = np.asarray(sample)
         visible = outline.coverage(sample.size, (inset, inset), border=inset) > 0
         if not visible.any() and hasattr(outline, "artwork"):
             # Tiny motifs can fit between the centres of a reduced sample.
             sample=im
             visible=outline.coverage(sample.size)
-            pixels=np.asarray(sample)
-        # Both exact detection and perceptual reduction see only the confirmed footprint.
-        sample = Image.fromarray(pixels[visible].reshape(-1, 1, 3))
-    exact=sample.getcolors(10)
+        if not visible.any():
+            raise UserError("emptyMask")
+        # Only the exact-colour shortcut needs a packed sample. Keep the 2D
+        # grid for K10 and count only the confirmed artwork in its histogram.
+        if not visible.all():
+            exact_sample = Image.fromarray(np.asarray(sample)[visible].reshape(-1, 1, 3))
+        else:
+            exact_sample = sample
+            visible = None
+    exact=exact_sample.getcolors(10)
     if exact is not None and 1<=len(exact)<=9 and (n is None or n>=len(exact)):
         return [hex_color(c) for _,c in sorted(exact,reverse=True)]
-    # A packed list of visible pixels no longer has meaningful spatial neighbours.
-    histogram = _Histogram(sample, spatial=not outline)
-    if outline:
-        return _legacy_palette(histogram, n, mode)
+    histogram = _Histogram(sample, spatial=True, visible=visible)
     if n is None:
         n = len(_legacy_palette(histogram, None, mode))
     return _k10(histogram, n, mode, options)

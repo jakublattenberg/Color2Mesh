@@ -33,19 +33,89 @@ class DetectionTests(unittest.TestCase):
         source = source_from_bytes(artwork(), "alpha.png")
         for options in [dict(outlineType="alpha"),
                         dict(outlineType="alpha", outlineOffset=2, preserveHoles=False),
+                        dict(outlineType="alpha", outlineOffset=-1, frameWidth=1, largestOnly=True),
                         dict(outlineType="rounded", cornerRadii=[7, 12, 0, 4], cornersLinked=False,
                              frameWidth=1)]:
             settings = palette.settings_checked(dict(width=96, height=96, **options))
             image = source.raster(None, settings)
             outline = footprint(settings, image)
-            with patch.object(palette, "_k10", side_effect=AssertionError("masked K10")):
-                for mode in palette.DETECTION_MODES:
-                    for n in (2, 5, None):
-                        with self.subTest(options=options, mode=mode, count=n):
-                            colours = palette.detect(image, n, mode, outline=outline,
-                                                     inset=settings.get("frameWidth", 0))
-                            self.assertTrue(1 <= len(colours) <= (n or 9))
-                            self.assertNotIn("#0DFAF0", colours)
+            inset = settings.get("frameWidth", 0)
+            sample = outline.artwork(image) if hasattr(outline, "artwork") else image
+            visible = outline.coverage(sample.size, (inset, inset), border=inset) > 0
+            allowed = {palette.hex_color(c) for c in np.unique(np.asarray(sample)[visible], axis=0)}
+            for mode in palette.DETECTION_MODES:
+                for n in (2, 5, None):
+                    with self.subTest(options=options, mode=mode, count=n):
+                        with patch.object(palette, "_k10", wraps=palette._k10) as k10:
+                            colours = palette.detect(image, n, mode, outline=outline, inset=inset)
+                        self.assertTrue(1 <= len(colours) <= (n or 9))
+                        self.assertTrue(set(colours) <= allowed)
+                        self.assertNotIn("#0DFAF0", colours)
+                        # Exact colours are still returned without K10 when they fit.
+                        adaptive = len(allowed) > 9 or (n is not None and n < len(allowed))
+                        self.assertEqual(k10.call_count, int(adaptive))
+
+    def test_mask_spatial_weights_ignore_gaps_and_hidden_rgb(self):
+        pixels = np.full((24, 40, 3), (0, 255, 0), dtype=np.uint8)
+        visible = np.zeros(pixels.shape[:2], dtype=bool)
+        visible[2:22, 2:20] = True
+        visible[3:5, 23:25] = True
+        pixels[2:22, 2:20] = (200, 200, 200)
+        pixels[3:5, 23:25] = (230, 15, 30)
+        # Disconnected, uniform components never create a peak contrast at the
+        # mask boundary, even with deliberately different RGB outside.
+        first = palette._Histogram(Image.fromarray(pixels), spatial=True, visible=visible)
+        pixels[~visible] = (255, 0, 255)
+        second = palette._Histogram(Image.fromarray(pixels), spatial=True, visible=visible)
+        self.assertEqual(first.frequency.sum(), visible.sum())
+        np.testing.assert_array_equal(first.rgb, second.rgb)
+        for left, right in zip(first.spatial_weights(), second.spatial_weights()):
+            np.testing.assert_array_equal(left, right)
+        guard, rare = first.spatial_weights()
+        np.testing.assert_array_equal(guard, np.ones_like(guard))
+        np.testing.assert_array_equal(rare, np.zeros_like(rare))
+
+    def test_full_mask_matches_ordinary_grid_and_palette(self):
+        rgb = Image.fromarray(np.random.default_rng(42).integers(0, 256, (25, 30, 3), dtype=np.uint8))
+        class FullOutline:
+            def coverage(self, size, inset=(0, 0), border=0):
+                return np.ones((size[1], size[0]), dtype=bool)
+        full = FullOutline()
+        plain = palette._Histogram(rgb, spatial=True)
+        masked = palette._Histogram(rgb, spatial=True, visible=full.coverage(rgb.size))
+        for left, right in zip(plain.spatial_weights(), masked.spatial_weights()):
+            np.testing.assert_array_equal(left, right)
+        for mode in palette.DETECTION_MODES:
+            for n in (None, 2, 5, 9):
+                self.assertEqual(palette.detect(rgb, n, mode),
+                                 palette.detect(rgb, n, mode, outline=full))
+
+    def test_tiny_motif_missed_by_thumbnail_keeps_exact_color(self):
+        image = Image.new("RGBA", (900, 900), (0, 255, 255, 0))
+        # Locate a source column that nearest-neighbour thumbnail skips.
+        indices = Image.fromarray(np.tile(np.arange(900, dtype=np.int32), (2, 1)))
+        seen = set(np.asarray(indices.resize((640, 2), Image.Resampling.NEAREST))[0])
+        x = next(i for i in range(900) if i not in seen)
+        image.putpixel((x, 50), (255, 20, 33, 255))
+        settings = palette.settings_checked(dict(width=90, height=90, outlineType="alpha"))
+        outline = footprint(settings, image)
+        self.assertFalse(outline.coverage((640, 640)).any())
+        for mode in palette.DETECTION_MODES:
+            self.assertEqual(palette.detect(image, 5, mode, outline=outline), ["#FF1421"])
+
+    def test_mask_auto_uses_original_count_decision(self):
+        im = Image.fromarray(np.random.default_rng(11).integers(0, 256, (30, 40, 3), dtype=np.uint8))
+        outline = footprint(palette.settings_checked(dict(width=40, height=30, outlineType="rounded",
+                                                          cornerRadii=[12]*4)), im)
+        visible = outline.coverage(im.size) > 0
+        packed = Image.fromarray(np.asarray(im)[visible].reshape(-1, 1, 3))
+        legacy = palette._Histogram(packed, spatial=False)
+        for mode in palette.DETECTION_MODES:
+            expected_count = len(palette._legacy_palette(legacy, None, mode))
+            with patch.object(palette, "_k10", wraps=palette._k10) as k10:
+                selected = palette.detect(im, None, mode, outline=outline)
+            self.assertEqual(k10.call_args.args[1], expected_count)
+            self.assertEqual(selected, palette.detect(im, expected_count, mode, outline=outline))
 
     def test_exact_order_preserves_isolated_shade(self):
         for size in [(1, 1), (2, 1), (24, 24)]:
@@ -102,7 +172,7 @@ class DetectionTests(unittest.TestCase):
         flat.putpixel((0, 0), (0, 0, 255))
         self.assertEqual(palette.detect(flat, 5, "vivid", detection_options=options), ["#FFFFFF", "#0000FF"])
 
-    def test_vivid_skips_spatial_options_in_outlines(self):
+    def test_vivid_uses_spatial_options_in_outlines(self):
         image = Image.fromarray(np.random.default_rng(515).integers(0, 256, (40, 40, 3), dtype=np.uint8))
         settings = palette.settings_checked(dict(width=40, height=40, outlineType="rounded",
                                                  cornerRadii=[7]*4, frameWidth=1))
@@ -111,7 +181,35 @@ class DetectionTests(unittest.TestCase):
         kwargs = dict(outline=boundary, inset=1)
         original = palette.detect(image, 5, "vivid", **kwargs)
         for values in (dict(rareStrength=0, noiseGuard=False), dict(rareStrength=12)):
-            self.assertEqual(original, palette.detect(image, 5, "vivid", detection_options=values, **kwargs))
+            with patch.object(palette, "_k10", wraps=palette._k10) as k10:
+                altered = palette.detect(image, 5, "vivid", detection_options=values, **kwargs)
+            self.assertEqual(k10.call_args.args[3], palette.checked_detection_options(values))
+            if not values.get("noiseGuard", True):
+                self.assertNotEqual(altered, original)
+        for mode in ("balanced", "photo", "graphic"):
+            self.assertEqual(palette.detect(image, 5, mode, **kwargs),
+                             palette.detect(image, 5, mode, **kwargs,
+                                            detection_options=dict(rareStrength=0, noiseGuard=False)))
+
+    def test_alpha_api_uses_k10_with_applied_options(self):
+        pixels = np.random.default_rng(2027).integers(0, 256, (48, 64, 4), dtype=np.uint8)
+        pixels[..., 3] = 0
+        pixels[3:42, 4:55, 3] = 255
+        pixels[15:22, 18:25, 3] = 0
+        image = Image.fromarray(pixels)
+        session = ConversionSession()
+        source = session.upload(palette.png_bytes(image), "transparent.png")
+        shape = dict(width=64, height=48, outlineType="alpha", frameWidth=1,
+                     outlineOffset=2, preserveHoles=False)
+        settings = palette.settings_checked(shape)
+        outline = footprint(settings, image)
+        for opts in (dict(rareStrength=0, noiseGuard=False), dict(rareStrength=12, noiseGuard=True)):
+            with patch.object(palette, "_k10", wraps=palette._k10) as k10:
+                reply = session.request("palette", dict(sourceId=source["id"], count=5,
+                                        mode="vivid", shape=shape, detectionOptions=opts))
+            self.assertEqual(k10.call_args.args[3], opts)
+            self.assertEqual(reply["palette"], palette.detect(image, 5, "vivid", outline=outline,
+                             inset=1, detection_options=opts))
 
     def test_invalid_queries(self):
         image = Image.new("RGB", (1, 1))

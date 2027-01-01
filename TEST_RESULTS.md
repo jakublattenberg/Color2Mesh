@@ -1,5 +1,21 @@
 # Výsledky ověření Color2Mesh
 
+## v1.3-dev – Color Processing 2.0 · etapa C1 · interní sestavení 1.27.0
+
+### Dodané výsledky kandidáta (Linux)
+
+- **Regrese:** 84/84 testů `unittest discover -s tests` v pracovní kopii archivu 1.26.0 (Linux, NumPy 2.3.5, SciPy 1.17.0, Pillow 13.0.0, Shapely 2.2.0). Kontrola syntaxe `web/i18n.js`, `web/releases.js`, `offline.js` a workeru prošla. Testováno mimo GitHub.
+- **K10 bez obrysu:** 504/504 referenčních palet etapy A a 60/60 konfigurací etapy B včetně pořadí HEX. Šlo o porovnání palet, nikoliv nové porovnání všech PNG.
+- **Maskovaná detekce:** ověřeny plně platná maska, mezery a otvory, skryté RGB, malý motiv, přesné barvy, původní rozhodnutí Auto, obrys s odsazením a rámečkem a API s pokročilými volbami.
+- **Reálný portrét s průhledností:** 36 převodů (4–9 barev, čtyři metody a varianty akcentů/šumu), výška 200 mm, tryska a pixel 0,4 mm. U 34 z 36 kombinací kleslo průměrné ΔE₀₀ na výřezu obličeje; ve dvou vzrostlo (Vyvážená 6 a Výrazné barvy 8 při síle 0). Při pěti barvách Plochá grafika kleslo z 15,172 na 10,534; při šesti barvách Výrazné barvy z 14,160 na 8,661. Při osmi barvách Výrazné barvy (výchozí volby) se shoda červeného odstínu ve vybraných pixelech rtů zvýšila z 0 na 85,9 %. Nejde o sémantické rozpoznání rtů. Bez reálného projektu a filamentů uživatele.
+### Místní ověření integrace (Windows)
+
+- **Sestavení:** na větvi `develop/v1.3` prošla kontrola použitelnosti patche proti 1.26.0. Zdrojové změny převzaty beze změn. Záhlaví, převodní jádro a offline cache odpovídají vývojovému sestavení 1.27.0.
+- **Cílené testy:** prošlo 49/49 testů včetně 15 testů K10, masek, obrysů, projektů a statického webu. Syntaxe lokalizace, přehledu novinek, offline skriptu a workeru prošla kontrolou Node.js.
+- **Chrome (automatizovaně):** místní server i statický web s Pyodide zpracovaly syntetický průhledný PNG s otvorem. Pro pět barev byly při ochraně 0 bez potlačení šumu a 12 se zapnutým potlačením výsledné palety rozdílné a v obou případech odpovídaly místnímu Pythonu včetně pořadí. Náhled PNG zachoval otvor a ořízl průhledné okraje. Po uložení a otevření projektu se obnovil obrys, paleta, použité i čekající volby.
+- **Offline:** v dočasné kopii statického webu na místním serveru se aplikace aktualizovala z 1.26.0 na 1.27.0. Po načtení knihoven, odpojení sítě v Chromu a obnovení stránky proběhly výše uvedené kontroly včetně výpočtu ve workeru a otevření projektu.
+- **Rozsah:** převzatou linuxovou sadu, měření portrétu a úplné referenční srovnání jsem lokálně neopakoval. Živý import ve sliceru či EasyPrint a fyzický tisk nebyly předmětem ověření C1.
+
 ## v1.3-dev – Color Processing 2.0 · etapa B · interní sestavení 1.26.0
 
 - **Referenční porovnání:** `tests/verify_k10.py --vivid` ověřil 60 konfigurací na čtyřech vstupech při 4, 5 a 8 barvách. Ve všech případech souhlasilo pořadí HEX i dekódovaný náhled. Při místním kódování PNG se lišily binární otisky proti externí sadě. Všech 12 výchozích kombinací (8, zapnuto) mělo stejné palety a bajtově shodné místně generované PNG s volbami i bez nich. Odpovídající externí reference etap A a B mají shodné SHA-256.
