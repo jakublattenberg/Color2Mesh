@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Stable release v1.2 · User Interface & Workflow** · Internal build `1.24.0` · Project format 8
+**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.25.0` · Project format 8
 
 [Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -16,7 +16,7 @@ Use the toolbar beside the preview to crop, flip and recolour your image. Hide t
 
 ## What it does
 
-- Opens PNG, JPEG, WebP, BMP and TIFF files. It detects a palette automatically or reduces the image to a selected target of 2–9 colours. For illustrations with nearly flat areas, it groups similar pixels in Lab and keeps a shade from the original image for each dominant group that fits the palette.
+- Opens PNG, JPEG, WebP, BMP and TIFF files. It detects a palette automatically or reduces the image to a selected target of 2–9 colours. The detector uses shades present in the sampled artwork.
 - Separates source colours, which classify pixels, from filament colours, which appear in the model. You can name filaments and save reusable palettes in your browser.
 - Recolours one connected region or every region of the same colour by clicking the processed preview. Undo a single edit or reset all manual edits.
 - Highlights multiple selected regions and assigns them one filament in a single undoable edit.
@@ -144,11 +144,11 @@ The preview updates as you drag. Automatic detection samples the visible image a
 
 ## What’s New
 
-Open **What’s New** to read about v1.2, v1.1 and v1.0, newest first. The dot disappears when you open the list. Your browser remembers the last revision you read. The list also works offline.
+Open **What’s New** to see the v1.3 development notes and the v1.2, v1.1 and v1.0 releases, newest first. The dot disappears when you open the list. Your browser remembers the last revision you read. The list also works offline.
 
 ## Compatibility and limits
 
-- v1.2 opens project formats 1–8. **Save project** writes format 8. Keep a separate copy of the old file if you still use v1.0. Saving a cropped project includes the entire source image.
+- v1.3-dev opens project formats 1–8. **Save project** writes format 8. Keep a separate copy of the old file if you still use v1.0. Saving a cropped project includes the entire source image.
 - Choose one outline at a time. Corner radii belong to the rounded rectangle. Image transparency uses the input image’s alpha channel. A solid white JPEG background stays part of the picture.
 - The app converts flat colours into material regions. Gradients, narrow gaps and fine lines can change with the print resolution. Check the layer preview and the filament mapping before printing.
 - PNG and standard 3MF export work offline after caching. Sending a model to Printables requires a connection. If the browser reports that it is offline, close the slicer dialog and use **Export 3MF**.
@@ -157,10 +157,14 @@ Open **What’s New** to read about v1.2, v1.1 and v1.0, newest first. The dot d
 
 With **Automatically** as the colour source, select a detection method and choose **Apply colouring**.
 
-- **Balanced** is the default for mixed images and balances the size of colour areas with their saturation.
-- **Flat artwork** favours the most frequent shades in logos, icons and posters.
-- **Photographs** prioritises tones based on their area, which suits portraits and images with shadows or gradients.
-- **Vivid colours** gives more weight to smaller saturated areas, such as a colourful garment against a muted background.
+- **Balanced** is the default for mixed artwork and photos. It looks for flat areas first, then selects representative shades if needed.
+- **Flat artwork** picks the most frequent eligible source colour in each group of related shades. Try it for logos and illustrations.
+- **Photographs** prioritises tonal fidelity in shadows, highlights and gradients.
+- **Vivid colours** favours small, connected accents of saturated colour. The overall image may be less faithful to the original.
+
+In v1.3-dev, K10 selects shades from the active crop. **Automatic** uses the same colour count decision as v1.2. When the sample contains up to nine distinct colours within your limit, all of them are kept, including isolated pixels. Similar shades can share a group, so the palette can contain fewer colours than requested. Rounded corners and transparency outlines use the previous detection method inside the model boundary.
+
+Changing the method alone leaves your palette and edits in place. Save a copy before applying a new reduction. Opening a project restores its saved colours and edits. The new detection can take longer, particularly in the web version.
 
 The project saves the selected method. **Restore automatic colouring** returns to **Balanced**. Manufacturer and library sources use their selected filament colours.
 
@@ -179,6 +183,8 @@ Maintainers can regenerate the bundled snapshot with `node tools/import-filament
 Set **Frame (mm)** and select **Frame colour** from the image palette in **Model dimensions**. Zero disables the frame. The frame fits within the model and rounds to the working grid. The preview shows its resulting width. Older projects with a custom frame or backing colour use the nearest shade in the palette. The 3MF names each part with a colour name and HEX value.
 
 ## Development and testing
+
+To compare the production detector with the external K10 reference, use `python -B tests/verify_k10.py <bundle-root>` in the project environment. Add `--prior` to check the earlier palette set. The verifier reads local fixtures and reports palette order, automatic counts, PNG hashes and decoded pixels. Use `--strict-png` to require byte-identical PNGs in the reference environment. Keep the bundle outside the repository.
 
 | Path | Purpose |
 | --- | --- |
@@ -228,7 +234,7 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 
 - **v1.1 · Image Editing & Geometry** — previous release.
 - **v1.2 · User Interface & Workflow** — stable.
-- **v1.3 · Color Processing 2.0** — planned.
+- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.
 

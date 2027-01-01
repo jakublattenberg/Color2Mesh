@@ -59,7 +59,7 @@ Ruční přebarvení používá v `/api/preview` volitelné `regionEdits` a `pai
 
 - **v1.1 – Image Editing & Geometry.** Předchozí verze. Ořez ukládejte v souřadnicích celého zdroje. Překlopení respektuje výřez, ruční historii a alfa kanál. Poloměry zůstávají na rozích modelu. Obdélník, zaoblený obdélník a obrys z průhlednosti používají stejný postup od náhledu po export. Ruční barvy se zapojí do přiřazení pixelů až po výslovné volbě uživatele. U formátu 8 testujte také načítání starších projektů.
 - **v1.2 – User Interface & Workflow.** Stabilní verze. Hlavní lišta sdružuje soubory a export. Ořez a obě překlopení patří k náhledu. Ruční přebarvení používá výběr `paintTarget` u náhledu. Vzorky barev se odvozují z jeho možností. Stav sekcí patří k místním předvolbám prohlížeče.
-- **v1.3 – Color Processing 2.0.** Plánovaná práce na zpracování barev. Změny algoritmů oddělte od úprav uživatelského rozhraní.
+- **v1.3 – Color Processing 2.0.** Vývojová verze `v1.3-dev`, interní sestavení `1.25.0`. Etapa A používá K10 pro výběr odstínů. Zachovejte původní počet Auto a maskovanou detekci u obrysů. Změny algoritmů oddělte od úprav uživatelského rozhraní.
 - Vlastní masky SVG/PNG a pokročilé rámečky jsou pouze náměty bez přiřazené verze a termínu. Plán neopravňuje k automatické implementaci. Pracujte pouze na aktuálním zadání.
 
 

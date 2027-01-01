@@ -8,9 +8,9 @@ Lokální převod plochého vícebarevného obrázku na vícebarevný 3MF pro FD
 
 Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 1 mm a hloubka probarvení 0,6 mm.
 
-U ilustrací s téměř jednolitými plochami detekce seskupí podobné pixely v prostoru Lab a každé výrazné skupině, která se vejde do palety, přiřadí odstín přímo z obrázku.
+Detekce vybírá odstíny přímo ze vzorku obrázku.
 
-**Stabilní verze v1.2 · User Interface & Workflow** · Interní sestavení `1.24.0` · Formát projektu 8
+**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.25.0` · Formát projektu 8
 
 [Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -137,11 +137,11 @@ Obrys v náhledu se mění už při tažení. Po krátké pauze automatická det
 
 ## Co je nového
 
-Tlačítko **Co je nového** otevře přehled verzí v1.2, v1.1 a v1.0 od nejnovější po nejstarší. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi. Přehled funguje i offline.
+Tlačítko **Co je nového** otevře vývojové novinky v1.3 a přehled vydání v1.2, v1.1 a v1.0 od nejnovější po nejstarší. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi. Přehled funguje i offline.
 
 ## Kompatibilita a omezení
 
-- Verze v1.2 otevírá projekty formátů 1–8. **Uložit projekt** zapisuje formát 8. Pokud stále používáte v1.0, ponechte si také původní soubor. Projekt s ořezem obsahuje celý zdrojový obrázek.
+- Verze v1.3-dev otevírá projekty formátů 1–8. **Uložit projekt** zapisuje formát 8. Pokud stále používáte v1.0, ponechte si také původní soubor. Projekt s ořezem obsahuje celý zdrojový obrázek.
 - Vždy je aktivní jeden typ obrysu. Poloměry rohů patří k zaoblenému obdélníku. Obrys podle průhlednosti využívá alfa kanál obrázku. Souvislé bílé pozadí JPEG zůstane součástí motivu.
 - Barevné přechody, úzké mezery a tenké linky se mohou při převodu na tiskové rozlišení změnit. Před tiskem zkontrolujte náhled vrstev a přiřazení filamentů.
 - PNG i standardní 3MF můžete po uložení aplikace do mezipaměti exportovat offline. Předání na Printables vyžaduje internet. Pokud prohlížeč hlásí práci offline, zavřete dialog sliceru a zvolte **Exportovat 3MF**.
@@ -150,10 +150,14 @@ Tlačítko **Co je nového** otevře přehled verzí v1.2, v1.1 a v1.0 od nejnov
 
 Když je zdroj barev nastavený na **Automaticky**, vyberte metodu detekce a stiskněte **Použít obarvení**.
 
-- **Vyvážená** je výchozí. Bere v úvahu velikost ploch i sytost odstínů.
-- **Plochá grafika** dává přednost nejčastějším odstínům v logách, ikonách a plakátech.
-- **Fotografie** upřednostňuje zastoupení tónů podle jejich plochy. Hodí se pro portréty a snímky se stíny nebo přechody.
-- **Výrazné barvy** dávají větší váhu menším sytým plochám, třeba barevnému oblečení na tlumeném pozadí.
+- **Vyvážená** je výchozí pro ilustrace i fotografie. Nejprve hledá jednobarevné plochy a podle potřeby vybírá reprezentativní odstíny.
+- **Plochá grafika** vybírá v každé skupině podobných odstínů nejčastější vhodnou barvu přímo z obrázku. Hodí se pro loga a kresby.
+- **Fotografie** upřednostňuje věrnost tónů ve stínech, světlech a přechodech.
+- **Výrazné barvy** zvýhodňují menší souvislé plochy sytých barev. Celková barevná věrnost může klesnout.
+
+Ve v1.3-dev vybírá jádro K10 odstíny z aktuálního výřezu. **Automaticky** určuje počet barev stejně jako ve v1.2. Pokud se všechny barvy vzorku vejdou do limitu až devíti barev, zůstanou zachované i jednotlivé izolované pixely. Podobné odstíny mohou tvořit jednu skupinu, takže výsledná paleta může mít méně barev, než jste zadali. U zaoblených rohů a obrysu podle průhlednosti aplikace používá původní detekci uvnitř obrysu modelu.
+
+Samotná změna metody zachová paletu i úpravy. Před novou redukcí si uložte kopii projektu. Při otevření projektu se obnoví uložené barvy i ruční úpravy. Nová detekce může trvat déle, zejména ve webové verzi.
 
 Projekt ukládá vybranou metodu. **Obnovit automatické obarvení** vrátí režim **Vyvážená**. Při práci s katalogem nebo knihovnou určuje dostupné odstíny výběr filamentů.
 
@@ -183,6 +187,8 @@ Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.
 
 ## Soubory a další vývoj
 
+Pro porovnání produkční detekce s externí referencí K10 spusťte v prostředí projektu `python -B tests/verify_k10.py <adresář-sady>`. Přepínač `--prior` ověří starší sadu palet. Kontrola čte místní podklady a hlásí pořadí barev, automatické počty, otisky PNG a shodu pixelů. S přepínačem `--strict-png` vyžaduje v referenčním prostředí i shodu všech bajtů souborů PNG. Sadu uchovávejte mimo repozitář.
+
 - `app.py` – lokální HTTP rozhraní
 - `conversion.py` – společné převodní operace obou režimů
 - `palette.py` – detekce palety, přiřazení, čištění a ruční přebarvování ploch
@@ -201,7 +207,7 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 
 - **v1.1 · Image Editing & Geometry** — předchozí verze.
 - **v1.2 · User Interface & Workflow** — stabilní verze.
-- **v1.3 · Color Processing 2.0** — plánované zpracování barev.
+- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.
 

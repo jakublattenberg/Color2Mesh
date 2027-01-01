@@ -98,21 +98,26 @@ class Color2MeshTests(unittest.TestCase):
         colors = detect(image)
         self.assertEqual(len(colors), 7)
         self.assertEqual(detect(image, 7), colors)
-        self.assertEqual(detect(image, 9), colors)
-        self.assertEqual(detect(image, mode="graphic"), colors)
+        # K10 can use the two additional slots and artwork selects modal RGBs.
+        expanded = detect(image, 9)
+        artwork = detect(image, mode="graphic")
+        self.assertEqual(len(expanded), 9)
+        self.assertEqual(len(artwork), 7)
         self.assertLessEqual(len(detect(image, 4)), 4)
         options = dict(width=128, height=128, pitch=1, minArea=0)
-        _, _, _, png, _ = process(image, colors, colors, options)
-        preview = Image.open(io.BytesIO(png))
-        regions = set()
-        for x, y in [(350, 50), (550, 200), (220, 445), (112, 470),
-                     (620, 815), (405, 671), (780, 556)]:
-            original = image.getpixel((x, y))
-            detected = preview.getpixel((x * preview.width // image.width,
-                                         y * preview.height // image.height))
-            regions.add(detected)
-            self.assertLessEqual(max(abs(a - b) for a, b in zip(original, detected)), 8)
-        self.assertEqual(len(regions), 7)
+        for shades in (colors, expanded, artwork):
+            with self.subTest(palette=shades):
+                _, _, _, png, _ = process(image, shades, shades, options)
+                preview = Image.open(io.BytesIO(png))
+                regions = set()
+                for x, y in [(350, 50), (550, 200), (220, 445), (112, 470),
+                             (620, 815), (405, 671), (780, 556)]:
+                    original = image.getpixel((x, y))
+                    detected = preview.getpixel((x * preview.width // image.width,
+                                                 y * preview.height // image.height))
+                    regions.add(detected)
+                    self.assertLessEqual(max(abs(a - b) for a, b in zip(original, detected)), 8)
+                self.assertEqual(len(regions), 7)
 
     def test_photo_palette_keeps_small_yellow_and_orange_areas(self):
         y, x = np.indices((240, 320))

@@ -4,6 +4,19 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
+  version:'1.3', development:true, revision:1,
+  cs:[
+   'Automatické obarvení teď vybírá odstíny z obrázku podle metody. Vyvážená kombinuje plochy a odstíny, Plochá grafika vybírá typické barvy ploch a Fotografie upřednostňuje věrnost tónů.',
+   'Výrazné barvy dávají přednost menším souvislým barevným detailům. Celková barevná věrnost může klesnout.',
+   'Automatický počet barev, přesné barvy v rámci limitu a výběr odstínů uvnitř zaobleného nebo průhledností určeného obrysu fungují jako ve v1.2.'
+  ],
+  en:[
+   'Automatic colouring now picks source shades according to the method. Balanced combines flat areas and typical shades, Flat artwork favours common colours within each group, and Photographs prioritises tonal fidelity.',
+   'Vivid colours favours small, connected colour accents, which can reduce overall colour fidelity.',
+   'Automatic colour count, exact colours within the limit and shade selection inside rounded or transparency outlines work as in v1.2.'
+  ]
+ },
+ {
   version:'1.2', revision:10,
   cs:[
    'Na počítači můžete skrýt panel nastavení a získat víc místa pro náhled. Panel skryjete i zobrazíte stejnou ikonou vedle přiblížení.',

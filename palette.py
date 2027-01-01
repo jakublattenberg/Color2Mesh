@@ -45,24 +45,76 @@ def png_bytes(image):
 def original_preview(im):
     x=im.copy();x.thumbnail((900,900),Image.Resampling.LANCZOS);return png_bytes(x)
 
-def perceptual_palette(sample, count, mode):
-    pixels = np.asarray(sample, dtype=np.uint32).reshape(-1, 3)
-    packed = (pixels[:, 0] << 16) | (pixels[:, 1] << 8) | pixels[:, 2]
-    values, frequency = np.unique(packed, return_counts=True)
-    rgb = np.column_stack((values >> 16, (values >> 8) & 255, values & 255))
-    perceptual = lab(rgb)
-    # Bin in Lab to compare lightness and chromatic differences with the same metric
-    # used by the preview. Each bin's centre is weighted by its visible pixel count.
-    cells = np.rint(perceptual / 6).astype(np.int32)
-    cells -= cells.min(axis=0)
-    cell_ids = np.ravel_multi_index(cells.T, tuple(cells.max(axis=0) + 1))
-    _, bins = np.unique(cell_ids, return_inverse=True)
-    weights = np.bincount(bins, weights=frequency)
-    centres = np.column_stack([
-        np.bincount(bins, weights=channel * frequency) / weights for channel in perceptual.T
-    ])
+class _Histogram:
+    """One Lab histogram shared by the v1.2 count decision and K10 shade selection."""
+
+    def __init__(self, sample, *, spatial):
+        pixels = np.asarray(sample, dtype=np.uint32)
+        packed = (pixels[:, :, 0] << 16) | (pixels[:, :, 1] << 8) | pixels[:, :, 2]
+        if spatial:
+            values, inverse, frequency = np.unique(packed, return_inverse=True, return_counts=True)
+            self.inverse = inverse.reshape(packed.shape)
+        else:
+            values, frequency = np.unique(packed.ravel(), return_counts=True)
+        self.rgb = np.column_stack((values >> 16, (values >> 8) & 255, values & 255))
+        self.frequency = frequency
+        self.perceptual = lab(self.rgb)
+        cells = np.rint(self.perceptual / 6).astype(np.int32)
+        cells -= cells.min(axis=0)
+        cell_ids = np.ravel_multi_index(cells.T, tuple(cells.max(axis=0) + 1))
+        _, self.bins = np.unique(cell_ids, return_inverse=True)
+        self.weights = np.bincount(self.bins, weights=frequency)
+        self.centres = np.column_stack([
+            np.bincount(self.bins, weights=channel * frequency) / self.weights
+            for channel in self.perceptual.T
+        ])
+        self.neighbours = cKDTree(self.centres).query_ball_point(self.centres, r=10)
+
+    def representatives(self):
+        # Actual source RGB nearest each bin centre, breaking ties in packed RGB order.
+        delta = np.sum((self.perceptual - self.centres[self.bins]) ** 2, axis=1)
+        order = np.lexsort((np.arange(len(delta)), delta, self.bins))
+        _, first = np.unique(self.bins[order], return_index=True)
+        return self.rgb[order[first]]
+
+    def spatial_weights(self):
+        """Four-neighbour coherence and peak contrast on the intact sampled grid."""
+        grid = self.perceptual[self.inverse]
+        contrast = np.zeros(self.inverse.shape, np.float32)
+        coherent = np.zeros(self.inverse.shape, bool)
+        for axis in (0, 1):
+            distance = np.linalg.norm(np.diff(grid, axis=axis), axis=-1)
+            for side in (slice(None, -1), slice(1, None)):
+                view = (side, slice(None)) if axis == 0 else (slice(None), side)
+                np.maximum(contrast[view], distance, out=contrast[view])
+                coherent[view] |= distance <= 12
+
+        # Aggregate over radius-10 neighbourhoods so a fringe of a common shade
+        # does not qualify as a rare accent on its own.
+        edge = np.clip((contrast - 10) / 40, 0, 1) * coherent
+        pixel_bins = self.bins[self.inverse].ravel()
+        groups = np.repeat(np.arange(len(self.weights)), [len(g) for g in self.neighbours])
+        nearby = np.concatenate(self.neighbours)
+
+        def totals(mass):
+            return np.bincount(groups, weights=mass[nearby], minlength=len(self.weights))
+
+        support = totals(self.weights)
+        coherence = totals(np.bincount(pixel_bins, weights=coherent.ravel())) / support
+        edges = totals(np.bincount(pixel_bins, weights=edge.ravel())) / support
+        total = self.weights.sum()
+        gate = (support >= max(2, total * .00025)) & (coherence >= .5)
+        rare = np.clip(1 - support / (.025 * total), 0, 1) * np.sqrt(edges) * coherence * gate
+        guard = np.where((support < .01 * total) & (coherence < .25), .1, 1.)
+        return guard, rare
+
+
+def _legacy_palette(histogram, count, mode):
+    """Original reduction for masked samples and the automatic colour count."""
+    rgb, frequency, bins = histogram.rgb, histogram.frequency, histogram.bins
+    perceptual, weights = histogram.perceptual, histogram.weights
+    centres, neighbours = histogram.centres, histogram.neighbours
     graphic = mode == "graphic"
-    neighbours = cKDTree(centres).query_ball_point(centres, r=10)
     if mode in ("balanced", "graphic"):
         flat = flat_palette(rgb, frequency, bins, weights.copy(), neighbours, count if graphic else None,
                             graphic=graphic)
@@ -71,12 +123,12 @@ def perceptual_palette(sample, count, mode):
     chroma_weight = {"balanced": 1.5, "vivid": 3.0}.get(mode, 0.0)
     return photo_palette(rgb, perceptual, bins, weights, centres, neighbours, count, chroma_weight)
 
-def flat_palette(rgb, frequency, bins, weights, neighbours, count, *, graphic):
+def flat_palette(rgb, frequency, bins, weights, neighbours, count, *, graphic, support_scale=1):
     """Find dominant groups of nearly flat colours, including in compressed artwork."""
     pixel_count = frequency.sum()
     palette = []
     claimed = np.zeros(len(weights), dtype=bool)
-    minimum_support = max(1, pixel_count * (.005 if graphic else .0025))
+    minimum_support = max(1, pixel_count * (.005 if graphic else .0025) * support_scale)
     for index in range((count or 9) if graphic else 10):
         support = np.array([weights[group].sum() if weight else 0
                             for group, weight in zip(neighbours, weights)])
@@ -123,7 +175,157 @@ def photo_palette(rgb, perceptual, bins, weights, centres, neighbours, count, ch
         residual = np.minimum(residual, np.sum((centres - centres[selected]) ** 2, axis=1))
     return palette
 
-def detect(im,n=None,mode="balanced",*,outline=None,inset=0):
+def _distances(points, centres):
+    return np.sum((points[:, None] - centres[None]) ** 2, axis=-1)
+
+
+def _cluster(centres, representatives, weights, count):
+    """K10: three seeded starts, measured after snapping to distinct source shades."""
+    k = min(count, len(centres))
+    if k == 1:
+        mean = np.average(centres, axis=0, weights=weights)
+        return [int(np.argmin(np.sum((representatives - mean) ** 2, axis=1)))]
+
+    rng = np.random.default_rng(70500 + count)
+    best, best_loss = None, np.inf
+    for restart in range(3):
+        first = int(weights.argmax() if restart == 0 else rng.choice(len(centres), p=weights / weights.sum()))
+        seeds = [first]
+        distance = np.sum((centres - centres[first]) ** 2, axis=1)
+        while len(seeds) < k:
+            score = weights * distance
+            score[seeds] = 0
+            if score.sum() > 0:
+                index = int(rng.choice(len(centres), p=score / score.sum()))
+            else:
+                index = next(j for j in range(len(centres)) if j not in seeds)
+            seeds.append(index)
+            distance = np.minimum(distance, np.sum((centres - centres[index]) ** 2, axis=1))
+
+        means = centres[seeds]
+        for _ in range(25):
+            distances = _distances(centres, means)
+            labels = distances.argmin(axis=1)
+            updated = means.copy()
+            for j in range(k):
+                mask = labels == j
+                if mask.any():
+                    updated[j] = np.average(centres[mask], axis=0, weights=weights[mask])
+                else:
+                    updated[j] = centres[(weights * distances.min(axis=1)).argmax()]
+            if np.allclose(updated, means, atol=.02, rtol=0):
+                means = updated
+                break
+            means = updated
+
+        assignment = _distances(centres, means).argmin(axis=1)
+        selected = []
+        for j in range(k):
+            delta = np.sum((representatives - means[j]) ** 2, axis=1)
+            delta[selected] = np.inf
+            members = np.flatnonzero((assignment == j) & np.isfinite(delta))
+            selected.append(int(members[delta[members].argmin()] if len(members) else delta.argmin()))
+        loss = np.sum(weights * _distances(centres, representatives[selected]).min(axis=1))
+        if loss < best_loss:
+            best, best_loss = selected, loss
+    return best
+
+
+def _refine_photo(centres, representatives, weights, selected, allowed):
+    """Keep Lab assignments, accepting only improvements in weighted CIEDE2000."""
+    def objective(indices):
+        labels = _distances(centres, representatives[indices]).argmin(axis=1)
+        error = ciede2000(centres, representatives[np.array(indices)[labels]])
+        return np.sum(weights * error), labels
+
+    loss, labels = objective(selected)
+    for _ in range(2):
+        changed = False
+        for j in range(len(selected)):
+            mask = labels == j
+            members = np.flatnonzero(mask)
+            if not len(members):
+                continue
+            centre = np.average(centres[mask], axis=0, weights=weights[mask])
+            near = members[np.argsort(np.sum((representatives[members] - centre) ** 2, axis=1))[:8]]
+            dominant = members[np.argsort(-weights[members])[:4]]
+            pool = dict.fromkeys([selected[j], *near.tolist(), *dominant.tolist()])
+            candidates = [i for i in pool if allowed[i] and (i == selected[j] or i not in selected)]
+            errors = ciede2000(centres[mask, None], representatives[candidates][None])
+            for rank in np.argsort(np.sum(weights[mask, None] * errors, axis=0))[:3]:
+                trial = selected.copy()
+                trial[j] = candidates[rank]
+                if trial == selected:
+                    continue
+                new_loss, assignment = objective(trial)
+                if new_loss < loss - 1e-8:
+                    selected, labels, loss = trial, assignment, new_loss
+                    changed = True
+                    break
+        if not changed:
+            break
+    return selected
+
+
+def _artwork_palette(histogram, shades, allowed):
+    """Choose the most frequent allowed source RGB in each region of Lab space."""
+    distance = _distances(histogram.perceptual, shades)
+    labels = distance.argmin(axis=1)
+    choices = []
+    for j in range(len(shades)):
+        members = np.flatnonzero((labels == j) & allowed[histogram.bins])
+        frequency = histogram.frequency[members]
+        order = np.lexsort((members, distance[members, j], -frequency))
+        choices.append((frequency.sum(), hex_color(histogram.rgb[members[order[0]]])))
+    return [colour for _, colour in sorted(choices, key=lambda pair: -pair[0])]
+
+
+def _k10(histogram, count, mode):
+    guard, rare = histogram.spatial_weights()
+    allowed = guard >= 1
+    if not allowed.any():
+        allowed[:] = True
+    if mode == "balanced" and allowed.all():
+        # E02 uses a quarter of the original minimum support for flat artwork.
+        flat = flat_palette(histogram.rgb, histogram.frequency, histogram.bins,
+                            histogram.weights.copy(), histogram.neighbours, None,
+                            graphic=False, support_scale=.25)
+        if flat and count >= len(flat):
+            return flat
+
+    source = histogram.representatives()
+    representatives = lab(source)
+    centres = histogram.centres
+    if mode == "vivid":
+        chroma = np.linalg.norm(centres[:, 1:], axis=1)
+        weights = histogram.weights * (1 + np.minimum(chroma / 40, 2) ** 2) * (1 + 8 * rare) * guard
+        selected = _cluster(centres, representatives, weights, count)
+    else:
+        weights = histogram.weights * guard
+        indices = _cluster(centres, representatives, weights, min(count, int(allowed.sum())))
+        selected = []
+        for index in indices:
+            if not allowed[index] or index in selected:
+                distance = np.sum((representatives - representatives[index]) ** 2, axis=1)
+                distance[~allowed] = np.inf
+                distance[selected] = np.inf
+                index = int(distance.argmin())
+            selected.append(index)
+        if mode == "photo":
+            selected = _refine_photo(centres, representatives, weights, selected, allowed)
+        if mode == "graphic":
+            return _artwork_palette(histogram, representatives[selected], allowed)
+
+    # Report by actual population, independent of the weights used to choose shades.
+    labels = _distances(centres, representatives[selected]).argmin(axis=1)
+    population = np.bincount(labels, weights=histogram.weights, minlength=len(selected))
+    order = np.lexsort((selected, -population))
+    return [hex_color(source[selected[i]]) for i in order]
+
+
+def detect(im, n=None, mode="balanced", *, outline=None, inset=0):
+    if n is not None and (type(n) is not int or not 2 <= n <= 9):
+        raise UserError("detectRange")
     if mode not in DETECTION_MODES:
         raise UserError("invalidDetectionMode")
     # Read exact flat colours first; only use adaptive palette when genuinely needed.
@@ -143,7 +345,13 @@ def detect(im,n=None,mode="balanced",*,outline=None,inset=0):
     exact=sample.getcolors(10)
     if exact is not None and 1<=len(exact)<=9 and (n is None or n>=len(exact)):
         return [hex_color(c) for _,c in sorted(exact,reverse=True)]
-    return perceptual_palette(sample, n, mode)
+    # A packed list of visible pixels no longer has meaningful spatial neighbours.
+    histogram = _Histogram(sample, spatial=not outline)
+    if outline:
+        return _legacy_palette(histogram, n, mode)
+    if n is None:
+        n = len(_legacy_palette(histogram, None, mode))
+    return _k10(histogram, n, mode)
 
 def closest(rgb,palette,distance=None):
     a=lab(rgb);p=lab([rgb_tuple(c) for c in palette])

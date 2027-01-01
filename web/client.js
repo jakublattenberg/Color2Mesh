@@ -647,6 +647,7 @@ $('previewImage').onclick=event=>{
 };
 function syncControls(){
  if(state.closing)return;
+ $('outlineDetectionHelp').hidden=!outlineKey(currentSettings());
  const available=!!state.source, busyWithEdit=state.exporting||state.painting;
  const ready=!!state.preview&&!state.dirty&&!busyWithEdit&&!state.loading&&!state.detecting;
  const pending=pixelRefreshPending();

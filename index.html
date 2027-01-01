@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.24.0">v1.2</span></div>
+  <div class="brand"><img class="brand-mark" src="web/color2mesh-logo.png" alt="" width="40" height="40"><b><span>Color</span><em>2</em>Mesh</b><span class="version" data-build="1.25.0">v1.3-dev</span></div>
   <button id="news" class="small-btn" aria-haspopup="dialog" data-i18n-title="whatsNew" data-i18n-aria-label="whatsNew" data-icon="sparkles"><span data-i18n="whatsNew">What's New</span><i id="newsDot" hidden></i></button>
   <div class="header-end"><span class="local-status"><i></i><span data-i18n="local">Local processing</span></span><select id="language" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="cs" lang="cs">Čeština</option></select><button id="theme" class="icon-btn" title="Light/dark mode" aria-label="Toggle theme" data-i18n-title="themeTitle" data-i18n-aria-label="theme" data-icon="sun"></button><button id="quit" class="small-btn" data-i18n-title="quit" data-i18n-aria-label="quit" data-icon="power"><span data-i18n="quit">Quit</span></button></div>
 </header>
@@ -115,7 +115,7 @@
       <div id="detectionOptions">
         <div class="field-row">
           <label for="detectionMode" data-i18n="detectionMode">Detection method</label>
-          <select id="detectionMode" aria-describedby="detectionHelp">
+          <select id="detectionMode" aria-describedby="detectionHelp outlineDetectionHelp">
             <option value="balanced" data-i18n="detectionBalanced" data-hint="detectionBalancedHint">Balanced</option>
             <option value="graphic" data-i18n="detectionGraphic" data-hint="detectionGraphicHint">Flat artwork</option>
             <option value="photo" data-i18n="detectionPhoto" data-hint="detectionPhotoHint">Photographs</option>
@@ -123,6 +123,7 @@
           </select>
         </div>
         <p id="detectionHelp" class="hint"></p>
+        <p id="outlineDetectionHelp" class="hint" hidden data-i18n="detectionOutlineHint"></p>
       </div>
       <div class="field-row"><label for="count" data-i18n="colorCount">Colour count</label><select id="count"><option value="auto" selected data-i18n="auto">Automatic</option><option value="2">2 barvy</option><option value="3">3 barvy</option><option value="4">4 barvy</option><option value="5">5 barev</option><option value="6">6 barev</option><option value="7">7 barev</option><option value="8">8 barev</option><option value="9">9 barev</option></select></div>
       <label id="preserveRegionsOption" class="check" hidden><input id="preserveRegions" type="checkbox" checked> <span data-i18n="preserveRegions">Keep existing regions and recolouring</span></label>

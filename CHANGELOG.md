@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.25.0 · v1.3-dev — Color Processing 2.0 · Stage A
+
+- Integrate the K10 detector in the shared Python core for automatic colour selection. Reuse a single histogram for Auto and shade selection. Keep the v1.2 masked path for rounded and alpha outlines and preserve exact colours within the limit.
+- Use three deterministic Lab clustering starts and source RGB representatives. Refine photo shades with CIEDE2000 and weight coherent rare accents in Vivid. Keep pixel assignment, cleanup, geometry, material matching and project format 8 unchanged.
+- Update the four bilingual method hints, outline guidance, What’s New and offline build. Add focused regression tests and an opt-in comparison against external reference palettes and PNGs.
+
 ## 1.24.0 · Public version v1.2 — User Interface & Workflow
 
 - Mark v1.2 as stable in the application, local server and bilingual What’s New overview. Update the offline cache to `color2mesh-1.24.0`. See [GitHub release notes](RELEASE_NOTES_v1.2.md).

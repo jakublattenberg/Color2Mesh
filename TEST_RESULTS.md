@@ -1,5 +1,16 @@
 # Výsledky ověření Color2Mesh
 
+## v1.3-dev – Color Processing 2.0 · etapa A · interní sestavení 1.25.0
+
+- **Regrese:** 75 testů prošlo. Ukázkový JPEG má při automatice sedm ploch. Test kontroluje všech sedm i při volbě devíti odstínů a v režimu Plochá grafika, kde K10 vybírá jiné reprezentanty. Prošla kontrola syntaxe upravených skriptů, workeru a offline mezipaměti.
+- **K10:** produkční `palette.detect` vrátila shodné HEX ve shodném pořadí ve všech 504 případech, včetně 56 automatických počtů. Starší sada měla shodu 480/480. Porovnání s původní detekcí v1.2 prošlo u všech 36 kombinací obrysů, odsazení a rámečku i u 24 přesných, jednobarevných a drobných vstupů. Porovnávací skript `tests/verify_k10.py` vyžaduje externí podklady.
+- **Náhled:** ze 504 PNG z `process` se v 141 případech shodl SHA-256 souboru. Dalších 362 náhledů mělo identické dekódované pixely při odlišném binárním zápisu. U jediného případu H04, Plochá grafika, 7 barev, se lišilo 3 × 3 pixelů z 750 × 750. Se stejnou paletou dala původní rasterizace v1.2 na stejném počítači bajtově totožný výsledek jako v1.3-dev. Lokální NumPy 2.5.5 a Pillow se zlib-ng se liší od referenčního prostředí s NumPy 2.3.5 na Linuxu. Kontrola celé sady proto hlásí odchylku.
+- **Výkon:** pro pět barev vyšel v hlavní sadě nativní medián 43,2 ms. Zahřátý worker Pyodide v desktopovém Chromu na pěti snímcích a čtyřech metodách dosáhl mediánu 77,7 ms včetně předání požadavku. Po vynechání snímku s přesnými barvami 121,4 ms. Jde o dvě různé sady měření. Údaj prohlížeče nezahrnuje stažení knihoven, vytvoření náhledu ani export.
+- **API a projekty:** místní HTTP server ověřil nahrání, 72 detekcí s ořezem i bez něj a šest chybných dotazů. API smoke prošel s ukázkou i souborem s vyhlazováním. Ověřen projekt formátu 1 bez nové detekce i přechod z otevřené verze v1.2 na nové sestavení s uložením a obnovou vlastní barvy.
+- **Chrome:** lokální server a statický web, režim offline po obnovení, všechny čtyři metody, změna počtu, ruční odstín, historie přebarvení, otevření projektu, PNG a 3MF. Automatizovaná kontrola češtiny, angličtiny, motivů a šířky 375 px proběhla v dočasném profilu.
+- **3MF:** u šesti motivů prošlo všech 12 exportů. Standardní varianta obsahovala jednu sestavu s pojmenovanými díly a EasyPrint jednu síť s indexy materiálů. Ověřeny protisměrné dvojice hran, nenulové plochy trojúhelníků, orientace, rozměry 100 × 100 × 1 mm a objem 10 000 mm³.
+- **Rozsah:** skutečný starší telefon, živý import v EasyPrint a sliceru ani fyzický tisk nebyly ověřeny. Vývojová verze není publikovaná.
+
 ## v1.2 – User Interface & Workflow · interní sestavení 1.24.0
 
 - **Regrese:** všech 68 testů `unittest discover -s tests` prošlo. Pokrývají mimo jiné úpravy obrázku, geometrii, materiály, standardní export a balíček pro EasyPrint. Kontrola syntaxe všech 11 skriptů v `web/` a souboru `offline.js` i kontrola závislostí `pip check` prošly.
