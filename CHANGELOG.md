@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.1 · v1.3-dev — Transparent sample portrait
+
+- Load the built-in portrait PNG with its transparency outline in both the Windows and browser versions. Cache the sample for offline use and preserve the original image in saved projects.
+
 ## 1.29.0 · v1.3-dev — Color Processing 2.0 · Stage C3
 
 - Automatically consider locally contrasting coherent details in Photographs and missing saturated hue families in Vivid colours when at least five shades are selected, with bounded global and tile-level perceptual error. Preserve already represented small saturated accents, the requested colour budget, explicit priority rows and existing project format. Vivid accent protection Off retains Stage C2 selection.

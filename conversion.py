@@ -19,9 +19,9 @@ from footprint import footprint
 from masks import usable_alpha
 from project import MAX_PROJECT_UPLOAD, MAX_UPLOAD, checked_crop, open_project, save_project
 
-VERSION = "1.29.0"
+VERSION = "1.29.1"
 PUBLIC_VERSION = "v1.3-dev"
-SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-mountains.jpeg"
+SAMPLE_IMAGE = Path(__file__).with_name("web") / "sample-portrait.png"
 
 
 @dataclass(frozen=True)
@@ -161,7 +161,7 @@ class ConversionSession:
         if not isinstance(obj, dict):
             raise UserError("requestError")
         if operation == "demo":
-            return self.register(source_from_bytes(SAMPLE_IMAGE.read_bytes(), "Color2Mesh_mountains.jpeg"))
+            return self.register(source_from_bytes(SAMPLE_IMAGE.read_bytes(), "Color2Mesh_portrait.png"))
         if operation == "outline":
             source=cached(self.sources,obj.get("sourceId"))
             return {"hasAlpha":usable_alpha(source.raster(obj.get("crop"), {"outlineType":"alpha"}))}

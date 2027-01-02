@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 Detekce vybírá odstíny přímo ze vzorku obrázku.
 
-**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.29.0` · Formát projektu 8
+**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.29.1` · Formát projektu 8
 
 [Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -54,6 +54,8 @@ Pokud port 8787 používá jiná aplikace, nejprve ji ukončete, případně ru�
 Po prvním spuštění a ukončení aplikace lze spustit `Vytvorit_EXE.cmd`. Nainstaluje PyInstaller a pokusí se vytvořit přenosnou složku `dist\Color2Mesh`. Spustitelný soubor je uvnitř této složky a musí zůstat s ostatními soubory. Samotné EXE není součástí zdrojových souborů.
 
 ## Pracovní postup
+
+Tlačítko **Ukázkový obrázek** načte portrét s průhledným pozadím. V sekci **Obrys modelu** se automaticky zvolí **Podle průhlednosti obrázku**, aby model kopíroval siluetu postavy. Vlastní soubor otevřete tlačítkem **Otevřít obrázek**.
 
 - Při prvním spuštění se aplikace otevře v angličtině. V záhlaví vyberte **Čeština**. Prohlížeč si volbu pro danou adresu zapamatuje a přepnutí zachová rozpracovaný model.
 - Otevřete nebo přetáhněte PNG, JPG, WEBP, BMP nebo TIFF do pracovní plochy.

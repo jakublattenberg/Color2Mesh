@@ -14,7 +14,7 @@ async function initialize() {
  pyodide.FS.mkdir('/color2mesh');
  pyodide.FS.mkdir('/color2mesh/web');
  const assets = modules.map(path => [path, path.split('/').pop()]);
- assets.push(['sample-mountains.jpeg', 'web/sample-mountains.jpeg']);
+ assets.push(['sample-portrait.png', 'web/sample-portrait.png']);
  await Promise.all(assets.map(async ([path, name]) => {
   const response = await fetch(new URL(path, import.meta.url));
   if (!response.ok) throw Error('Could not load '+name);

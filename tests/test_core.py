@@ -6,7 +6,6 @@ import numpy as np
 from PIL import Image
 from geometry import resolve_corners,bad_corners,build_meshes,export_3mf
 from palette import RegionSelection,process,detect,load_image,settings_checked,png_bytes,closest,rgb_tuple
-from conversion import SAMPLE_IMAGE
 
 PALETTE=['#FFFFFF','#000000','#880203','#FABB8B','#888686','#3478C0','#EBAA22','#20743E','#9D4F8B']
 class Color2MeshTests(unittest.TestCase):
@@ -94,7 +93,7 @@ class Color2MeshTests(unittest.TestCase):
         self.assertEqual(len(colors),2);self.assertEqual(labels.tolist(),[[0,0],[1,1]])
         self.assertEqual(len(detect(im)),4)
     def test_jpeg_example_retains_seven_distinct_regions(self):
-        image = load_image(SAMPLE_IMAGE.read_bytes())
+        image = load_image((Path(__file__).resolve().parents[1] / "web" / "sample-mountains.jpeg").read_bytes())
         colors = detect(image)
         self.assertEqual(len(colors), 7)
         self.assertEqual(detect(image, 7), colors)

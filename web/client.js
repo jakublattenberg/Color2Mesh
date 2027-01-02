@@ -971,7 +971,10 @@ async function applyCrop(crop){
 corners.setup();masks.setup();
 setupCrop(applyCrop);
 setupReleases();
-function sourceName(){return state.source.demo?t('sampleFile'):state.source.name}
+function sourceName(){
+ if(!state.source.demo)return state.source.name;
+ return t(state.source.name==='Color2Mesh_portrait.png'?'samplePortrait':'sampleFile');
+}
 function renderFileMeta(){
  if(!state.source)return;
  $('fileMeta').textContent=sourceName()+' · '+num(activeImage().width)+' × '+num(activeImage().height)+' px';
@@ -1025,7 +1028,8 @@ async function loadSource(request,demo=false,project=false){
   const size=modelSize(result,Number($('width').defaultValue));
   const shape={...currentSettings(),width:Number(size.width),height:Number(size.height),
    ...corners.settings(Number(size.width),Number(size.height))};
-  if(shape.outlineType==='alpha'&&!result.hasAlpha)shape.outlineType='rectangle';
+  if(demo&&result.hasAlpha)shape.outlineType='alpha';
+  else if(shape.outlineType==='alpha'&&!result.hasAlpha)shape.outlineType='rectangle';
   const {palette}=shape.outlineType==='alpha'||shape.outlineType==='rounded'&&shape.cornerRadii.some(Boolean)||(mode!=='balanced'&&$('filamentMode').value==='auto')?
    await api('palette',{sourceId:result.id,mode,detectionOptions:appliedDetectionOptions,shape}):result;
   if(state.closing)return;

@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.29.0` · Project format 8
+**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.29.1` · Project format 8
 
 [Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -72,7 +72,7 @@ After setting up `.venv`, run `Vytvorit_EXE.cmd` to build a portable folder with
 
 ## Make your first model
 
-1. The app opens in English by default and remembers your language choice. Click **Sample image** to load the built-in example, or use **Open image** to open your own file.
+1. Click **Sample image** to try a portrait with a transparent background. **Model outline → Image transparency** follows the figure. Use **Open image** for your own file. The app starts in English and remembers your language choice.
 2. Review **Colour palette** and assign your filament colours. For local corrections, click the brush beside the preview, choose a filament and click a region in **Result**. In **Multiple regions**, click each region you want to highlight and use **Merge selection** to assign the chosen filament. Click a selected region again to remove it from the selection.
 3. Set the physical dimensions and colour depth and select a backing colour from the current palette. A depth equal to the full thickness produces a model without a backing layer. Choose **Detail level** to adjust the raster resolution and small-island threshold together.
 4. Click **Export 3MF** and open the result in your slicer. Review the filament assignments and print settings there. The 3MF contains model geometry and materials. Printer-specific profiles are configured in the slicer.

@@ -233,6 +233,7 @@ const translations = {
  loadHint: ['Načtěte obrázek, který chcete tisknout.', 'Open the image you want to print.'],
  sample: ['Ukázkový obrázek', 'Sample image'],
  sampleFile: ['Color2Mesh_hory.jpeg', 'Color2Mesh_mountains.jpeg'],
+ samplePortrait: ['Color2Mesh_portret.png', 'Color2Mesh_portrait.png'],
  open: ['Otevřít obrázek', 'Open image'],
  openProject: ['Otevřít projekt', 'Open project'],
  saveProject: ['Uložit projekt', 'Save project'],

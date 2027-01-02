@@ -199,8 +199,12 @@ class ProjectTests(unittest.TestCase):
         project, original, name = open_project(data)
         self.assertTrue(project["view"]["demo"])
         self.assertEqual(name, demo["name"])
+        self.assertTrue(demo["hasAlpha"])
+        self.assertTrue(name.endswith(".png"))
         with Image.open(io.BytesIO(original)) as image:
             self.assertEqual(image.size, (demo["width"], demo["height"]))
+            self.assertEqual(image.format, "PNG")
+            self.assertEqual(image.getchannel("A").getextrema(), (0, 255))
 
     def test_merge_selection_toggles_and_batch_restores_from_project(self):
         baseline = self.preview(self.session, self.source["id"])
