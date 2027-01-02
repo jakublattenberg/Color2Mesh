@@ -1,5 +1,31 @@
 # Výsledky ověření Color2Mesh
 
+## v1.3-dev – Color Processing 2.0 · etapa C3 · interní sestavení 1.29.0
+
+### Místní ověření integrace (Windows)
+
+- **Sestavení:** na čisté větvi `develop/v1.3` v sestavení 1.28.0 prošel `git apply --check`. Kandidát C3 se aplikoval bez úprav algoritmu. Převodní jádro, záhlaví a offline cache používají 1.29.0, veřejně zůstává v1.3-dev.
+- **Cílená regrese:** prošlo 47/47 testů (6 C3, 15 K10, 8 priorit, 12 projektů, 6 Pages). Prošla syntaxe `web/i18n.js`, `web/releases.js`, `offline.js` a workeru. Dodaný skript `check_transport.py` na místním HTTP serveru potvrdil 8/8 shod palety, náhledu a statistik proti nativnímu JSON adaptéru pro obdélník a obrys z průhlednosti.
+- **Kalibrace:** při pěti barvách a silné ochraně Výrazných barev (12, potlačení šumu zapnuté) nativní Python i Chrome s Pyodide vybraly souvislý akcent `#A0102A` bez izolované `#FF00FF`. Při síle 0 byly na syntetické kalibraci a portrétu H01 HEX včetně pořadí a lokální PNG náhledu bajtově totožné s C2 ze sestavení 1.28.0.
+- **Chrome a statický web:** v dočasné kopii pod cestou aplikace se původní 1.28.0 po výměně souborů aktualizovala na 1.29.0. Ověřena česká i anglická nápověda metod Fotografie a Výrazné barvy. Po načtení knihoven, odpojení sítě v prohlížeči a znovunačtení stránky skutečný worker Pyodide zpracoval nový průhledný PNG. Prošel výřez, obrys podle průhlednosti, nová detekce se zámkem a šesti barvami i uložení a otevření projektu se shodným výřezem, paletou, zámkem, nastavením a náhledem.
+- **Výstupy:** v Chromu online i offline staženy PNG a standardní 3MF. Oba archivy prošly kontrolou ZIP, měly sestavu s díly a trojúhelníky. Dekódované pixely vložených náhledů odpovídaly samostatnému PNG.
+- **Čas:** medián tří měření v ms pro pět barev, Výrazné barvy, síla 12, potlačení šumu zapnuté. Python měří samotnou `palette.detect`. Chrome na PC měří volání `palette` včetně předání do zahřátého workeru a zpět. Bez startu knihoven, výpočtu náhledu a exportu.
+
+| Vstup | Python | Chrome / Pyodide |
+| --- | ---: | ---: |
+| Syntetická kalibrace 192 × 192 px | 20,1 | 46,3 |
+| Portrét H01 768 × 768 px | 352,1 | 554,0 |
+
+- **Rozsah:** automatizované ověření v desktopovém Chromu na místním serveru. Bez měření na fyzickém telefonu, veřejného nasazení, živého importu do sliceru či EasyPrint a bez fyzického tisku. H01 je samostatný měřicí vstup. Dodané výsledky portrétů a plného benchmarku níže jsem znovu neměřil.
+
+### Dodané výsledky kandidáta (Linux)
+
+- 98/98 testů `unittest discover -s tests`, včetně šesti nových testů C3. Syntaxe změněných skriptů JS prošla. HTTP API a nativní JSON adaptér webového workeru: 8/8 kombinací (shodné palety a PNG náhledy i statistiky). Skutečný Pyodide nebyl spuštěn.
+- C3 je lokální analýza kontrastů, nikoli rozpoznávání obličeje. Fotografie zohledňují tónové detaily, Výrazné barvy chybějící syté odstíny. Při pěti a více odstínech se hodnotí alternativy vůči K10 s globálními a prostorovými limity. Omezení se týkají histogramu vzorku, nikoli finálního tiskového rastru. Zůstává počet odstínů, přesné barvy, Auto, C2 s výslovnými prioritami, původní rasterizace a .c2m formát 8.
+- 36 párových konfigurací tří uživatelských portrétů: 15 změněných palet. ΔE₀₀ na manuálně vybraných zdrojových pixelech zubů/rtů se v 11 případech zlepšilo, ve 25 zůstalo shodné. Cyklistka, Fotografie 5: ΔE detailu 13,488 → 5,258, shoda světlé třídy 0 → 100 %, ΔE celého výřezu obličeje 9,443 → 10,432. Dívka s pozadím, Fotografie 9: shoda červené třídy 0 → 93,2 %, ΔE obličeje 6,848 → 6,672. Dívka s průhledností, Výrazné standardní 9: shoda 0 → 70,0 %, ΔE obličeje 9,082 → 8,932. Při některých nízkých počtech zůstává akcent nezachován (např. průhledný portrét, Výrazné silná 5) – využít C2. Hodnocený výřez není segmentace, shoda třídy není pixelová přesnost celého obrazu.
+- 15 PNG z původního benchmarku, 90 párových konfigurací (5/8 barev, Fotografie, Výrazné standardní a silná), 180 skutečných převodů. 81/90 shodných palet včetně pořadí, změněné byly zejména fotografické konfigurace. Průměrná změna ΔE +0,024, SSIM −0,00120, F1 hran +0,00023. Nejvyšší jednotlivé zhoršení ΔE +0,669. V obou kalibracích vzácné červené 12/12 shodných výsledků shody třídy. Medián detekce 144,3 → 215,4 ms v souběžném nativním Linux testu, ne měření na mobilu nebo v Pyodide.
+- Rozsah: šlo o kandidáta proti uživatelovu exportu C2. Původní repozitář a GitHub neměněny. Chromium nebyl spustitelný; skutečný webový worker, aktualizace cache a odezva na mobilu se ověří místně. Živý slicer, EasyPrint ani fyzický tisk nebyly ověřeny. Soukromé obrázky a podklady benchmarku zůstávají mimo repozitář.
+
 ## v1.3-dev – Color Processing 2.0 · etapa C2 · interní sestavení 1.28.0
 
 ### Místní integrace na Windows

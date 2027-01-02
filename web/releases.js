@@ -4,14 +4,15 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.3', development:true, revision:4,
+  version:'1.3', development:true, revision:5,
   cs:[
    'Automatické obarvení teď vybírá odstíny z obrázku podle metody. Vyvážená kombinuje plochy a odstíny, Plochá grafika vybírá typické barvy ploch a Fotografie upřednostňuje věrnost tónů.',
    'Výrazné barvy dávají přednost menším souvislým barevným detailům. Celková barevná věrnost může klesnout.',
    'V metodě Výrazné barvy otevřete Pokročilé nastavení barev. Zvolte ochranu drobných barev, zapněte nebo vypněte potlačení izolovaného šumu a změny potvrďte tlačítkem Použít obarvení.',
    'Projekt si pamatuje použité i zatím nepotvrzené volby. Obnovit výchozí nastaví standardní ochranu se zapnutým potlačením šumu a zachová aktuální náhled.',
    'Automatický počet a přesné barvy v rámci limitu zůstávají zachované. K10 nově vybírá odstíny i uvnitř zaobleného nebo průhledností určeného obrysu, včetně pokročilého nastavení Výrazných barev.',
-   'Vyberte prioritní odstín z originálu nebo uzamkněte řádek palety. Automatické obarvení vyhradí uzamčené barvy v rámci počtu barev a dopočítá zbývající odstíny.'
+   'Vyberte prioritní odstín z originálu nebo uzamkněte řádek palety. Automatické obarvení vyhradí uzamčené barvy v rámci počtu barev a dopočítá zbývající odstíny.',
+   'Při pěti a více barvách Fotografie chrání malé kontrastní tónové detaily a Výrazné barvy zvažují i chybějící syté odstíny. Zohledňují kvalitu celé plochy i jejích částí a zachovávají počet barev.'
   ],
   en:[
    'Automatic colouring now picks source shades according to the method. Balanced combines flat areas and typical shades, Flat artwork favours common colours within each group, and Photographs prioritises tonal fidelity.',
@@ -19,7 +20,8 @@ const releases = [
    'Open Advanced colour settings in Vivid colours to adjust small accent protection and suppress isolated colour noise. Select Apply colouring to run a new detection.',
    'Projects remember both applied and pending choices. Reset defaults selects Normal protection and enables noise suppression while keeping the current preview.',
    'Automatic colour count and exact colours within the limit are preserved. K10 now selects shades within rounded and transparency-based outlines, including advanced Vivid settings.',
-   'Pick a priority shade from the original or lock a palette row. Automatic colouring reserves locked colours within the selected count and optimises the remaining shades.'
+   'Pick a priority shade from the original or lock a palette row. Automatic colouring reserves locked colours within the selected count and optimises the remaining shades.',
+   'With five or more colours, Photographs protects small contrasting tonal details and Vivid colours considers missing saturated hues. Both check overall and local fidelity without adding colours.'
   ]
  },
  {

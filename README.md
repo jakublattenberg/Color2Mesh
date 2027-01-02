@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.28.0` · Project format 8
+**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.29.0` · Project format 8
 
 [Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -178,6 +178,10 @@ Changing the method alone leaves your palette and edits in place. Save a copy be
 
 The project saves the selected method. **Restore automatic colouring** returns to **Balanced**. Manufacturer and library sources use their selected filament colours.
 
+### Automatic detail protection
+
+With five or more detected shades, Photographs considers coherent local lightness contrasts and Vivid colours looks for poorly represented saturated hue families. Alternatives must reduce the weighted detail error within a bounded overall and regional colour error. Existing coherent saturated accents are also guarded. The protection level in Vivid colours controls the trade-off; Off retains Stage C2. This analysis does not detect faces, increase the material count, or override explicit priorities. It does not guarantee that a detail can be printed; use the priority colour picker if an important shade is missing.
+
 ### Priority colours
 
 A lock next to a row keeps its source shade, filament and name. With the automatic colour source, **Apply colouring** reserves those rows within the selected colour count and optimises only the remaining source shades. To sample an important shade, select **Pick priority colour**, click the source swatch of a row to replace, then click the visible original image. The source shade is sampled from the displayed original preview. If the filament still matches the source and has no assigned catalogue entry, both swatches change; otherwise the assigned filament stays unchanged. The row is locked and the preview updates; **Apply colouring** runs the full constrained detection. Cancel with Esc or the same button. A locked manual colour is activated only by an explicit new reduction. If you request fewer colours than locked rows, unlock an unwanted row first. Project format 8 already stores locks. Priorities do not guarantee that every detail prints; assigning a priority takes a slot from other colours.
@@ -198,7 +202,7 @@ Set **Frame (mm)** and select **Frame colour** from the image palette in **Model
 
 ## Development and testing
 
-To compare the production detector with the external K10 reference, use `python -B tests/verify_k10.py <bundle-root>` in the project environment. Add `--prior` to check the earlier palette set. The verifier reads local fixtures and reports palette order, automatic counts, PNG hashes and decoded pixels. Use `--strict-png` to require byte-identical PNGs in the reference environment. Keep the bundle outside the repository. Use `--vivid` for the 60 Stage B configurations and the 12 default comparisons against Stage A.
+The external K10 reference predates C3; use the 1.28.0 implementation for strict reference equality. C3 intentionally changes eligible automatic palettes. To compare the production detector with the external K10 reference, use `python -B tests/verify_k10.py <bundle-root>` in the project environment. Add `--prior` to check the earlier palette set. The verifier reads local fixtures and reports palette order, automatic counts, PNG hashes and decoded pixels. Use `--strict-png` to require byte-identical PNGs in the reference environment. Keep the bundle outside the repository. Use `--vivid` for the 60 Stage B configurations and the 12 default comparisons against Stage A.
 
 | Path | Purpose |
 | --- | --- |
@@ -248,7 +252,7 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 
 - **v1.1 · Image Editing & Geometry** — previous release.
 - **v1.2 · User Interface & Workflow** — stable.
-- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection. Stage B adds advanced Vivid controls. Stage C1 extends K10 to rounded and transparency-based outlines. Stage C2 adds constrained detection with priority colours.
+- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection. Stage B adds advanced Vivid controls. Stage C1 extends K10 to rounded and transparency-based outlines. Stage C2 adds constrained detection with priority colours. Stage C3 introduces guarded automatic detail protection.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.
 

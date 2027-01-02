@@ -92,7 +92,8 @@ class _Histogram:
             np.bincount(self.bins, weights=channel * frequency) / self.weights
             for channel in self.perceptual.T
         ])
-        self.neighbours = cKDTree(self.centres).query_ball_point(self.centres, r=10)
+        self.tree = cKDTree(self.centres)
+        self.neighbours = self.tree.query_ball_point(self.centres, r=10)
 
     def representatives(self):
         # Actual source RGB nearest each bin centre, breaking ties in packed RGB order.
@@ -364,6 +365,203 @@ def _k10(histogram, count, mode, options):
 
 
 
+def _detail_weights(h, mode, shades):
+    """Locally contrasting, colour-coherent pixel groups, never mask borders.
+
+    Use a box filter at 6% of the shorter sampled side and at least two
+    similar four-neighbours. Photo measures luminance; Vivid also measures
+    the chromatic contrast and favours hue families absent from the palette.
+    """
+    grid = h.perceptual[h.inverse]
+    visible = np.ones(grid.shape[:2], bool) if h.visible is None else h.visible
+    size = max(5, int(min(grid.shape[:2]) * .06) // 2 * 2 + 1)
+    coverage = np.maximum(ndi.uniform_filter(visible.astype(np.float32), size), .001)
+    residual = np.zeros(visible.shape, np.float32)
+    for channel in range(3):
+        field = grid[..., channel]
+        local = ndi.uniform_filter(field * visible, size) / coverage
+        residual += (field - local) ** 2
+        if channel == 0:
+            tonal_contrast = np.sqrt(residual)
+    chromatic_contrast = np.sqrt(residual)
+    contrast = tonal_contrast if mode == "photo" else chromatic_contrast
+    coherent = np.zeros(visible.shape, np.uint8)
+    for axis in (0, 1):
+        a, b = ((slice(None, -1), slice(None)), (slice(1, None), slice(None))) if axis == 0 else (
+            (slice(None), slice(None, -1)), (slice(None), slice(1, None)))
+        similar = (np.linalg.norm(grid[a] - grid[b], axis=-1) < 12) & visible[a] & visible[b]
+        coherent[a] += similar
+        coherent[b] += similar
+    bins = h.bins[h.inverse[visible]]
+    mass = np.bincount(bins, weights=(np.clip((contrast - 8) / 25, 0, 1) ** 2 *
+                        (coherent >= 2))[visible], minlength=len(h.weights))
+    # Pool neighbouring shades, not individual RGB values or isolated speckles.
+    groups = h.tree.query_ball_point(h.centres, r=16)
+    support = np.array([h.weights[g].sum() for g in groups])
+    local_mass = np.array([mass[g].sum() for g in groups])
+    total = h.weights.sum()
+    eligible = ((support >= max(12, total * .0003)) &
+                (local_mass >= np.maximum(8, support * .12)) & (support < total * .12))
+    factor = np.clip(1 - support / (total * .12), 0, 1) * (total / np.maximum(support, total * .001)) ** .8
+    detail = mass * factor * eligible
+    # Protect already well represented saturated, coherent small details too.
+    full_mass = np.bincount(bins, weights=(np.clip((chromatic_contrast - 8) / 25, 0, 1) ** 2 *
+                              (coherent >= 2))[visible], minlength=len(h.weights))
+    protection = ((support >= max(12, total * .0003)) & (support < total * .025) &
+                  (full_mass >= max(6, total * .00004)) &
+                  (np.linalg.norm(h.centres[:, 1:], axis=1) >= 35))
+    if mode == "vivid":
+        points = h.centres[:, 1:]
+        chroma = np.linalg.norm(points, axis=1)
+        palette_chroma = np.linalg.norm(shades[:, 1:], axis=1)
+        unit = points / np.maximum(chroma[:, None], 1e-6)
+        palette_unit = shades[:, 1:] / np.maximum(palette_chroma[:, None], 1e-6)
+        cosine = unit @ palette_unit.T
+        cosine[:, palette_chroma < 20] = -1
+        angle = np.degrees(np.arccos(np.clip(cosine.max(axis=1), -1, 1)))
+        novelty = np.clip((angle - 12) / 32, 0, 1) * np.clip((chroma - 18) / 20, 0, 1)
+        missing = detail * novelty ** 2
+        if missing.sum() <= .025 * detail.sum():
+            return None
+        detail = missing
+    if detail.sum() <= 0:
+        return None
+    # Compare local fidelity in the sampled artwork, ignoring almost-empty
+    # tiles. These are geometric image tiles, not a face or object detector.
+    y = np.arange(visible.shape[0]) * 8 // visible.shape[0]
+    x = np.arange(visible.shape[1]) * 8 // visible.shape[1]
+    ids = (y[:, None] * 8 + x[None, :])[visible]
+    tiles = np.bincount(ids * len(h.weights) + bins, minlength=64 * len(h.weights)).reshape(64, -1)
+    population = tiles.sum(axis=1)
+    valid = population >= max(12, total * .002)
+    if not valid.any():
+        return None
+    return detail / detail.sum(), eligible, tiles[valid] / population[valid, None], protection
+
+
+def _detail_palette(h, base, mode, options):
+    """C3: accept a detail-aware palette only with bounded fidelity loss.
+
+    At most 48 diverse source candidates, plus a few ordinary seeded
+    clustering starts. Evaluate the actual Lab nearest-colour assignment
+    with CIEDE2000. Never allocate an extra colour or change rasterization.
+    """
+    strength = options["rareStrength"]
+    if (mode not in ("photo", "vivid") or len(base) < 5 or
+            (mode == "vivid" and strength == 0) or
+            min(h.inverse.shape) < 16 or h.inverse.size > 640 * 640):
+        return base
+    shades = lab([rgb_tuple(c) for c in base])
+    info = _detail_weights(h, mode, shades)
+    if info is None:
+        return base
+    detail, eligible, tiles, protection = info
+    reps = h.representatives()
+    candidates = lab(reps)
+    colours = [hex_color(c) for c in reps]
+    dist = _distances(h.centres, shades)
+    errors = ciede2000(h.centres[:, None], shades[None])
+    current = errors[np.arange(len(h.weights)), dist.argmin(axis=1)]
+    protected = protection & (current <= 10)
+    protection_limit = current[protected] + 8
+    global_weights = h.weights / h.weights.sum()
+    if mode == "photo":
+        cap, scale, tile_cap = .5, 1.3, 3.
+    else:
+        cap, scale, tile_cap = {4: (.35, .9, 2.5), 8: (.55, 1.5, 3.),
+                                12: (.7, 2., 4.)}[strength]
+    weights = global_weights + scale * detail
+    initial = float(global_weights @ current)
+    local_initial = float(detail @ current)
+    tile_initial = tiles @ current
+    # Do not let a detail heuristic spend more than an absolute or relative
+    # global tolerance; it must make a meaningful improvement on the detail.
+    cap = min(cap, .15 * initial)
+    gain = min(.6, .1 * local_initial)
+    if gain < .05:
+        return base
+    guard, _ = h.spatial_weights()
+    allowed = guard >= 1 if mode == "photo" or options["noiseGuard"] else np.ones(len(guard), bool)
+    opportunity = detail * np.maximum(current - 4, 0)
+    scores = np.array([opportunity[g].sum() for g in h.neighbours])
+    shortlist = []
+    for i in np.argsort(-scores, kind="stable"):
+        if scores[i] <= 0:
+            break
+        if not eligible[i] or not allowed[i] or colours[i] in base:
+            continue
+        if shortlist and np.min(np.linalg.norm(candidates[shortlist] - candidates[i], axis=1)) < 5:
+            continue
+        shortlist.append(int(i))
+        if len(shortlist) >= 48:
+            break
+    if not shortlist:
+        return base
+    pool_dist = _distances(h.centres, candidates[shortlist])
+    pool_error = ciede2000(h.centres[:, None], candidates[shortlist][None])
+    best_score = float(weights @ current)
+    result = base.copy()
+    for j in range(len(base)):
+        other = dist.copy()
+        other[:, j] = np.inf
+        index = other.argmin(axis=1)
+        remain = other[np.arange(len(index)), index]
+        remain_error = errors[np.arange(len(index)), index]
+        trial_error = np.where(pool_dist < remain[:, None], pool_error, remain_error[:, None])
+        # Ties in closest() go to the earlier index. Re-evaluate the exact
+        # whole candidate palette below, including this tie convention.
+        scores = weights @ trial_error
+        rejected = ((global_weights @ trial_error > initial + cap) |
+                    ((tiles @ trial_error - tile_initial[:, None]).max(axis=0) > tile_cap) |
+                    (detail @ trial_error > local_initial - gain) |
+                    (trial_error[protected] > protection_limit[:, None]).any(axis=0))
+        scores[rejected] = np.inf
+        for a in np.argsort(scores, kind="stable"):
+            if scores[a] >= best_score - .04:
+                break
+            trial = base.copy()
+            trial[j] = colours[shortlist[a]]
+            trial_shades = lab([rgb_tuple(c) for c in trial])
+            trial_e = ciede2000(h.centres, trial_shades[_distances(h.centres, trial_shades).argmin(axis=1)])
+            score = float(weights @ trial_e)
+            if (global_weights @ trial_e <= initial + cap and
+                    (tiles @ trial_e - tile_initial).max() <= tile_cap and
+                    detail @ trial_e <= local_initial - gain and
+                    (trial_e[protected] <= protection_limit).all() and score < best_score - .04):
+                best_score, result = score, trial
+                break
+    # Re-clustering can free a slot without sacrificing a whole local tone.
+    # Noise-gated representative bins cannot be used for new shades when
+    # noise suppression is active.
+    for boost in ((.05, .15) if mode == "photo" else (.05, .15, .4)):
+        selected = _cluster(h.centres, candidates, global_weights + boost * detail, len(base))
+        if len(selected) != len(base) or not allowed[selected].all():
+            continue
+        trial_shades = candidates[selected]
+        labels = _distances(h.centres, trial_shades).argmin(axis=1)
+        trial_e = ciede2000(h.centres, trial_shades[labels])
+        score = float(weights @ trial_e)
+        if (global_weights @ trial_e <= initial + cap and
+                (tiles @ trial_e - tile_initial).max() <= tile_cap and
+                detail @ trial_e <= local_initial - gain and
+                (trial_e[protected] <= protection_limit).all() and score < best_score - .04):
+            best_score = score
+            result = [colours[i] for i in selected]
+    # Keep K10's population ordering; check the resulting tie order again.
+    if result != base:
+        final = lab([rgb_tuple(c) for c in result])
+        labels = _distances(h.centres, final).argmin(axis=1)
+        populations = np.bincount(labels, weights=h.weights, minlength=len(result))
+        result = [result[i] for i in np.argsort(-populations, kind="stable")]
+        final = lab([rgb_tuple(c) for c in result])
+        e = ciede2000(h.centres, final[_distances(h.centres, final).argmin(axis=1)])
+        if (global_weights @ e > initial + cap or (tiles @ e - tile_initial).max() > tile_cap or
+                detail @ e > local_initial - gain or (e[protected] > protection_limit).any() or
+                weights @ e >= weights @ current - .04):
+            return base
+    return result
+
+
 def checked_priority_rows(rows):
     """API rows reserve a slot; null source is geometry-only, never an anchor."""
     if not isinstance(rows, list) or len(rows) > 9:
@@ -563,7 +761,8 @@ def detect(im, n=None, mode="balanced", *, outline=None, inset=0, detection_opti
         if fixed:
             n = min(9, max(n, len(fixed) + int(not anchors)))
     if not fixed:
-        return _k10(histogram, n, mode, options)
+        base = _k10(histogram, n, mode, options)
+        return _detail_palette(histogram, base, mode, options)
     remaining = _constrained_palette(histogram, n-len(fixed), mode, options, anchors, forbidden, n) if n>len(fixed) else []
     if not anchors and not remaining:
         raise UserError("paletteRange")
