@@ -4,24 +4,26 @@
 // Optional date: YYYY-MM-DD. Bump revision when updating notes.
 const releases = [
  {
-  version:'1.3', development:true, revision:6,
+  version:'1.3', revision:7,
   cs:[
+   'Barevné jádro K10 nabízí čtyři metody výběru odstínů. Když změníte rozměry nebo obrys, paleta zůstane stejná včetně nepoužitých barev, přiřazených filamentů a ručních úprav. Pro nový výběr uvnitř obrysu klikněte v automatickém režimu na Použít obarvení.',
    'Tlačítkem Ukázkový obrázek otevřete portrét s průhledným pozadím. Obrys modelu sleduje siluetu postavy.',
    'Automatické obarvení teď vybírá odstíny z obrázku podle metody. Vyvážená kombinuje plochy a odstíny, Plochá grafika vybírá typické barvy ploch a Fotografie upřednostňuje věrnost tónů.',
    'Výrazné barvy dávají přednost menším souvislým barevným detailům. Celková barevná věrnost může klesnout.',
    'V metodě Výrazné barvy otevřete Pokročilé nastavení barev. Zvolte ochranu drobných barev, zapněte nebo vypněte potlačení izolovaného šumu a změny potvrďte tlačítkem Použít obarvení.',
    'Projekt si pamatuje použité i zatím nepotvrzené volby. Obnovit výchozí nastaví standardní ochranu se zapnutým potlačením šumu a zachová aktuální náhled.',
-   'Automatický počet a přesné barvy v rámci limitu zůstávají zachované. K10 nově vybírá odstíny i uvnitř zaobleného nebo průhledností určeného obrysu, včetně pokročilého nastavení Výrazných barev.',
+   'Automatický počet a přesné barvy v rámci limitu zůstávají zachované. K10 vybírá odstíny z viditelné části motivu uvnitř zaobleného obrysu nebo obrysu podle průhlednosti. Vynechá otvory a průhledné mezery.',
    'Vyberte prioritní odstín z originálu nebo uzamkněte řádek palety. Automatické obarvení vyhradí uzamčené barvy v rámci počtu barev a dopočítá zbývající odstíny.',
    'Při pěti a více barvách Fotografie chrání malé kontrastní tónové detaily a Výrazné barvy zvažují i chybějící syté odstíny. Zohledňují kvalitu celé plochy i jejích částí a zachovávají počet barev.'
   ],
   en:[
+   'The K10 colour engine offers four ways to select shades. Changing dimensions or the outline preserves your palette, including unused colours, assigned filaments and manual edits. Select Apply colouring in Automatic mode to sample the current outline again.',
    'Open Sample image to try a portrait with a transparent background. The model follows the silhouette.',
    'Automatic colouring now picks source shades according to the method. Balanced combines flat areas and typical shades, Flat artwork favours common colours within each group, and Photographs prioritises tonal fidelity.',
    'Vivid colours favours small, connected colour accents, which can reduce overall colour fidelity.',
    'Open Advanced colour settings in Vivid colours to adjust small accent protection and suppress isolated colour noise. Select Apply colouring to run a new detection.',
    'Projects remember both applied and pending choices. Reset defaults selects Normal protection and enables noise suppression while keeping the current preview.',
-   'Automatic colour count and exact colours within the limit are preserved. K10 now selects shades within rounded and transparency-based outlines, including advanced Vivid settings.',
+   'Automatic colour count and exact colours within the limit are preserved. K10 samples the visible artwork inside rounded or transparency-based outlines and excludes holes and transparent gaps.',
    'Pick a priority shade from the original or lock a palette row. Automatic colouring reserves locked colours within the selected count and optimises the remaining shades.',
    'With five or more colours, Photographs protects small contrasting tonal details and Vivid colours considers missing saturated hues. Both check overall and local fidelity without adding colours.'
   ]

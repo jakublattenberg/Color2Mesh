@@ -8,9 +8,9 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.29.2` · Project format 8
+**Stable release v1.3 · Color Processing 2.0** · Internal build `1.30.0` · Project format 8
 
-[Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
+[Release notes for v1.3](RELEASE_NOTES_v1.3.md) · [v1.2 · User Interface & Workflow](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
 Use the toolbar beside the preview to crop, flip and recolour your image. Hide the settings panel for a larger preview, or collapse individual sections to keep the current values in view. **What’s New** in the header lists the highlights of each release.
 
@@ -146,11 +146,11 @@ The preview updates as you drag. The PNG is transparent outside the outline. The
 
 ## What’s New
 
-Open **What’s New** to see the v1.3 development notes and the v1.2, v1.1 and v1.0 releases, newest first. The dot disappears when you open the list. Your browser remembers the last revision you read. The list also works offline.
+Open **What’s New** to see the v1.3, v1.2, v1.1 and v1.0 releases, newest first. The dot disappears when you open the list. Your browser remembers the last revision you read. The list also works offline.
 
 ## Compatibility and limits
 
-- v1.3-dev opens project formats 1–8. **Save project** writes format 8. Keep a separate copy of the old file if you still use v1.0. Saving a cropped project includes the entire source image.
+- v1.3 opens project formats 1–8. **Save project** writes format 8. Keep a separate copy of the old file if you still use v1.0. Saving a cropped project includes the entire source image.
 - Choose one outline at a time. Corner radii belong to the rounded rectangle. Image transparency uses the input image’s alpha channel. A solid white JPEG background stays part of the picture.
 - The app converts flat colours into material regions. Gradients, narrow gaps and fine lines can change with the print resolution. Check the layer preview and the filament mapping before printing.
 - PNG and standard 3MF export work offline after caching. Sending a model to Printables requires a connection. If the browser reports that it is offline, close the slicer dialog and use **Export 3MF**.
@@ -174,15 +174,19 @@ Choose **Automatic** as the colour source and **Vivid colours** as the detection
 
 The pending notice distinguishes your selection from the settings used for the last detection. Projects store both in optional format 8 view fields. Opening an older project restores the saved palette and uses Normal with suppression on for a future Vivid detection. Confirming a crop uses the last applied detection settings. Exact colours retain their previous rules. Vivid controls also apply within rounded and transparency-based outlines when adaptive detection is needed. Filament matching uses its own colour source.
 
-In v1.3-dev, K10 selects shades from the active crop. **Automatic** uses the same colour count decision as v1.2. When the sample contains up to nine distinct colours within your limit, all of them are kept, including isolated pixels. Similar shades can share a group, so the palette can contain fewer colours than requested. Rounded corners and transparency outlines use K10 within the artwork boundary. The histogram and spatial weights ignore pixels outside the artwork, including gaps and holes; the outline itself is not a colour edge.
+In v1.3, K10 selects shades from the active crop. **Automatic** uses the same colour count decision as v1.2. When the sample contains up to nine distinct colours within your limit, all of them are kept, including isolated pixels. Similar shades can share a group, so the palette can contain fewer colours than requested. Rounded corners and transparency outlines use K10 within the artwork boundary. The histogram and spatial weights ignore pixels outside the artwork, including gaps and holes; the outline itself is not a colour edge.
 
 Changing the method alone leaves your palette and edits in place. Save a copy before applying a new reduction. Opening a project restores its saved colours and edits. The new detection can take longer, particularly in the web version.
 
 The project saves the selected method. **Restore automatic colouring** returns to **Balanced**. Manufacturer and library sources use their selected filament colours.
 
+### Why a palette can differ from earlier results
+
+Opening a project restores its saved palette. Selecting **Apply colouring** can produce a different result. For example, excluding the background of a transparent image can free a slot for a visible shade. Each lock reserves a slot and influences the remaining choices. With five or more shades, the Photographs and Vivid colours methods may use a slot for a small contrasting detail. Compare results with the same crop, outline, count, locks and protection settings.
+
 ### Automatic detail protection
 
-With five or more detected shades, Photographs considers coherent local lightness contrasts and Vivid colours looks for poorly represented saturated hue families. Alternatives must reduce the weighted detail error within a bounded overall and regional colour error. Existing coherent saturated accents are also guarded. The protection level in Vivid colours controls the trade-off; Off retains Stage C2. This analysis does not detect faces, increase the material count, or override explicit priorities. It does not guarantee that a detail can be printed; use the priority colour picker if an important shade is missing.
+With five or more detected shades, Photographs considers coherent local lightness contrasts and Vivid colours looks for poorly represented saturated hue families. Alternatives must reduce the weighted detail error within a bounded overall and regional colour error. Existing coherent saturated accents are also guarded. The protection level in Vivid colours controls the trade-off; Off skips automatic detail protection in this method. This analysis does not detect faces, increase the material count, or override explicit priorities. It does not guarantee that a detail can be printed; use the priority colour picker if an important shade is missing.
 
 ### Priority colours
 
@@ -204,7 +208,7 @@ Set **Frame (mm)** and select **Frame colour** from the image palette in **Model
 
 ## Development and testing
 
-The external K10 reference predates C3; use the 1.28.0 implementation for strict reference equality. C3 intentionally changes eligible automatic palettes. To compare the production detector with the external K10 reference, use `python -B tests/verify_k10.py <bundle-root>` in the project environment. Add `--prior` to check the earlier palette set. The verifier reads local fixtures and reports palette order, automatic counts, PNG hashes and decoded pixels. Use `--strict-png` to require byte-identical PNGs in the reference environment. Keep the bundle outside the repository. Use `--vivid` for the 60 Stage B configurations and the 12 default comparisons against Stage A.
+The external K10 reference predates automatic detail protection (C3). For strict comparisons, use build 1.28.0 without active priorities. To compare the production detector with the external K10 reference, use `python -B tests/verify_k10.py <bundle-root>` in the project environment. Add `--prior` to check the earlier palette set. The verifier reads local fixtures and reports palette order, automatic counts, PNG hashes and decoded pixels. Use `--strict-png` to require byte-identical PNGs in the reference environment. Keep the bundle outside the repository. Use `--vivid` for the 60 Stage B configurations and the 12 default comparisons against Stage A.
 
 | Path | Purpose |
 | --- | --- |
@@ -253,8 +257,8 @@ Use `--smooth` to exercise contour smoothing. The optional `--image` and `--save
 ## Roadmap
 
 - **v1.1 · Image Editing & Geometry** — previous release.
-- **v1.2 · User Interface & Workflow** — stable.
-- **v1.3 · Color Processing 2.0** — in development. Stage A introduces K10 colour selection. Stage B adds advanced Vivid controls. Stage C1 extends K10 to rounded and transparency-based outlines. Stage C2 adds constrained detection with priority colours. Stage C3 introduces guarded automatic detail protection.
+- **v1.2 · User Interface & Workflow** — previous release.
+- **v1.3 · Color Processing 2.0** — stable. K10 samples the artwork inside the model outline, honours priority colours and protects small details.
 
 Custom SVG or PNG masks and additional frame options are ideas for future versions with no assigned release.
 

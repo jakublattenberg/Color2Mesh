@@ -10,9 +10,9 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 Detekce vybírá odstíny přímo ze vzorku obrázku.
 
-**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.29.2` · Formát projektu 8
+**Stabilní verze v1.3 · Color Processing 2.0** · Interní sestavení `1.30.0` · Formát projektu 8
 
-[Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
+[Poznámky k vydání v1.3 (anglicky)](RELEASE_NOTES_v1.3.md) · [v1.2 · User Interface & Workflow](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
 U náhledu můžete obrázek oříznout, překlopit a ručně přebarvit. Pro větší náhled skryjte panel nastavení. Když sbalíte jen některé sekce, v jejich záhlaví dál uvidíte zvolené hodnoty. Přehled vydání otevřete tlačítkem **Co je nového**.
 
@@ -141,11 +141,11 @@ Obrys v náhledu se mění už při tažení. PNG má mimo obrys průhledné poz
 
 ## Co je nového
 
-Tlačítko **Co je nového** otevře vývojové novinky v1.3 a přehled vydání v1.2, v1.1 a v1.0 od nejnovější po nejstarší. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi. Přehled funguje i offline.
+Tlačítko **Co je nového** otevře přehled vydání v1.3, v1.2, v1.1 a v1.0 od nejnovější po nejstarší. Po otevření tečka zmizí. Prohlížeč si pamatuje přečtenou revizi. Přehled funguje i offline.
 
 ## Kompatibilita a omezení
 
-- Verze v1.3-dev otevírá projekty formátů 1–8. **Uložit projekt** zapisuje formát 8. Pokud stále používáte v1.0, ponechte si také původní soubor. Projekt s ořezem obsahuje celý zdrojový obrázek.
+- Verze v1.3 otevírá projekty formátů 1–8. **Uložit projekt** zapisuje formát 8. Pokud stále používáte v1.0, ponechte si také původní soubor. Projekt s ořezem obsahuje celý zdrojový obrázek.
 - Vždy je aktivní jeden typ obrysu. Poloměry rohů patří k zaoblenému obdélníku. Obrys podle průhlednosti využívá alfa kanál obrázku. Souvislé bílé pozadí JPEG zůstane součástí motivu.
 - Barevné přechody, úzké mezery a tenké linky se mohou při převodu na tiskové rozlišení změnit. Před tiskem zkontrolujte náhled vrstev a přiřazení filamentů.
 - PNG i standardní 3MF můžete po uložení aplikace do mezipaměti exportovat offline. Předání na Printables vyžaduje internet. Pokud prohlížeč hlásí práci offline, zavřete dialog sliceru a zvolte **Exportovat 3MF**.
@@ -169,15 +169,19 @@ Jako zdroj barev zvolte **Automaticky** a jako metodu **Výrazné barvy**. Pod m
 
 Upozornění pod nastavením rozlišuje čekající volby od naposledy použitých. Projekt ukládá obojí do volitelných polí formátu 8. Při otevření starého projektu se obnoví uložená paleta. Pro příští detekci v režimu Výrazné barvy je připravená standardní ochrana se zapnutým potlačením šumu. Při potvrzení ořezu se použijí naposledy potvrzené hodnoty detekce. Přesné barvy používají dosavadní pravidla. Při adaptivní detekci platí volby Výrazných barev i uvnitř zaobleného obrysu a obrysu podle průhlednosti. Párování filamentů využívá vlastní zdroj barev.
 
-Ve v1.3-dev vybírá jádro K10 odstíny z aktuálního výřezu. **Automaticky** určuje počet barev stejně jako ve v1.2. Pokud se všechny barvy vzorku vejdou do limitu až devíti barev, zůstanou zachované i jednotlivé izolované pixely. Podobné odstíny mohou tvořit jednu skupinu, takže výsledná paleta může mít méně barev, než jste zadali. U zaoblených rohů a obrysu podle průhlednosti se K10 používá uvnitř skutečného motivu. Histogram a prostorové váhy nezapočítávají pixely mimo motiv včetně mezer a otvorů; samotný obrys nevytváří barevnou hranu.
+Ve v1.3 vybírá jádro K10 odstíny z aktuálního výřezu. **Automaticky** určuje počet barev stejně jako ve v1.2. Pokud se všechny barvy vzorku vejdou do limitu až devíti barev, zůstanou zachované i jednotlivé izolované pixely. Podobné odstíny mohou tvořit jednu skupinu, takže výsledná paleta může mít méně barev, než jste zadali. U zaoblených rohů a obrysu podle průhlednosti se K10 používá uvnitř skutečného motivu. Histogram a prostorové váhy nezapočítávají pixely mimo motiv včetně mezer a otvorů; samotný obrys nevytváří barevnou hranu.
 
 Samotná změna metody zachová paletu i úpravy. Před novou redukcí si uložte kopii projektu. Při otevření projektu se obnoví uložené barvy i ruční úpravy. Nová detekce může trvat déle, zejména ve webové verzi.
 
 Projekt ukládá vybranou metodu. **Obnovit automatické obarvení** vrátí režim **Vyvážená**. Při práci s katalogem nebo knihovnou určuje dostupné odstíny výběr filamentů.
 
+### Proč se může paleta lišit od starších výsledků
+
+Při otevření projektu se načte uložená paleta. Po kliknutí na **Použít obarvení** může K10 vybrat jiné odstíny. U průhledného motivu například uvolní místo barva pozadí, kterou zakryl obrys. Zamčený odstín zabere jedno místo a ovlivní výběr ostatních. U metod Fotografie a Výrazné barvy může při pěti a více odstínech získat místo malý kontrastní detail. Pro porovnání použijte stejný výřez, obrys, počet barev, zámky a nastavení ochrany.
+
 ### Automatická ochrana detailů
 
-Při detekci pěti a více odstínů metoda Fotografie zohledňuje souvislé místní kontrasty jasu a Výrazné barvy hledají nedostatečně zastoupené syté odstíny. Alternativa musí snížit váženou chybu detailů a vejít se do limitu globální a místní barevné chyby. Chrání se i již dobře zastoupené souvislé syté akcenty. Síla ochrany v režimu Výrazné barvy řídí kompromis; volba Vypnuto zachová etapu C2. Analýza nerozpoznává obličeje, nezvyšuje počet materiálů ani nepřepisuje výslovné priority. Nezaručuje vytisknutí detailů; pokud důležitý odstín chybí, použijte kapátko prioritní barvy.
+Při detekci pěti a více odstínů metoda Fotografie zohledňuje souvislé místní kontrasty jasu a Výrazné barvy hledají nedostatečně zastoupené syté odstíny. Alternativa musí snížit váženou chybu detailů a vejít se do limitu globální a místní barevné chyby. Chrání se i již dobře zastoupené souvislé syté akcenty. Síla ochrany v režimu Výrazné barvy řídí kompromis; volba Vypnuto vynechá automatickou ochranu detailů v této metodě. Analýza nerozpoznává obličeje, nezvyšuje počet materiálů ani nepřepisuje výslovné priority. Nezaručuje vytisknutí detailů; pokud důležitý odstín chybí, použijte kapátko prioritní barvy.
 
 ### Prioritní barvy
 
@@ -209,7 +213,7 @@ Přibalený katalog lze znovu vytvořit příkazem `node tools/import-filaments.
 
 ## Soubory a další vývoj
 
-Externí reference K10 předchází etapě C3; pro přísnou shodu referencí použijte sestavení 1.28.0. C3 záměrně mění způsobilé automatické palety. Pro porovnání produkční detekce s externí referencí K10 spusťte v prostředí projektu `python -B tests/verify_k10.py <adresář-sady>`. Přepínač `--prior` ověří starší sadu palet. Kontrola čte místní podklady a hlásí pořadí barev, automatické počty, otisky PNG a shodu pixelů. S přepínačem `--strict-png` vyžaduje v referenčním prostředí i shodu všech bajtů souborů PNG. Sadu uchovávejte mimo repozitář. Přepínač `--vivid` ověří 60 konfigurací etapy B a 12 výchozích kombinací proti etapě A.
+Externí reference K10 popisuje výběr před automatickou ochranou detailů (C3). Přísnou shodu ověřujte na sestavení 1.28.0 bez aktivních priorit. Pro porovnání produkční detekce s externí referencí K10 spusťte v prostředí projektu `python -B tests/verify_k10.py <adresář-sady>`. Přepínač `--prior` ověří starší sadu palet. Kontrola čte místní podklady a hlásí pořadí barev, automatické počty, otisky PNG a shodu pixelů. S přepínačem `--strict-png` vyžaduje v referenčním prostředí i shodu všech bajtů souborů PNG. Sadu uchovávejte mimo repozitář. Přepínač `--vivid` ověří 60 konfigurací etapy B a 12 výchozích kombinací proti etapě A.
 
 - `app.py` – lokální HTTP rozhraní
 - `conversion.py` – společné převodní operace obou režimů
@@ -228,8 +232,8 @@ Automatické testy a běh aplikace jsou ověřené na Windows. Sestavení EXE vy
 ## Plán vývoje
 
 - **v1.1 · Image Editing & Geometry** — předchozí verze.
-- **v1.2 · User Interface & Workflow** — stabilní verze.
-- **v1.3 · Color Processing 2.0** — ve vývoji. Etapa A zavádí výběr odstínů K10. Etapa B přidává pokročilé nastavení režimu Výrazné barvy. Etapa C1 rozšiřuje K10 na zaoblené obrysy a obrysy podle průhlednosti. Etapa C2 přidává detekci s prioritními barvami. Etapa C3 přidává automatickou ochranu detailů s kontrolou kvality.
+- **v1.2 · User Interface & Workflow** — předchozí verze.
+- **v1.3 · Color Processing 2.0** — stabilní verze. K10 vybírá barvy podle motivu a obrysu, respektuje priority a chrání drobné detaily.
 
 Vlastní SVG nebo PNG masky a další možnosti rámečků jsou náměty pro budoucí vývoj bez určeného termínu.
 

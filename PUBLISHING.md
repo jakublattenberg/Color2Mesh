@@ -1,8 +1,8 @@
 # Publikování na GitHub Pages
 
-## Stabilní verze v1.2
+## Stabilní verze v1.3
 
-Veřejné označení je **Color2Mesh v1.2**, interní sestavení `1.24.0`. Anglický text pro GitHub Release najdete v [poznámkách k v1.2](RELEASE_NOTES_v1.2.md). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a `web/updates.js` i jejich zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
+Veřejné označení je **Color2Mesh v1.3**, interní sestavení `1.30.0`. Anglický text pro GitHub Release najdete v [poznámkách k v1.3](RELEASE_NOTES_v1.3.md). Při místním ověření porovnejte číslo v `conversion.py`, v atributu `data-build` a ve verzi mezipaměti v `offline.js`. Ověřte dostupnost `web/workspace.js` a `web/updates.js` i jejich zařazení do offline mezipaměti. Ikony jsou vložené přímo do `index.html`. Přiložte i soubor `web/data/LUCIDE-LICENSE.txt`. Projektový formát zůstává 8.
 
 ### Kontrola aktualizací před zveřejněním
 
@@ -40,7 +40,7 @@ Otevřete [místní webovou verzi](http://127.0.0.1:8788/). Vyzkoušejte vestav�
 
 Pro kontrolu projektové adresy použijte export verzovaných souborů do dočasné složky `Color2Mesh`. Statický server spusťte nad touto složkou a otevřete cestu `/Color2Mesh/`. Po prvním převodu obnovte stránku bez internetu a ověřte, že znovu vytvoří náhled i 3MF.
 
-Pro tuto stabilní verzi ověřte, že se v záhlaví i v přehledu novinek zobrazuje v1.2, nadpis dialogu sliceru obsahuje jen lokalizovaný název a mezipaměť končí na `1.24.0`. Zkontrolujte cesty i z podadresáře. Při ověřování aktualizace použijte dvě místní sestavení a stejný port i cestu. Zvyšte verzi včetně `offline.js` při každé změně publikovaných souborů. Nasazujte celé sestavení společně. Na GitHub Pages ponechte relativní cesty.
+Pro tuto stabilní verzi ověřte, že se v záhlaví i v přehledu novinek zobrazuje v1.3, nadpis dialogu sliceru obsahuje jen lokalizovaný název a mezipaměť končí na `1.30.0`. Zkontrolujte cesty i z podadresáře. Při ověřování aktualizace použijte dvě místní sestavení a stejný port i cestu. Zvyšte verzi včetně `offline.js` při každé změně publikovaných souborů. Nasazujte celé sestavení společně. Na GitHub Pages ponechte relativní cesty.
 
 ## Obsah veřejného repozitáře
 

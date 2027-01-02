@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.30.0 · Public version v1.3 — Color Processing 2.0
+
+- Mark v1.3 as stable in the application, local server and bilingual What’s New overview. Update the offline cache to `color2mesh-1.30.0`. See [GitHub release notes](RELEASE_NOTES_v1.3.md).
+- K10 offers four detection methods, adjustable small accent protection and isolated noise suppression in Vivid colours, priority sampling, locked palette optimisation and automatic detail protection.
+- Detection respects the confirmed crop and model outline. Geometry changes preserve the palette, filament assignments and manual edits. Project format 8 continues to read formats 1–8.
+
 ## 1.29.2 · v1.3-dev — Keep the palette when reshaping the model
 
 - Fixed automatic palette replacement during preview updates. Changes to dimensions, corners and transparency outlines now retain every palette row in order, including unused colours, priority locks, filament assignments, manual edits and backing, frame and offset colours.

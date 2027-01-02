@@ -1,5 +1,25 @@
 # Výsledky ověření Color2Mesh
 
+## v1.3 – Color Processing 2.0 · interní sestavení 1.30.0
+
+### Závěrečná kontrola sestavení
+
+- **Regrese:** prošlo 98 z 98 testů `unittest discover -s tests` ve Windows. Kontroly syntaxe klienta, lokalizace, novinek, workeru, aktualizací a `offline.js` prošly. Oba průchody `tests/api_smoke.py` na místním serveru ověřily náhled a stažení platného archivu 3MF (ukázka a nahraný PNG s vyhlazením).
+- **Chrome, lokální server a statický web v podadresáři:** automatizovaná kontrola v dočasných profilech. Záhlaví i první položka novinek zobrazily v1.3. Prošla čeština a angličtina, obě témata, průhledná ukázka, přepnutí originálu a výsledku, obnova náhledu, stažení PNG a 3MF. Na stejném portrétu vrátily obě verze stejné palety pro každou ze čtyř metod při pěti barvách. Ověřena silná ochrana, vypnutí potlačení šumu a návrat k výchozím hodnotám se zachováním náhledu. Testy jádra pokryly šum, malé akcenty, kontrastní detaily a optimalizaci volných míst při zámcích.
+- **Geometrie:** interaktivní ořez a výběr priority kapátkem na lokálním serveru. Změny zaoblení, prahu průhlednosti, otvorů, vyhlazení a odsazení zachovaly paletu včetně nepoužitých barev, zámků, filamentu z katalogu, ručních změn a barev podkladu, rámečku a odsazení. Ruční detekce po změně obrysu vynechala skrytý roh a při změně prahu ze 180 na 50 přidala odstín s alfa 75. Kontrola sledovala požadavky na detekci i výsledné barvy.
+- **Projekty:** otevření osmi syntetických archivů se základními poli a čísly formátu 1–8 zachovalo paletu a nastavení. V Chromu prošlo uložení a opětovné načtení upraveného projektu formátu 8 lokálně i offline. Starší formáty pokrývají také testy migrace. Historické soubory všech uživatelských konfigurací nebyly k dispozici.
+- **Web:** na lokálním statickém serveru se aplikace sama obnovila ze sestavení 1.29.2 na 1.30.0 po vyžádání kontroly aktualizace v prohlížeči. Po načtení závislostí, odpojení sítě a obnovení stránky prošla kontrola nové cache, import PNG, detekce, úpravy modelu, projekt a export 3MF.
+- **Export:** regresní sada ověřila standardní strukturu 3MF i variantu pro EasyPrint včetně seskupení 95 oddělených oblastí do čtyř materiálových dílů, metadat, rozměrů a objemu. V místním Chromu vznikl přes rozhraní pro slicer soubor pro ukázkový portrét (9 materiálů, 139 148 trojúhelníků). Ověřeny oba překlady titulku dialogu. Kontrola skončila před odesláním souboru.
+- **Rozsah:** automatizace v místním Chromu. Živý import do EasyPrint, samostatný slicer, fyzický tisk a nasazení na veřejný web zůstávají mimo ověření. Při kontrole sestavení nebyla zjištěna chyba vyžadující změnu převodu.
+
+### Srovnání s dřívějšími výsledky
+
+- Z dokončeného vývoje E01–E08 a finální validace K10 vychází volba jádra. Původní integrace ověřila 504/504 palet včetně pořadí HEX a 480/480 starších kontrol. V tomto sestavení proběhla jen bodová kontrola jednoho referenčního vstupu se čtyřmi barvami. Všechny čtyři metody vrátily shodné HEX ve stejném pořadí. Soukromá data zůstala mimo projekt.
+- **C1:** při aktivním obrysu se změnil vzorek. Odstíny mimo obrys, průhledné mezery a otvory se do histogramu nezapočítají. Po samotné změně geometrie uvidíte původní paletu až do nové detekce.
+- **C2:** pevné priority rezervují místa a ovlivní výběr dalších odstínů. Starší porovnání bez priorit před C3 zachovalo 504 palet a 60 konfigurací Výrazných barev.
+- **C3:** při pěti a více barvách se mohou změnit výsledky metod Fotografie a Výrazné barvy. Ochrana kontrastních nebo sytých detailů může zlepšit místní věrnost za cenu mírně vyšší chyby jinde. Ve dřívější kontrole 36 kombinací portrétů se změnilo 15 palet. Při vypnuté ochraně Výrazných barev platí výběr C2. Počet Auto a přesné barvy mají dosavadní pravidla. Podrobnosti jsou v historických záznamech níže.
+- Celý výzkum a výkonnostní benchmark se podle zadání neopakovaly. Údaje z předchozích etap nepředstavují nové měření rychlosti sestavení 1.30.0.
+
 ## v1.3-dev · 1.29.2 – Zachování palety při změně obrysu
 
 - Automatizovaný průchod v Chromu na místním serveru i statickém webu s obrázkem RGBA 100 × 100 px. Červený čtverec 10 × 10 px v rohu po maximálním zaoblení zmizel z motivu, v paletě zůstal až do použití tlačítka **Použít obarvení**. Návrat k obdélníku a nové obarvení červenou obnovily.
