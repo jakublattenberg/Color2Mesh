@@ -799,12 +799,8 @@ async function updatePreview(paint=null,manual=false){
  if(editing){state.painting=true;syncControls()}
  busy(true,paint?'recoloring':'creatingRegions');showMessage('exportStatus','preparingPreview');
  try{
-  const previous=state.preview?.settings;
-  const shapeChanged=previous && outlineKey(settings)!==outlineKey(previous);
-  // Region and pixel edits refer to exact palette colours. Keep their mapping while reshaping.
-  const rows=shapeChanged&&!state.edits.length&&!pixelDraft.length?
-   await cropPalette(state.source.crop,settings):state.rows;
-  if(state.closing||rev!==state.rev||sourceId!==state.source?.id)return;
+  // Geometry changes reuse the full palette, including colours outside the new outline.
+  const rows=state.rows;
   const request={sourceId,crop:state.source.crop,sourcePalette:sourceColours(rows),targetPalette:rows.map(r=>r.target),settings,names:filamentNames(rows)};
   const edits=editsForPreview();
   if(edits.length||paint)request.regionEdits=edits;
@@ -813,10 +809,6 @@ async function updatePreview(paint=null,manual=false){
   if(state.closing||sourceId!==state.source?.id)return;
   if(rev!==state.rev)return;
   if(paint)state.edits=result.stats.recolor.edits;
-  if(rows!==state.rows){
-   state.rows=rows;state.backColor=settings.backColor;state.frameColor=settings.frameColor;state.offsetColor=settings.offsetColor;
-   paletteRows();
-  }
   if(applyDraft){state.edits=result.stats.recolor?.edits||[];clearPixelDraft()}
   resetSelection();state.preview=result;state.dirty=false;state.verified=false;showImage();renderStats(result);
   showMessage('exportStatus','previewValidated');
@@ -916,7 +908,7 @@ async function cropPalette(crop,settings){
  // Automatic detection may only replace generated colours, never user assignments.
  if(!state.autoPalette||state.filamentBaseline||state.rows.some(r=>r.filament))return state.rows;
  const count=state.activeCount==='auto'?null:Number(state.activeCount);
- // Crops and outline changes must never consume the pending controls.
+ // A confirmed crop uses the last applied detection settings.
  const mode=appliedDetectionMode;
  const keep=state.rows.filter(row=>row.locked||
   (state.backPinned&&row.target===settings.backColor)||

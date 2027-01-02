@@ -8,7 +8,7 @@ Color2Mesh turns flat artwork into multi-material 3MF models for FDM printing. I
 
 New images are sized to 200 mm on their longest side. The initial model thickness is 1 mm, with a colour depth of 0.6 mm.
 
-**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.29.1` · Project format 8
+**Development build v1.3-dev · Color Processing 2.0** · Internal build `1.29.2` · Project format 8
 
 [Release notes for v1.2](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -130,7 +130,9 @@ The artwork, transparency and manual edits move together. The original file, mod
 4. Use **Outline smoothing** (0–100) to soften stair steps. Zero preserves the original outline. **Minimum object area** removes separate islands by area in mm². **Keep largest object only** limits the model to the largest island. Colour clean-up inside the artwork has separate controls.
 5. Keep **Preserve internal holes** enabled for real through-holes. Disable it to fill them with the backing colour. The same geometry clips the frame, coloured layers and backing. PNG and 3MF use the same outline. Multiple disconnected objects may require separate handling during printing.
 
-Automatic detection reads visible artwork only. The offset uses the existing palette. Manual recolouring, locked colours and filament assignments are preserved. Save a project to reopen the original, crop and outline parameters together. Format 8 also reads earlier projects, using the original rectangle or stored corner radii.
+Changing dimensions, corner radii or a transparency outline keeps the entire palette in order, even when some colours disappear from the preview. Filament assignments, locks, priority colours, manual edits and the backing, frame and offset colours stay in place.
+
+To detect colours again, select **Automatic** under **Colour detection** and click **Apply colouring**. Detection samples the visible part of the current crop inside the outline, respecting the alpha threshold and locked colours. Save a project to reopen the original, crop and outline parameters together. Format 8 also reads earlier projects, using the original rectangle or stored corner radii.
 
 The contour is sampled at up to 1400 pixels along the longest side and processed in millimetres. Very small details can disappear after resizing, offsetting or smoothing. The preview and size readout use the final cropped bounds. Check thin features in your slicer.
 
@@ -140,7 +142,7 @@ After applying a crop, enter a radius in millimetres or drag the slider in **Cor
 
 Clear **Link all four corners** to edit each corner separately. Two neighbouring radii can add up to at most the length of their shared side. If you shrink the model, the controls reduce any oversized radii to fit.
 
-The preview updates as you drag. Automatic detection samples the visible image after you pause. Manual colours and assigned filaments are preserved. Projects with manual recolouring keep their palette so edits still match the same colours. The PNG is transparent outside the outline. The 3MF follows the same outline through the coloured regions, optional frame and backing. Thickness and colour depth stay the same.
+The preview updates as you drag. The PNG is transparent outside the outline. The 3MF follows the same outline through the coloured regions, optional frame and backing. Thickness and colour depth stay the same.
 
 ## What’s New
 
@@ -170,7 +172,7 @@ Choose **Automatic** as the colour source and **Vivid colours** as the detection
 - **Suppress isolated colour noise** is on by default. It reduces the influence of scattered pixels on shade selection. Turn it off to compare the result if a small accent disappears. It does not remove pixels or change the minimum printable size.
 - **Reset defaults** selects Normal and turns suppression on. The preview and manual changes stay in place until you choose **Apply colouring** for a new detection. Save a copy first if you want to keep both versions.
 
-The pending notice distinguishes your selection from the settings used for the last detection. Projects store both in optional format 8 view fields. Opening an older project restores the saved palette and uses Normal with suppression on for a future Vivid detection. Crops and outline updates use the last applied settings. Exact colours retain their previous rules. Vivid controls also apply within rounded and transparency-based outlines when adaptive detection is needed. Filament matching uses its own colour source.
+The pending notice distinguishes your selection from the settings used for the last detection. Projects store both in optional format 8 view fields. Opening an older project restores the saved palette and uses Normal with suppression on for a future Vivid detection. Confirming a crop uses the last applied detection settings. Exact colours retain their previous rules. Vivid controls also apply within rounded and transparency-based outlines when adaptive detection is needed. Filament matching uses its own colour source.
 
 In v1.3-dev, K10 selects shades from the active crop. **Automatic** uses the same colour count decision as v1.2. When the sample contains up to nine distinct colours within your limit, all of them are kept, including isolated pixels. Similar shades can share a group, so the palette can contain fewer colours than requested. Rounded corners and transparency outlines use K10 within the artwork boundary. The histogram and spatial weights ignore pixels outside the artwork, including gaps and holes; the outline itself is not a colour edge.
 

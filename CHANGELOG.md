@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.29.2 · v1.3-dev — Keep the palette when reshaping the model
+
+- Fixed automatic palette replacement during preview updates. Changes to dimensions, corners and transparency outlines now retain every palette row in order, including unused colours, priority locks, filament assignments, manual edits and backing, frame and offset colours.
+- Updated Czech and English guidance for detecting colours within the current outline with **Apply colouring**. Confirmed interactive crops retain their existing behaviour.
+
 ## 1.29.1 · v1.3-dev — Transparent sample portrait
 
 - Load the built-in portrait PNG with its transparency outline in both the Windows and browser versions. Cache the sample for offline use and preserve the original image in saved projects.

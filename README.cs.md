@@ -10,7 +10,7 @@ Po načtení obrázku má delší strana modelu 200 mm. Výchozí tloušťka je 
 
 Detekce vybírá odstíny přímo ze vzorku obrázku.
 
-**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.29.1` · Formát projektu 8
+**Vývojová verze v1.3-dev · Color Processing 2.0** · Interní sestavení `1.29.2` · Formát projektu 8
 
 [Poznámky k vydání v1.2 (anglicky)](RELEASE_NOTES_v1.2.md) · [v1.1 · Image Editing & Geometry](RELEASE_NOTES_v1.1.md)
 
@@ -125,7 +125,9 @@ Volba **Obrys modelu** určuje půdorys výtisku. **Obdélník** zachová původ
 4. **Vyhlazení obrysu** (0–100) zjemní schody na hranách. Nula zachová původní obrys. **Minimální plocha objektu** odstraní samostatné ostrůvky podle plochy v mm². Volba **Pouze největší objekt** ponechá největší souvislou část. Pro čištění barevných oblastí uvnitř motivu slouží samostatná volba.
 5. Volba **Zachovat vnitřní otvory** vytvoří skutečné průchozí otvory. Po vypnutí se vyplní barvou podkladu. Rámeček, barevné vrstvy i podklad kopírují stejný obrys. Výsledný tvar se projeví v PNG i 3MF. Více oddělených částí může při tisku vyžadovat samostatnou manipulaci.
 
-Automatická detekce vybírá barvy z viditelné části motivu. Odsazení využívá stávající paletu. Ruční přebarvení, uzamčené barvy i přiřazené filamenty se zachovají. Projekt uloží původní obrázek, výřez i nastavení obrysu. Formát 8 otevírá také starší projekty s obdélníkem nebo uloženými poloměry rohů.
+Změna rozměrů, zaoblení nebo obrysu podle průhlednosti zachová všechny barvy v původním pořadí, i když některé zmizí z náhledu. Zůstanou i přiřazené filamenty, zámky a priority, ruční úpravy a barvy podkladu, rámečku a odsazení.
+
+Pro nový výběr barev zvolte v sekci **Detekce barev** zdroj **Automaticky** a klikněte na **Použít obarvení**. Detekce vychází z viditelné části aktuálního výřezu uvnitř obrysu a respektuje nastavený práh průhlednosti a zamčené barvy. Projekt uloží původní obrázek, výřez i nastavení obrysu. Formát 8 otevírá také starší projekty s obdélníkem nebo uloženými poloměry rohů.
 
 Aplikace vzorkuje obrys do 1400 pixelů na delší straně a zpracovává ho v milimetrech. Velmi drobné detaily mohou po změně měřítka, odsazení či vyhlazení zaniknout. Náhled a výsledné rozměry odpovídají vnějším hranicím hotového modelu. Tenké prvky zkontrolujte ve sliceru.
 
@@ -135,7 +137,7 @@ Po potvrzení výřezu zadejte v části **Zaoblení rohů** poloměr v milimetr
 
 Po vypnutí volby **Propojit všechny čtyři rohy** můžete každý roh nastavit zvlášť. Součet sousedních poloměrů smí dosáhnout nejvýše délky společné strany. Při zmenšení modelu aplikace příliš velké poloměry automaticky omezí.
 
-Obrys v náhledu se mění už při tažení. Po krátké pauze automatická detekce vybere barvy z viditelné části obrázku. Ručně nastavené odstíny a přiřazené filamenty se zachovají. Po ručním přebarvení si projekt ponechá paletu, aby úpravy dál odpovídaly stejným barvám. PNG má mimo obrys průhledné pozadí. V modelu 3MF kopírují stejný obrys barevné oblasti, volitelný rámeček i podklad. Tloušťka a hloubka probarvení zůstávají stejné.
+Obrys v náhledu se mění už při tažení. PNG má mimo obrys průhledné pozadí. V modelu 3MF kopírují stejný obrys barevné oblasti, volitelný rámeček i podklad. Tloušťka a hloubka probarvení zůstávají stejné.
 
 ## Co je nového
 
@@ -165,7 +167,7 @@ Jako zdroj barev zvolte **Automaticky** a jako metodu **Výrazné barvy**. Pod m
 - **Potlačit izolovaný barevný šum** je ve výchozím stavu zapnuté. Snižuje vliv rozptýlených pixelů na výběr barev. Pokud zmizí drobný akcent, zkuste volbu vypnout. Nemění pixely zdroje ani minimální tisknutelnou velikost.
 - **Obnovit výchozí** vrátí standardní ochranu a zapne potlačení šumu. Náhled a ruční úpravy zůstanou zachované až do nové detekce tlačítkem **Použít obarvení**. Pro porovnání obou výsledků si nejprve uložte kopii projektu.
 
-Upozornění pod nastavením rozlišuje čekající volby od naposledy použitých. Projekt ukládá obojí do volitelných polí formátu 8. Při otevření starého projektu se obnoví uložená paleta. Pro příští detekci v režimu Výrazné barvy je připravená standardní ochrana se zapnutým potlačením šumu. Ořez a aktualizace obrysu používají naposledy potvrzené hodnoty. Přesné barvy používají dosavadní pravidla. Při adaptivní detekci platí volby Výrazných barev i uvnitř zaobleného obrysu a obrysu podle průhlednosti. Párování filamentů využívá vlastní zdroj barev.
+Upozornění pod nastavením rozlišuje čekající volby od naposledy použitých. Projekt ukládá obojí do volitelných polí formátu 8. Při otevření starého projektu se obnoví uložená paleta. Pro příští detekci v režimu Výrazné barvy je připravená standardní ochrana se zapnutým potlačením šumu. Při potvrzení ořezu se použijí naposledy potvrzené hodnoty detekce. Přesné barvy používají dosavadní pravidla. Při adaptivní detekci platí volby Výrazných barev i uvnitř zaobleného obrysu a obrysu podle průhlednosti. Párování filamentů využívá vlastní zdroj barev.
 
 Ve v1.3-dev vybírá jádro K10 odstíny z aktuálního výřezu. **Automaticky** určuje počet barev stejně jako ve v1.2. Pokud se všechny barvy vzorku vejdou do limitu až devíti barev, zůstanou zachované i jednotlivé izolované pixely. Podobné odstíny mohou tvořit jednu skupinu, takže výsledná paleta může mít méně barev, než jste zadali. U zaoblených rohů a obrysu podle průhlednosti se K10 používá uvnitř skutečného motivu. Histogram a prostorové váhy nezapočítávají pixely mimo motiv včetně mezer a otvorů; samotný obrys nevytváří barevnou hranu.
 

@@ -99,7 +99,7 @@ const translations = {
  detectionHeading: ['Detekce barev', 'Colour detection'],
  filamentMode: ['Zdroj barev', 'Colour source'],
  detectionMode: ['Metoda detekce', 'Detection method'],
- detectionOutlineHint: ['Obrys podle průhlednosti a zaoblené rohy používají novou detekci K10 uvnitř motivu.', 'Transparency outlines and rounded corners use K10 detection within the artwork.'],
+ detectionOutlineHint: ['Změna obrysu zachová celou paletu. Pro nový výběr barev z viditelné části motivu zvolte Automaticky a klikněte na Použít obarvení.', 'Changing the outline keeps the entire palette. To detect colours in the visible artwork, select Automatic and click Apply colouring.'],
  detectionBalanced: ['Vyvážená', 'Balanced'],
  detectionBalancedHint: ["Univerzální volba pro ilustrace i fotky. Kombinuje barvy souvislých ploch s typickými odstíny obrázku.","A general choice for illustrations and photos. Balances flat areas with shades typical of the image."],
  detectionGraphic: ['Plochá grafika', 'Flat artwork'],

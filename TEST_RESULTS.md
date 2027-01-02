@@ -1,5 +1,12 @@
 # Výsledky ověření Color2Mesh
 
+## v1.3-dev · 1.29.2 – Zachování palety při změně obrysu
+
+- Automatizovaný průchod v Chromu na místním serveru i statickém webu s obrázkem RGBA 100 × 100 px. Červený čtverec 10 × 10 px v rohu po maximálním zaoblení zmizel z motivu, v paletě zůstal až do použití tlačítka **Použít obarvení**. Návrat k obdélníku a nové obarvení červenou obnovily.
+- Změny rozměrů, poloměrů, prahu průhlednosti, otvorů, vyhlazení, odsazení a rámečku obnovily náhled bez požadavku na detekci. Kontrola zahrnovala pořadí barev, zámek, filament z katalogu, ručně přidaný odstín, přebarvenou oblast a barvy podkladu, rámečku a odsazení. Prošlo uložení a otevření projektu, stažení 3MF i přepnutí české a anglické nápovědy.
+- Ruční detekce při prahu 180 vynechala zelenou s alfa 75, při prahu 50 ji zahrnula. Plně průhledná oblast se do výběru nedostala. Potvrzený interaktivní ořez automatické palety vyvolal jednu detekci. Místní test navíc ověřil prioritu nabranou kapátkem. Statická verze po obnovení bez sítě použila mezipaměť 1.29.2 včetně převodního jádra.
+- Prošlo 27 cílených testů (6 statický web, 8 priority, 5 projekty a 8 detekce K10) a kontrola syntaxe změněných skriptů. Rozsah odpovídá opravě klienta. Benchmark a import do externích slicerů nebyly součástí ověření.
+
 ## v1.3-dev – Color Processing 2.0 · etapa C3 · interní sestavení 1.29.0
 
 ### Místní ověření integrace (Windows)
